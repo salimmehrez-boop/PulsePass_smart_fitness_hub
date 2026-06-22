@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Payouts &amp; Billing History | Financial Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-surface": "#d1e4ff",
+                    "on-secondary": "#213146",
+                    "on-background": "#d1e4ff",
+                    "primary-container": "#c3f400",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "on-tertiary": "#00363d",
+                    "tertiary-fixed": "#9cf0ff",
+                    "on-secondary-container": "#a9bad3",
+                    "error": "#ff3b3b",
+                    "on-primary-fixed": "#161e00",
+                    "secondary-container": "#3a4a5f",
+                    "surface-container-lowest": "#000f20",
+                    "secondary": "#b7c8e1",
+                    "on-surface": "#d1e4ff",
+                    "primary-fixed-dim": "#abd600",
+                    "inverse-primary": "#506600",
+                    "background": "#001428",
+                    "warning": "#ffbb00",
+                    "tertiary-container": "#9cf0ff",
+                    "data-purple": "#bf5af2",
+                    "inverse-on-surface": "#1f3247",
+                    "surface-container-highest": "#23364b",
+                    "success": "#00ff88",
+                    "secondary-fixed": "#d3e4fe",
+                    "surface-container-low": "#071d31",
+                    "on-error": "#690005",
+                    "surface-variant": "#23364b",
+                    "error-container": "#93000a",
+                    "surface-tint": "#abd600",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "outline-variant": "#444933",
+                    "on-tertiary-container": "#006f7c",
+                    "on-primary": "#283500",
+                    "tertiary": "#ffffff",
+                    "primary": "#ffffff",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "on-error-container": "#ffdad6",
+                    "surface": "#001428",
+                    "on-secondary-fixed": "#0b1c30",
+                    "data-blue": "#2d7ff9",
+                    "outline": "#8e9379",
+                    "surface-bright": "#283b50",
+                    "surface-dim": "#001428",
+                    "on-surface-variant": "#c4c9ac",
+                    "primary-fixed": "#c3f400",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "on-primary-container": "#556d00",
+                    "surface-container-high": "#182b40",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "surface-container": "#0d233a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "gutter": "16px",
+                    "margin-desktop": "32px",
+                    "margin-mobile": "16px",
+                    "container-gap": "24px",
+                    "data-grid-gap": "8px"
+            },
+            "fontFamily": {
+                    "data-num-lg": ["JetBrains Mono"],
+                    "headline-lg": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "label-md": ["JetBrains Mono"],
+                    "headline-md": ["Montserrat"],
+                    "body-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "headline-sm": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "label-lg": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #071d31;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #23364b;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(.33); opacity: 1; }
+            80%, 100% { opacity: 0; }
+        }
+        @keyframes pulse-dot {
+            0% { transform: scale(.8); }
+            50% { transform: scale(1); }
+            100% { transform: scale(.8); }
+        }
+        .pulse-active {
+            position: relative;
+        }
+        .pulse-active::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: #c3f400;
+            border-radius: 50%;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #c3f400;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) -.4s infinite;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex min-h-screen">
+<!-- Navigation Drawer (Desktop) -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col p-gutter bg-surface-container-low border-r border-surface-variant hidden md:flex w-64 z-40">
+<div class="mb-8">
+<h1 class="font-headline-sm text-headline-sm font-black text-primary-fixed">FINANCIAL COMMAND</h1>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">v2.4.0 High-Performance</p>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-body-md text-body-md">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-primary-container text-on-primary-container rounded-lg font-bold" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-body-md text-body-md">Financials</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-body-md text-body-md">Equipment</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">help_center</span>
+<span class="font-body-md text-body-md">Support</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-surface-variant flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-bright flex items-center justify-center overflow-hidden border border-primary-fixed">
+<img class="w-full h-full object-cover" data-alt="A cinematic, high-definition portrait of a professional athletic gym manager in a futuristic office setting. The lighting is dramatic and nocturnal with neon green highlights reflecting off dark glass surfaces. The style is sharp, corporate, and technically sophisticated, matching a high-performance command center aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-pO3Z88ZhojdU-Mmxphj2rHobjkH85AzNsegrL_dsUyAwkMKhc-SJUp1UcskLTsd71ANg01KRM_hlTINKgK4JRf5gQIqvVGNSCV0baY8b71Luy4c50MDm5903qWalvnOAv7Y4dgMDH90nezRtptt0nqE5nKHP1unAFEgIa8E21_S0bAM4vmekcn12_8YZTQQn34lphK4Obd6xUtrCvP-d0NduPQi6q-kIpZ7s5XpYsT9iY5QJ_uQlvvU3EBmmQYBL4DU-E2ibeQ"/>
+</div>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-on-surface leading-none">Elite Center</p>
+<p class="font-label-md text-label-md text-on-surface-variant">ID: 8829 • Active</p>
+</div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 md:ml-64 mb-16 md:mb-0 relative min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-20 bg-surface border-b border-surface-variant sticky top-0 z-30">
+<div class="flex items-center gap-4">
+<div class="md:hidden w-10 h-10 rounded-full overflow-hidden bg-primary-container flex items-center justify-center text-on-primary-container font-bold">
+                    EP
+                </div>
+<h2 class="font-headline-md text-headline-md font-bold text-primary-fixed tracking-tight">PAYOUTS</h2>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-fixed transition-colors">search</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-fixed transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-fixed transition-colors">settings</button>
+</div>
+</header>
+<!-- Content Area -->
+<div class="p-gutter md:p-margin-desktop max-w-7xl mx-auto w-full flex flex-col gap-container-gap">
+<!-- Hero Grid: Total Balance + Mini Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-container-gap">
+<!-- Main Financial Overview Card -->
+<div class="lg:col-span-7 bg-surface-container border border-surface-variant p-6 rounded-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+<!-- Background Accent Shader Placeholder -->
+<div class="absolute right-0 top-0 w-1/2 h-full opacity-20 pointer-events-none">
+
+</div>
+<div class="relative z-10 flex justify-between items-start">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Outstanding Balance</span>
+<h3 class="font-data-num-lg text-[40px] leading-[48px] text-primary-fixed mt-2">$12,450.00</h3>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-full border border-primary-fixed/20">
+<div class="pulse-active flex items-center justify-center w-4 h-4">
+<div class="pulse-dot"></div>
+</div>
+<span class="font-label-md text-label-md text-primary-fixed font-bold">Processing</span>
+</div>
+</div>
+<div class="relative z-10 mt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant">Scheduled Release</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">Oct 30, 2024</p>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2.5 rounded font-label-lg text-label-lg font-bold hover:shadow-[0_0_12px_#c3f400] transition-all flex items-center gap-2 uppercase">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                            Transfer Now
+                        </button>
+</div>
+</div>
+<!-- Secondary Summary Cards -->
+<div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-data-grid-gap">
+<div class="bg-surface-container border border-surface-variant p-5 rounded-xl flex flex-col justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-1">Last Payout</span>
+<h4 class="font-data-num-lg text-headline-sm text-on-surface">$4,821.50</h4>
+</div>
+<div class="mt-4 flex items-center justify-between text-success">
+<span class="font-label-md text-label-md">+12.5% vs Prev</span>
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+</div>
+</div>
+<div class="bg-surface-container border border-surface-variant p-5 rounded-xl flex flex-col justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-1">Pending Commissions</span>
+<h4 class="font-data-num-lg text-headline-sm text-on-surface">$1,240.00</h4>
+</div>
+<div class="mt-4 flex items-center justify-between text-on-secondary-container">
+<span class="font-label-md text-label-md">Accruing (14 days)</span>
+<span class="material-symbols-outlined text-[16px]">hourglass_empty</span>
+</div>
+</div>
+<div class="sm:col-span-2 bg-surface-container-high border border-surface-variant p-4 rounded-xl flex items-center gap-4">
+<div class="p-3 bg-surface-bright rounded text-primary-fixed">
+<span class="material-symbols-outlined">receipt_long</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-on-surface">Auto-Payout is ENABLED</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Threshold: $500.00 • Bi-weekly cycle</p>
+</div>
+</div>
+</div>
+</div>
+<!-- List Section -->
+<div class="flex flex-col gap-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface uppercase tracking-tight">Billing History</h3>
+<span class="px-2 py-0.5 bg-surface-container-highest text-on-surface-variant rounded text-[10px] font-bold">248 TOTAL</span>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+<div class="flex bg-surface-container-low p-1 rounded border border-surface-variant">
+<button class="px-4 py-1.5 rounded bg-surface-bright text-primary-fixed font-label-md text-label-md font-bold">All</button>
+<button class="px-4 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all">Paid</button>
+<button class="px-4 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all">Pending</button>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 border border-surface-variant rounded bg-surface-container-low text-on-surface-variant hover:border-primary-fixed transition-all">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="font-label-md text-label-md whitespace-nowrap">Last 3 Months</span>
+</button>
+</div>
+</div>
+<!-- History Table (Desktop Inspired List) -->
+<div class="bg-surface-container border border-surface-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-variant bg-surface-container-high">
+<th class="p-4 font-label-md text-label-md text-on-surface-variant uppercase">Period Range</th>
+<th class="p-4 font-label-md text-label-md text-on-surface-variant uppercase">Payout Amount</th>
+<th class="p-4 font-label-md text-label-md text-on-surface-variant uppercase">Status</th>
+<th class="p-4 font-label-md text-label-md text-on-surface-variant uppercase text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-variant/50">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-bright/30 transition-colors group">
+<td class="p-4">
+<p class="font-body-md text-body-md font-bold text-on-surface">Oct 01 - Oct 15, 2024</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Reference: PAY-99812-BC</p>
+</td>
+<td class="p-4">
+<p class="font-data-num-lg text-body-lg text-primary-fixed">$3,240.00</p>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md text-label-md text-success uppercase">Paid</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-primary-fixed transition-all group-hover:scale-110">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-bright/30 transition-colors group bg-surface-container-low/30">
+<td class="p-4">
+<p class="font-body-md text-body-md font-bold text-on-surface">Sep 16 - Sep 30, 2024</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Reference: PAY-99745-AD</p>
+</td>
+<td class="p-4">
+<p class="font-data-num-lg text-body-lg text-on-surface">$4,110.25</p>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-warning"></span>
+<span class="font-label-md text-label-md text-warning uppercase">Scheduled</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-primary-fixed transition-all group-hover:scale-110">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-bright/30 transition-colors group">
+<td class="p-4">
+<p class="font-body-md text-body-md font-bold text-on-surface">Sep 01 - Sep 15, 2024</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Reference: PAY-99610-ZX</p>
+</td>
+<td class="p-4">
+<p class="font-data-num-lg text-body-lg text-on-surface">$2,890.00</p>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md text-label-md text-success uppercase">Paid</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-primary-fixed transition-all group-hover:scale-110">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 (Failed Example) -->
+<tr class="hover:bg-surface-bright/30 transition-colors group bg-surface-container-low/30">
+<td class="p-4">
+<p class="font-body-md text-body-md font-bold text-on-surface">Aug 16 - Aug 31, 2024</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Reference: PAY-99522-FL</p>
+</td>
+<td class="p-4">
+<p class="font-data-num-lg text-body-lg text-error">$3,005.50</p>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md text-error uppercase">Failed</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<div class="flex items-center justify-end gap-3">
+<span class="text-error text-[12px] font-bold underline cursor-pointer">Retry</span>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-all group-hover:scale-110">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Pagination/Load More (Simplified for dashboard) -->
+<div class="flex justify-center mt-2">
+<button class="px-8 py-3 border border-surface-variant rounded font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all uppercase tracking-widest">
+                        Load Full Transaction Log
+                    </button>
+</div>
+</div>
+</div>
+<!-- Footer Visual Identity -->
+<footer class="mt-auto p-gutter opacity-30 pointer-events-none">
+<p class="font-headline-lg text-[64px] font-black text-surface-container-highest whitespace-nowrap select-none">DATA • PRECISION • COMMAND • POWER</p>
+</footer>
+</main>
+<!-- Bottom Navigation Bar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-16 px-4 bg-surface-container-highest border-t border-outline-variant z-50 rounded-t-xl shadow-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-label-md text-label-md">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed bg-surface-container-high rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Payouts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions and effects
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hover effect on the list rows
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                row.addEventListener('mouseenter', () => {
+                    row.style.boxShadow = 'inset 4px 0 0 #c3f400';
+                });
+                row.addEventListener('mouseleave', () => {
+                    row.style.boxShadow = 'none';
+                });
+            });
+
+            // Smooth appear for the main container
+            const mainContent = document.querySelector('main');
+            mainContent.style.opacity = '0';
+            mainContent.style.transform = 'translateY(10px)';
+            mainContent.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            
+            requestAnimationFrame(() => {
+                mainContent.style.opacity = '1';
+                mainContent.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>

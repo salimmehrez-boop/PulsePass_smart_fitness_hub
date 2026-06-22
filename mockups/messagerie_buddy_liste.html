@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Buddy Messages | PulsePass</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#00363d",
+                        "on-secondary-fixed": "#0b1c30",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-secondary-container": "#a9bad3",
+                        "surface-bright": "#162b45",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "surface-container-highest": "#23364b",
+                        "tertiary-container": "#9cf0ff",
+                        "surface": "#001428",
+                        "surface-container": "#0c2135",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "on-surface": "#d1e4ff",
+                        "surface-tint": "#abd600",
+                        "primary-fixed": "#c3f400",
+                        "on-surface-variant": "#c4c9ac",
+                        "primary-container": "#c3f400",
+                        "outline-variant": "#444933",
+                        "primary": "#ffffff",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-secondary": "#213146",
+                        "surface-container-low": "#071d31",
+                        "surface-container-high": "#182b40",
+                        "inverse-surface": "#d1e4ff",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "primary-fixed-dim": "#abd600",
+                        "surface-variant": "#23364b",
+                        "on-primary-container": "#556d00",
+                        "success": "#00ff88",
+                        "background": "#001428",
+                        "on-primary": "#283500",
+                        "error": "#ff3b3b",
+                        "inverse-on-surface": "#1f3247",
+                        "warning": "#ffbb00",
+                        "tertiary-fixed": "#9cf0ff",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "data-purple": "#bf5af2",
+                        "outline": "#8e9379",
+                        "secondary": "#b7c8e1",
+                        "surface-dim": "#001428",
+                        "on-tertiary-container": "#006f7c",
+                        "secondary-container": "#3a4a5f",
+                        "surface-container-lowest": "#000f20",
+                        "on-background": "#d1e4ff",
+                        "data-blue": "#2d7ff9",
+                        "inverse-primary": "#506600",
+                        "tertiary": "#ffffff",
+                        "on-primary-fixed": "#161e00",
+                        "secondary-fixed-dim": "#b7c8e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "data-grid-gap": "8px",
+                        "container-gap": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["JetBrains Mono"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-sm": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "body-md": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "body-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .kinetic-glow:hover {
+            box-shadow: 0 0 12px rgba(171, 214, 0, 0.3);
+        }
+        .message-card {
+            transition: background-color 0.2s ease;
+        }
+        .message-card:active {
+            background-color: #162b45;
+        }
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 fixed z-50 bg-surface border-b border-surface-variant flex justify-between items-center px-margin-mobile h-16 transition-colors duration-200">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border border-primary-container overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close up portrait of a professional male athlete in a technical training base environment, with soft focused industrial lighting in the background, deep blues and electric lime accents visible in the gear, high contrast, sharp details." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeIFTcSIhMu1w2cYCYKolbakfmzAYCZXo6x9MSGL_3oC2fPGnEY1RqY-A2y5NloXkkmXuCH94Owh4tTZNGehaED0yS315oeDxqUujB9NahKm8RGfkKsd-OXPHnSHNZcFVf6XK6cjvyFB-4Ase1eUL1QPYbSTzG36zPPUE2IgiZ2FqT5BpA0adzTK0Ip81otPQfEmQRkrS9HSODexrQxCuXooGTpOBhHUYvVVnotJWEq9V4jmHIPJq_g2wX_bn_BhXEhJMrFfaPow"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Messages</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:bg-surface-bright p-2 rounded-full transition-colors duration-200" data-icon="search">search</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 mt-16 mb-20 px-margin-mobile pt-4 overflow-y-auto scroll-hide">
+<!-- Search/Filter Micro-Bar -->
+<div class="flex items-center gap-2 mb-6 overflow-x-auto scroll-hide pb-2">
+<button class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1">
+                All
+            </button>
+<button class="bg-surface-container text-on-surface-variant px-4 py-1.5 rounded-full font-label-md text-label-md hover:bg-surface-bright transition-colors">
+                Unread
+            </button>
+<button class="bg-surface-container text-on-surface-variant px-4 py-1.5 rounded-full font-label-md text-label-md hover:bg-surface-bright transition-colors">
+                Buddies
+            </button>
+<button class="bg-surface-container text-on-surface-variant px-4 py-1.5 rounded-full font-label-md text-label-md hover:bg-surface-bright transition-colors">
+                Coaches
+            </button>
+</div>
+<!-- Messages List -->
+<div class="flex flex-col gap-2">
+<!-- Message Item 1 (Unread) -->
+<div class="message-card bg-surface-container-low p-4 rounded-lg flex items-start gap-4 border border-surface-variant/30 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Portrait of a female professional runner named Titan Vance, focused expression, wearing sleek dark athletic apparel with neon accents, moody lighting, technological atmosphere, 8k resolution, cinematic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAM1TTGDLQO4-n1xRjTE3vyJ7D5LzJ0bElNxph80UMsRGTml4_j3dK7SkcHj3GnjelpvLE6JR6cQbLmQDnmuZt-2LSyOWf9XOC7bVEULdW7_2G6F_DP8Q23VIzYAOTITLxBfrX2Jm5ndJk1siPD_4d-EHM1doOHKZkusmcbo90HKMtOTQZPGb5rBin6x2zyDtK8qBCuejL64bk9FvOc4J4xZSwwZUdlYOhx8c2r0DFeaVMGMC4cs2dUAnDICqPK0WA3ChE1G6wU5Q"/>
+</div>
+<div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary-container rounded-full border-2 border-surface-dim"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-2 truncate">
+<h2 class="font-headline-sm text-headline-sm text-primary truncate">Leo "Titan" Vance</h2>
+<span class="font-label-md text-label-md bg-primary-container/10 text-primary-container px-2 py-0.5 rounded border border-primary-container/30">ELITE</span>
+</div>
+<span class="font-label-md text-label-md text-primary-container">14:22</span>
+</div>
+<div class="flex justify-between items-end gap-2">
+<p class="font-body-md text-body-md text-primary font-medium truncate">Meet at Elite Performance Center at 6?</p>
+<div class="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-primary-container text-on-primary-container font-label-md text-[10px]">1</div>
+</div>
+</div>
+</div>
+<!-- Message Item 2 -->
+<div class="message-card bg-surface-container-low p-4 rounded-lg flex items-start gap-4 border border-surface-variant/30 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Portrait of a male weightlifter, intense focus, sweat on brow, industrial gym background with cool dark blue tones, dramatic lighting emphasizing muscle definition, corporate technical aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9MV7ot8FIV4feTyCODlpYK8tiHV7mFhnXKd_nxc78Xr4x2THiHDLZ9OCuJuhl9SFBHCWryUNFsUTOBguOwAevUsdR2R2hvErfXx9hIGAXRDSTyxu7jUrH7AwkwgNrJCsfd1g8jAa72bNb9_09Wb-mN2lotWw089AFCGjrtvFxKQPVoBCA4sQvjhvKpF48zffawtNCcDg1j_hQJxiB8Wzg0hT2lgVls_4VsvkRionJAE4-7uv6893NseFsobR-LCedWxPANnySSg"/>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-2 truncate">
+<h2 class="font-headline-sm text-headline-sm text-primary truncate">Marcus 'Iron' Reed</h2>
+<span class="font-label-md text-label-md bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded">PRO</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">12:05</span>
+</div>
+<div class="flex justify-between items-end gap-2">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">That recovery session was exactly what I needed. Let's hit the track tomorrow.</p>
+</div>
+</div>
+</div>
+<!-- Message Item 3 (Unread) -->
+<div class="message-card bg-surface-container-low p-4 rounded-lg flex items-start gap-4 border border-surface-variant/30 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Close up of a female track athlete, determined look, wearing a high-performance training suit, lighting is high-key neon teal and dark blue, sophisticated digital art style, professional sports photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeK4A1oAvtS4BukZdgI_19f719_l9bB3GW7WSKqoXikcY-k6dgtGJw247YNsTQtTm1kdqRVBdaNBFbGqUsI1J4hZ_Gtg2PJQoBXSimDEZH8fmAwP_OH354n1ZIRoaQFat1ImkJEwBxmIDYaEE8fcxMJVXB4NDsY5HyQfUiFE4MWfe6AnwJblqkNMmwzMzD4ta-s47tzquspX-H9UtItkFVpFtcMYJmxcv2x0fCX7E0fAQKK-5a7syRLUC3tgFRpGzfE4C0xr0Gig"/>
+</div>
+<div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary-container rounded-full border-2 border-surface-dim"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-2 truncate">
+<h2 class="font-headline-sm text-headline-sm text-primary truncate">Sarah Chen</h2>
+<span class="font-label-md text-label-md bg-primary-container/10 text-primary-container px-2 py-0.5 rounded border border-primary-container/30">ELITE</span>
+</div>
+<span class="font-label-md text-label-md text-primary-container">Yesterday</span>
+</div>
+<div class="flex justify-between items-end gap-2">
+<p class="font-body-md text-body-md text-primary font-medium truncate">Did you see the new biometric analysis for our last sprint session? Insane numbers.</p>
+<div class="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-primary-container text-on-primary-container font-label-md text-[10px]">3</div>
+</div>
+</div>
+</div>
+<!-- Message Item 4 -->
+<div class="message-card bg-surface-container-low p-4 rounded-lg flex items-start gap-4 border border-surface-variant/30 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A male athletic coach with a tactical headset, blurred data screens in the background, sharp technical detail, corporate athlete aesthetic, moody lighting with electric lime highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnYfyoVgKfXV5WQHEOLFUavQWnwLzYbixmS8ljkbVQ0EglHCtDZMMmm-81aLo7dz0YZcwJPFzV7JHD4WcIqffoArYMO6_7rrO4ezvjBMu7uhhOYO4Iec88VRu7cHPUp1rZOW1Kjx9HAVU7pl7-0J42Deh0N9K8yU7jrbTHsMbO6KuYmcyE_1n2r0z8yIumJ84fxsn7osYMl9wiC0HqFKUo9pmSYI3ypTCLZxxTZXIkpO40Q2RAEoYRwA2RGfhFZSlVZP6RVrzSCw"/>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-2 truncate">
+<h2 class="font-headline-sm text-headline-sm text-primary truncate">Coach Miller</h2>
+<span class="font-label-md text-label-md bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded">STAFF</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Yesterday</span>
+</div>
+<div class="flex justify-between items-end gap-2">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Check your performance log. I've adjusted your load for Tuesday.</p>
+</div>
+</div>
+</div>
+<!-- Message Item 5 -->
+<div class="message-card bg-surface-container-low p-4 rounded-lg flex items-start gap-4 border border-surface-variant/30 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Portrait of a female swimmer, athletic physique, technical swim gear, neon lighting reflecting off a dark water surface in the background, high-end commercial sports photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRwRUr8NRlxspiahgZJrV6xfgUmrNDLPvWnkpnq-q-DsiYo8_S83eecjXxxxQ9o1d34lexujxZtO0XyQeCc4GFAXpgVnUfsXBPsHPv-vSrpvjyED-mwo7HM15fzt7cOlrSVB4EY5m6uyXV80EfneHoa1BGUf9NMSzM1jZfqLsr9Bl4LWil2QgUbP81shHQ0FZmzz5v0WaN1y5fKy43zq6ABNcTJxDslnYYVJjL3hAkXwqQgCetz4mWedWdYoOji2IknMXhOh7VVQ"/>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-2 truncate">
+<h2 class="font-headline-sm text-headline-sm text-primary truncate">Elena Rossi</h2>
+<span class="font-label-md text-label-md bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded">PRO</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Nov 12</span>
+</div>
+<div class="flex justify-between items-end gap-2">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Sent you the venue coordinates for the Saturday meet. See you there!</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Action Button - New Chat -->
+<button class="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_comment</span>
+</button>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full flex justify-around items-center py-2 px-margin-mobile bg-surface-container z-50">
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform active:scale-90">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<span class="font-label-md text-label-md">Feed</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform active:scale-90">
+<span class="material-symbols-outlined" data-icon="fitness_center">fitness_center</span>
+<span class="font-label-md text-label-md">Explore</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 transition-transform active:scale-90">
+<span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span class="font-label-md text-label-md">Messages</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform active:scale-90">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</button>
+</nav>
+<script>
+        // Micro-interactions for list items
+        document.querySelectorAll('.message-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Visual feedback only for demo
+                const ripple = document.createElement('div');
+                ripple.className = 'absolute inset-0 bg-primary-container/10 animate-pulse pointer-events-none';
+                card.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 400);
+            });
+        });
+    </script>
+</body></html>

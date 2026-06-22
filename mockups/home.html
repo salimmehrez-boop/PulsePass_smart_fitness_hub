@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Subscription &amp; Payment Methods | Kinetic Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#abd600",
+                        "on-secondary": "#213146",
+                        "surface": "#001428",
+                        "background": "#001428",
+                        "primary-fixed-dim": "#abd600",
+                        "inverse-on-surface": "#1f3247",
+                        "on-surface": "#d1e4ff",
+                        "surface-container-highest": "#23364b",
+                        "primary-container": "#c3f400",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "tertiary-fixed": "#9cf0ff",
+                        "outline-variant": "#444933",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-variant": "#23364b",
+                        "on-secondary-container": "#a9bad3",
+                        "data-purple": "#bf5af2",
+                        "primary-fixed": "#c3f400",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "error": "#ff3b3b",
+                        "surface-container-low": "#071d31",
+                        "success": "#00ff88",
+                        "data-blue": "#2d7ff9",
+                        "inverse-primary": "#506600",
+                        "on-primary-fixed": "#161e00",
+                        "on-surface-variant": "#c4c9ac",
+                        "surface-container-lowest": "#000f20",
+                        "on-tertiary-container": "#006f7c",
+                        "secondary-fixed": "#d3e4fe",
+                        "tertiary": "#ffffff",
+                        "on-tertiary": "#00363d",
+                        "tertiary-container": "#9cf0ff",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-primary": "#283500",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#0b1c30",
+                        "surface-container-high": "#182b40",
+                        "primary": "#ffffff",
+                        "inverse-surface": "#d1e4ff",
+                        "on-primary-container": "#556d00",
+                        "surface-bright": "#283b50",
+                        "outline": "#8e9379",
+                        "surface-container": "#0d233a",
+                        "on-error": "#690005",
+                        "on-background": "#d1e4ff",
+                        "surface-dim": "#001428",
+                        "secondary-container": "#3a4a5f",
+                        "secondary": "#b7c8e1",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "warning": "#ffbb00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "container-gap": "24px",
+                        "margin-mobile": "16px",
+                        "data-grid-gap": "8px"
+                    },
+                    "fontFamily": {
+                        "data-num-lg": ["JetBrains Mono"],
+                        "headline-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "headline-sm": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "body-md": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-md": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(22, 43, 69, 0.5);
+        }
+        .kinetic-glow {
+            box-shadow: 0 0 12px rgba(171, 214, 0, 0.3);
+        }
+        .active-glow {
+            box-shadow: 0 0 20px rgba(195, 244, 0, 0.15);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #001428; }
+        ::-webkit-scrollbar-thumb { background: #182b40; border-radius: 10px; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 z-50 w-full bg-surface dark:bg-surface h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
+<div class="flex items-center gap-4">
+<button class="p-2 transition-colors hover:bg-surface-bright rounded-full active:scale-95 duration-100">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-primary-fixed">Profile Settings</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 transition-colors hover:bg-surface-bright rounded-full active:scale-95 duration-100">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="logout">logout</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-5xl mx-auto w-full">
+<!-- Animated Background Fragment -->
+<div class="fixed inset-0 pointer-events-none opacity-20 z-0 overflow-hidden">
+
+</div>
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-container-gap">
+<!-- Left Column: Active Plan Details -->
+<section class="md:col-span-7 flex flex-col gap-container-gap">
+<!-- Current Plan Card -->
+<div class="glass-card rounded-xl p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[80px]" data-icon="rocket_launch">rocket_launch</span>
+</div>
+<div class="flex items-center gap-2 mb-6">
+<div class="w-2 h-2 rounded-full bg-success"></div>
+<span class="font-label-md text-label-md text-success uppercase tracking-widest">Active Subscription</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-white mb-2">Performance Pack</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8 max-w-xs">Unleashing high-precision data streams and real-time command analytics for elite operations.</p>
+<div class="grid grid-cols-2 gap-4 mb-8">
+<div class="bg-surface-container-low rounded-lg p-3 border border-outline-variant/30">
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">Billing Cycle</p>
+<p class="font-label-lg text-label-lg text-primary-fixed">Monthly</p>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 border border-outline-variant/30">
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">Next Renewal</p>
+<p class="font-label-lg text-label-lg text-primary-fixed">Oct 24, 2023</p>
+</div>
+</div>
+<div class="flex flex-wrap gap-3">
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-lg font-label-lg text-label-lg hover:brightness-110 active:scale-95 transition-all kinetic-glow">
+                            Manage Subscription
+                        </button>
+<button class="border border-outline-variant text-on-surface px-6 py-2 rounded-lg font-label-lg text-label-lg hover:bg-surface-bright transition-all">
+                            Change Plan
+                        </button>
+</div>
+</div>
+<!-- Transaction History Link -->
+<button class="glass-card rounded-xl p-5 flex items-center justify-between hover:bg-surface-bright transition-all group active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="receipt_long">receipt_long</span>
+</div>
+<div class="text-left">
+<h3 class="font-headline-sm text-[16px] text-white">Transaction History</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">View invoices and payment logs</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</button>
+</section>
+<!-- Right Column: Payment Methods -->
+<section class="md:col-span-5 flex flex-col gap-container-gap">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-white">Payment Methods</h3>
+<button class="font-label-lg text-label-lg text-primary-fixed flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span> Add New
+                    </button>
+</div>
+<!-- Payment Method List -->
+<div class="space-y-4">
+<!-- Visa Card -->
+<div class="glass-card rounded-xl p-5 border-l-4 border-l-primary-fixed relative overflow-hidden active-glow">
+<div class="flex justify-between items-start mb-6">
+<div class="w-10 h-6 bg-white/10 rounded flex items-center justify-center overflow-hidden">
+<img class="h-4" data-alt="A sleek, minimalist vector illustration of a Visa logo centered on a dark navy blue background, styled for a modern fintech dashboard. The logo is clean and metallic, with subtle highlights that suggest a premium digital texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN8aKdREeEBNnadC110rToqSNxL7B-zcO46wT3CGvWEVtcLMfe42B7JaOyjg2MCyGouHWQQ4AJSXKLMQ3jMaIeay2BTj1rcRF_MAa3Dor2HShlI3cnSsKJsVz7gnQqQzJEdikpnfk4FjalcfJtGYzqtgifHQsuCpvIfJuv3DrwITmJWOU82ms6gVp_CkUWBj1aKjbHTZcJpQhP6tybfF3Svx7Jt1nTcY2WjvupNwBIzYl7_fdXGhZGG7KmkZCJo8OkP-dP5JPuFw"/>
+</div>
+<span class="font-label-md text-label-md text-primary-fixed bg-primary-container/20 px-2 py-0.5 rounded">Default</span>
+</div>
+<div class="mb-4">
+<p class="font-label-md text-label-md text-on-surface-variant tracking-widest mb-1">CARD NUMBER</p>
+<p class="font-data-num-lg text-data-num-lg text-white">•••• •••• •••• 4242</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">EXPIRY</p>
+<p class="font-label-lg text-label-lg text-white">12/25</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 hover:bg-error/20 text-error rounded-lg transition-colors" title="Delete Card">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Mastercard -->
+<div class="glass-card rounded-xl p-5 opacity-80 hover:opacity-100 transition-opacity">
+<div class="flex justify-between items-start mb-6">
+<div class="w-10 h-6 bg-white/10 rounded flex items-center justify-center overflow-hidden">
+<img class="h-4" data-alt="A sophisticated vector graphic of the Mastercard circles logo, designed with a futuristic matte finish. The colors are muted to fit into a high-performance dark theme interface. The lighting is soft and centered, giving the logo a high-end digital finance aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-nvw4Bazx37EGWQqBW8u89GAq3jJN4vWHT_dxaKTsiMYlYVG3nSrLuaLU9Ow4aVHSitymJyvVffckwATwCNReDuIkfKyYqwoGovHt-rXOaNhL4_N8RS2dTtWM0MRGBSSGfjkUuE6tNMTZAPjcZcCngU9uFEUhJndZ9Js_f_oFzwQiB2Ke0UHINiMJ_HWbzcrz6U0--iHuHKoCjiUc0DBSV_naGFTa-fLB-3F6gr4nZz-SAT7UzbUNaSe4JNm0EohZDxZ1dXRSYQ"/>
+</div>
+</div>
+<div class="mb-4">
+<p class="font-label-md text-label-md text-on-surface-variant tracking-widest mb-1">CARD NUMBER</p>
+<p class="font-data-num-lg text-data-num-lg text-white">•••• •••• •••• 8812</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">EXPIRY</p>
+<p class="font-label-lg text-label-lg text-white">08/24</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 hover:bg-surface-bright text-on-surface-variant rounded-lg transition-colors" title="Set Default">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+</button>
+<button class="p-2 hover:bg-error/20 text-error rounded-lg transition-colors" title="Delete Card">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Add Card CTA (Empty State Variant) -->
+<div class="border-2 border-dashed border-outline-variant/30 rounded-xl p-8 flex flex-col items-center justify-center text-center gap-3 hover:border-primary-fixed/50 hover:bg-surface-container transition-all cursor-pointer group">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="add_card">add_card</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-white">Add backup payment method</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Securely store cards for future billing</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface-container-lowest dark:bg-surface-container-lowest shadow-lg rounded-t-xl md:hidden">
+<div class="flex justify-around items-center w-full py-2 px-margin-mobile">
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="font-label-md text-label-md">Activity</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="health_metrics">health_metrics</span>
+<span class="font-label-md text-label-md">Integrations</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 transform scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+</div>
+</nav>
+<!-- Footer for Desktop -->
+<footer class="hidden md:flex border-t border-outline-variant/10 py-6 px-margin-desktop justify-between items-center text-on-surface-variant">
+<p class="font-body-sm text-body-sm">© 2023 Kinetic Command Systems. All systems operational.</p>
+<div class="flex gap-6 font-label-md text-label-md">
+<a class="hover:text-primary-fixed" href="#">Terms of Service</a>
+<a class="hover:text-primary-fixed" href="#">Privacy Protocol</a>
+<a class="hover:text-primary-fixed" href="#">Support Center</a>
+</div>
+</footer>
+<script>
+        // Micro-interaction for feedback on interactive elements
+        document.querySelectorAll('button, a').forEach(elem => {
+            elem.addEventListener('click', function(e) {
+                if (this.classList.contains('active:scale-95')) return;
+                this.classList.add('active:scale-95');
+                setTimeout(() => this.classList.remove('active:scale-95'), 150);
+            });
+        });
+    </script>
+</body></html>

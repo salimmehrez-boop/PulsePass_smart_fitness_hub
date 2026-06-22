@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Questionnaire Objectifs</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#0d233a",
+                        "primary-fixed": "#c3f400",
+                        "primary-container": "#c3f400",
+                        "surface-container-highest": "#23364b",
+                        "tertiary-container": "#9cf0ff",
+                        "inverse-primary": "#506600",
+                        "on-primary-container": "#556d00",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "surface-bright": "#283b50",
+                        "surface-container-high": "#182b40",
+                        "data-purple": "#bf5af2",
+                        "data-blue": "#2d7ff9",
+                        "on-secondary-fixed": "#0b1c30",
+                        "tertiary-fixed": "#9cf0ff",
+                        "surface": "#001428",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-surface": "#d1e4ff",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#001f24",
+                        "warning": "#ffbb00",
+                        "surface-container-lowest": "#000f20",
+                        "secondary": "#b7c8e1",
+                        "on-secondary": "#213146",
+                        "on-surface-variant": "#c4c9ac",
+                        "surface-variant": "#23364b",
+                        "primary-fixed-dim": "#abd600",
+                        "error": "#ff3b3b",
+                        "inverse-on-surface": "#1f3247",
+                        "surface-tint": "#abd600",
+                        "secondary-fixed": "#d3e4fe",
+                        "outline": "#8e9379",
+                        "surface-container-low": "#071d31",
+                        "on-secondary-container": "#a9bad3",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-background": "#d1e4ff",
+                        "tertiary": "#ffffff",
+                        "outline-variant": "#444933",
+                        "secondary-container": "#3a4a5f",
+                        "success": "#00ff88",
+                        "on-tertiary": "#00363d",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-primary": "#283500",
+                        "background": "#001428",
+                        "primary": "#ffffff",
+                        "on-primary-fixed": "#161e00",
+                        "surface-dim": "#001428",
+                        "on-tertiary-container": "#006f7c",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#d1e4ff",
+                        "secondary-fixed-dim": "#b7c8e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-gap": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "data-grid-gap": "8px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "headline-sm": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-md": ["Montserrat"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(22, 43, 69, 1);
+        }
+        .kinetic-glow:hover {
+            box-shadow: 0 0 15px rgba(195, 244, 0, 0.4);
+        }
+        .chip-selected {
+            background-color: #c3f400 !important;
+            color: #001428 !important;
+            border-color: #c3f400 !important;
+        }
+        .progress-glow {
+            box-shadow: 0 0 10px #c3f400;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex flex-col">
+<!-- Header Shell (Suppressed for focused questionnaire flow, using simplified version) -->
+<header class="fixed top-0 w-full z-50 h-16 flex items-center px-6 bg-surface/80 backdrop-blur-xl border-b border-white/10">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">PulsePass</h1>
+</div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center px-4 pt-24 pb-12">
+<!-- Progress Bar Section -->
+<div class="w-full max-w-xl mb-12">
+<div class="flex justify-between items-end mb-3">
+<span class="font-label-md text-label-md text-primary tracking-widest uppercase">Étape 01</span>
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed">25%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed w-[25%] progress-glow transition-all duration-1000 ease-out"></div>
+</div>
+</div>
+<!-- Central Questionnaire Card -->
+<div class="w-full max-w-2xl glass-card rounded-xl p-8 md:p-12 relative overflow-hidden">
+<!-- Background Decorative Element -->
+<div class="absolute -top-24 -right-24 w-48 h-48 bg-primary-fixed/5 rounded-full blur-3xl"></div>
+<div class="relative z-10">
+<div class="mb-10 text-center md:text-left">
+<h2 class="font-headline-lg text-headline-lg text-white mb-4">Vos Objectifs</h2>
+<p class="font-body-lg text-body-lg text-secondary/80">Quels sont les piliers de votre transformation ? Sélectionnez toutes les options pertinentes.</p>
+</div>
+<!-- Multi-select Chips Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+<!-- Goal Option 1 -->
+<button class="group relative flex items-center justify-between p-5 rounded-lg border border-outline-variant bg-surface-container-high hover:border-primary-fixed transition-all duration-300 kinetic-glow text-left" onclick="toggleChip(this)">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed group-hover:scale-110 transition-transform">fitness_center</span>
+<span class="font-headline-sm text-headline-sm">Perte de poids</span>
+</div>
+<span class="material-symbols-outlined text-surface-container-highest opacity-0 group-hover:opacity-100 transition-opacity">check_circle</span>
+</button>
+<!-- Goal Option 2 -->
+<button class="group relative flex items-center justify-between p-5 rounded-lg border border-outline-variant bg-surface-container-high hover:border-primary-fixed transition-all duration-300 kinetic-glow text-left" onclick="toggleChip(this)">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed group-hover:scale-110 transition-transform">exercise</span>
+<span class="font-headline-sm text-headline-sm">Prise de masse</span>
+</div>
+<span class="material-symbols-outlined text-surface-container-highest opacity-0 group-hover:opacity-100 transition-opacity">check_circle</span>
+</button>
+<!-- Goal Option 3 -->
+<button class="group relative flex items-center justify-between p-5 rounded-lg border border-outline-variant bg-surface-container-high hover:border-primary-fixed transition-all duration-300 kinetic-glow text-left" onclick="toggleChip(this)">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed group-hover:scale-110 transition-transform">speed</span>
+<span class="font-headline-sm text-headline-sm">Endurance</span>
+</div>
+<span class="material-symbols-outlined text-surface-container-highest opacity-0 group-hover:opacity-100 transition-opacity">check_circle</span>
+</button>
+<!-- Goal Option 4 -->
+<button class="group relative flex items-center justify-between p-5 rounded-lg border border-outline-variant bg-surface-container-high hover:border-primary-fixed transition-all duration-300 kinetic-glow text-left" onclick="toggleChip(this)">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed group-hover:scale-110 transition-transform">self_improvement</span>
+<span class="font-headline-sm text-headline-sm">Bien-être</span>
+</div>
+<span class="material-symbols-outlined text-surface-container-highest opacity-0 group-hover:opacity-100 transition-opacity">check_circle</span>
+</button>
+</div>
+<!-- Action Footer -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-white/5 pt-8">
+<button class="font-label-lg text-label-lg text-secondary uppercase tracking-widest hover:text-white transition-colors flex items-center gap-2 group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                        Retour
+                    </button>
+<button class="w-full md:w-auto bg-primary-fixed text-on-primary font-bold px-12 py-4 rounded-lg flex items-center justify-center gap-3 active:scale-95 transition-all shadow-lg shadow-primary-fixed/20 hover:shadow-primary-fixed/40">
+                        CONTINUER
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Background Atmospheric Element -->
+<div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[707px] opacity-20 pointer-events-none z-[-1]">
+<div class="w-full h-full bg-contain bg-center bg-no-repeat grayscale brightness-50" data-alt="A cinematic, high-contrast digital art background featuring abstract, flowing geometric lines and crystalline structures in deep midnight blue and technical lime. The lighting is moody and nocturnal, evoking a high-performance command center environment. Soft neon glows emanate from the edges of the sharp technical shapes, creating a sense of depth and energetic momentum." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBC9UXGnKDPLJ9in7TKGT1OdCaJtMFuL_5QxMWjTJqhVagxvCz8vk9hTPa4VBpboB751yN81E9-Rqw2i28blnNfpASPQaOqhRWi6IuNkSuKcyGPm3L6vkZJ8FCq5hyvZ9W04U1YxIcUuYztlfyfpbfkTWmykKV89DNMHKcPdbSRRrQCG4by1UbazqQ6-9cOT1B-oPmx92BkZEEuWvJc1saMlL-tOG4SpMvmBTayhdjTb79BEPnlhzeG8FOzRVH478__rVjGBUMBXQ')"></div>
+</div>
+</main>
+<!-- Footer Stats / Command Feed -->
+<footer class="fixed bottom-0 w-full px-8 py-4 flex justify-between items-center bg-surface-container-lowest/50 border-t border-white/5 backdrop-blur-md hidden md:flex">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-success animate-pulse"></div>
+<span class="font-label-md text-label-md text-secondary uppercase">Système Prêt</span>
+</div>
+<div class="h-4 w-px bg-white/10"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">ANALYSE KINÉTIQUE ACTIVE</span>
+</div>
+<div class="flex gap-4">
+<span class="font-label-md text-label-md text-primary-fixed/60">SESSION_ID: PP-882-QX</span>
+</div>
+</footer>
+<script>
+        function toggleChip(button) {
+            button.classList.toggle('chip-selected');
+            const icon = button.querySelector('.material-symbols-outlined:last-child');
+            const primaryIcon = button.querySelector('.material-symbols-outlined:first-child');
+            const text = button.querySelector('span:not(.material-symbols-outlined)');
+            
+            if (button.classList.contains('chip-selected')) {
+                icon.classList.remove('opacity-0');
+                icon.classList.add('opacity-100', 'text-on-primary');
+                primaryIcon.classList.replace('text-primary-fixed', 'text-on-primary');
+            } else {
+                icon.classList.add('opacity-0');
+                icon.classList.remove('opacity-100', 'text-on-primary');
+                primaryIcon.classList.replace('text-on-primary', 'text-primary-fixed');
+            }
+        }
+
+        // Lightweight ripple effect for the container
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.blur-3xl');
+            if (glow) {
+                const moveX = (e.clientX - window.innerWidth / 2) * 0.05;
+                const moveY = (e.clientY - window.innerHeight / 2) * 0.05;
+                glow.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            }
+        });
+    </script>
+</body></html>

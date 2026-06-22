@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>PulsePass | Profil &amp; Badges</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Montserrat:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary": "#bec6e0",
+                    "on-secondary-fixed-variant": "#3f465c",
+                    "on-secondary-fixed": "#131b2e",
+                    "on-error": "#690005",
+                    "tertiary-fixed": "#a2eeff",
+                    "tertiary-fixed-dim": "#2fd9f4",
+                    "surface-container-lowest": "#000f21",
+                    "surface-bright": "#2a3a4f",
+                    "surface-container-highest": "#26364a",
+                    "tertiary-container": "#a2eeff",
+                    "surface-variant": "#26364a",
+                    "secondary-fixed": "#dae2fd",
+                    "surface-container-low": "#0b1c30",
+                    "surface-container": "#102034",
+                    "surface-dim": "#031427",
+                    "on-surface": "#d3e4fe",
+                    "tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "primary-fixed-dim": "#abd600",
+                    "inverse-surface": "#d3e4fe",
+                    "outline": "#8e9379",
+                    "on-primary": "#283500",
+                    "secondary-container": "#3f465c",
+                    "inverse-on-surface": "#213145",
+                    "on-secondary": "#283044",
+                    "surface-container-high": "#1b2b3f",
+                    "on-tertiary-fixed-variant": "#004e5a",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#abd600",
+                    "outline-variant": "#444933",
+                    "background": "#031427",
+                    "secondary-fixed-dim": "#bec6e0",
+                    "on-tertiary": "#00363e",
+                    "surface": "#031427",
+                    "on-primary-fixed": "#161e00",
+                    "primary-container": "#c3f400",
+                    "on-tertiary-fixed": "#001f25",
+                    "on-primary-container": "#556d00",
+                    "on-tertiary-container": "#006f7e",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#c3f400",
+                    "on-background": "#d3e4fe",
+                    "primary": "#ffffff",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c4c9ac",
+                    "inverse-primary": "#506600",
+                    "on-secondary-container": "#adb4ce"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-md": "24px",
+                    "gutter": "16px",
+                    "base": "4px",
+                    "stack-lg": "48px",
+                    "container-margin": "20px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Montserrat"],
+                    "display-lg-mobile": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "body-lg": ["Inter"],
+                    "label-caps": ["JetBrains Mono"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .kinetic-glow {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.2);
+        }
+        body {
+            background-color: #031427;
+            color: #d3e4fe;
+            -webkit-font-smoothing: antialiased;
+        }
+        .active-dot::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background-color: #abd600;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #abd600;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden pb-24">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary-fixed">
+<img class="w-full h-full object-cover" data-alt="A professional studio headshot of Marc-André Dubois, a fit man in his 30s with a sharp, modern haircut and a friendly yet determined expression. The background is a blurred high-tech gym with cool neon accents of blue and lime green. The lighting is crisp and cinematic, emphasizing a premium fitness lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpf2_A-OgRXcgSzXNgt7Y76ufKnMMVH_h3LQytjzxT4W_tnIsQ499t0d7EbPiF2lwSCzwEMTTN3gihBlC-yCm3iW6TfCwi3ebewRoyJL58z1HNsgjTva78vDclyDpdCURxBUlAtHHe1RCaFB2GcefgRFW5j0yFZxtuR2CaRF39TliPKrK56nRHrXpF0OoWep9SgEHjPcmFYRjANEsQAQVh2PFmeujSRE3vys69qu8Sabu0JPvZWStyfkcE5W2H3DOdxjFfTmBiVg"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">PulsePass</h1>
+</div>
+<button class="material-symbols-outlined text-primary hover:opacity-80 transition-opacity active:scale-95 duration-200">notifications</button>
+</header>
+<main class="pt-20 px-container-margin space-y-stack-md">
+<!-- Profile Header Section -->
+<section class="flex flex-col items-center text-center py-6 space-y-4">
+<div class="relative">
+<div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-primary-fixed to-surface-bright kinetic-glow">
+<img class="w-full h-full rounded-full object-cover" data-alt="Close-up portrait of Marc-André Dubois for his user profile. He is wearing high-performance athletic wear in deep charcoal. The image is captured with a shallow depth of field against a sleek, dark industrial gym background. The color palette features deep navy and high-contrast electric lime accents, matching the PulsePass branding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQflaGildy1MloG6hoUOaDLJ6EpX9Zjg9Oz23RP0NWwu09MSRu9iCFpPIZyp_mLDcQgZ5SkKwQkGFa_q1SpWqyW0EaDnz7ubtTN7Qx0lE1_230GNN21-0X6cBXldCPlWPV5f1dKf2zBYk4WuKzVLicdJcbmhGignz-SUdn5itrOJA-tLXZapgBBoZ9ogmyo-lg8LETwSJK0Cl_x1lEtgGlPkYJN3wYA8GMbbrs8VA3C6_BvptHyoOGq4jTxKDk7WHIXNU-Wgmoeg"/>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-primary-fixed text-on-primary-fixed px-3 py-0.5 rounded-full font-label-caps text-[10px] uppercase tracking-widest whitespace-nowrap">
+                    Membre Pro
+                </div>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-white">Marc-André Dubois</h2>
+<p class="text-on-surface-variant font-label-caps text-xs">@marcandre_fit</p>
+</div>
+<!-- Quick Stats Grid -->
+<div class="grid grid-cols-3 gap-3 w-full">
+<div class="glass-card rounded-xl p-3 flex flex-col items-center">
+<span class="text-primary-fixed font-headline-md text-headline-md">12</span>
+<span class="font-label-caps text-[10px] text-secondary opacity-70">SESSIONS / MOIS</span>
+</div>
+<div class="glass-card rounded-xl p-3 flex flex-col items-center border-primary-fixed/30">
+<span class="text-primary-fixed font-headline-md text-headline-md">45</span>
+<span class="font-label-caps text-[10px] text-secondary opacity-70">CRÉDITS</span>
+</div>
+<div class="glass-card rounded-xl p-3 flex flex-col items-center">
+<span class="text-primary-fixed font-headline-md text-headline-md">12k</span>
+<span class="font-label-caps text-[10px] text-secondary opacity-70">CALORIES</span>
+</div>
+</div>
+</section>
+<!-- Achievement Badges Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-md text-lg text-white">Vos Badges</h3>
+<button class="text-primary-fixed text-xs font-semibold">Voir tout</button>
+</div>
+<div class="grid grid-cols-4 gap-4">
+<!-- Unlocked Badge -->
+<div class="flex flex-col items-center space-y-2 group cursor-pointer" onclick="document.getElementById('badge-modal').classList.remove('hidden')">
+<div class="w-14 h-14 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container kinetic-glow transition-transform group-active:scale-90">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">sports_tennis</span>
+</div>
+<span class="font-label-caps text-[10px] text-center leading-tight">Padel Pro</span>
+</div>
+<!-- Unlocked Badge -->
+<div class="flex flex-col items-center space-y-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container kinetic-glow transition-transform group-active:scale-90">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">light_mode</span>
+</div>
+<span class="font-label-caps text-[10px] text-center leading-tight">Early Bird</span>
+</div>
+<!-- Locked Badge -->
+<div class="flex flex-col items-center space-y-2 opacity-40 grayscale group cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant transition-transform group-active:scale-90">
+<span class="material-symbols-outlined text-2xl">workspace_premium</span>
+</div>
+<span class="font-label-caps text-[10px] text-center leading-tight">King</span>
+</div>
+<!-- Locked Badge -->
+<div class="flex flex-col items-center space-y-2 opacity-40 grayscale group cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant transition-transform group-active:scale-90">
+<span class="material-symbols-outlined text-2xl">groups</span>
+</div>
+<span class="font-label-caps text-[10px] text-center leading-tight">Buddy</span>
+</div>
+</div>
+</section>
+<!-- Activity Stats Section -->
+<section class="space-y-4">
+<h3 class="font-headline-md text-lg text-white">Répartition Sportive</h3>
+<div class="glass-card rounded-xl p-5 space-y-6">
+<!-- Simple Donut/Bar visualization -->
+<div class="relative h-4 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-fixed" style="width: 40%"></div>
+<div class="h-full bg-tertiary-fixed-dim" style="width: 30%"></div>
+<div class="h-full bg-secondary" style="width: 20%"></div>
+<div class="h-full bg-primary/20" style="width: 10%"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary-fixed"></div>
+<span class="font-label-caps text-[11px] text-secondary">40% PADEL</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></div>
+<span class="font-label-caps text-[11px] text-secondary">30% HIIT</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="font-label-caps text-[11px] text-secondary">20% YOGA</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary/20"></div>
+<span class="font-label-caps text-[11px] text-secondary">10% NATATION</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recent History Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-md text-lg text-white">Activité Récente</h3>
+<button class="text-primary-fixed text-xs font-semibold">Historique</button>
+</div>
+<div class="space-y-3">
+<!-- Activity Item 1 -->
+<div class="glass-card rounded-xl p-4 flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined">fitness_center</span>
+</div>
+<div>
+<h4 class="font-semibold text-white">HIIT au Titan Fitness</h4>
+<p class="text-xs text-on-surface-variant">Hier • 45 min • 420 kcal</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Activity Item 2 -->
+<div class="glass-card rounded-xl p-4 flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined">sports_tennis</span>
+</div>
+<div>
+<h4 class="font-semibold text-white">Padel avec Marc L.</h4>
+<p class="text-xs text-on-surface-variant">22 Oct • 60 min • 310 kcal</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Activity Item 3 -->
+<div class="glass-card rounded-xl p-4 flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined">pool</span>
+</div>
+<div>
+<h4 class="font-semibold text-white">Natation Libre</h4>
+<p class="text-xs text-on-surface-variant">20 Oct • 30 min • 250 kcal</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Bottom Padding for Nav -->
+<div class="h-20"></div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface/90 backdrop-blur-2xl border-t border-white/10 rounded-t-xl shadow-[0_-4px_20px_rgba(171,214,0,0.1)] flex justify-around items-center pt-2 pb-6 px-4">
+<!-- Home -->
+<a class="flex flex-col items-center justify-center text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined text-[24px]">home</span>
+<span class="font-label-caps text-[10px] mt-1">Home</span>
+</a>
+<!-- Explore -->
+<a class="flex flex-col items-center justify-center text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined text-[24px]">explore</span>
+<span class="font-label-caps text-[10px] mt-1">Explore</span>
+</a>
+<!-- Pass -->
+<a class="flex flex-col items-center justify-center text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<div class="bg-primary-fixed text-on-primary-fixed w-12 h-12 rounded-full flex items-center justify-center -mt-8 kinetic-glow">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+</div>
+<span class="font-label-caps text-[10px] mt-1">Pass</span>
+</a>
+<!-- Community -->
+<a class="flex flex-col items-center justify-center text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined text-[24px]">group</span>
+<span class="font-label-caps text-[10px] mt-1">Community</span>
+</a>
+<!-- Profile (Active) -->
+<a class="flex flex-col items-center justify-center text-primary relative active-dot transition-transform active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label-caps text-[10px] mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for badges and items
+        document.querySelectorAll('.glass-card, .group').forEach(el => {
+            el.addEventListener('touchstart', () => {
+                el.style.transform = 'scale(0.98)';
+            });
+            el.addEventListener('touchend', () => {
+                el.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+<div class="fixed inset-0 z-[100] flex items-center justify-center p-container-margin hidden" id="badge-modal">
+<div class="absolute inset-0 bg-surface/80 backdrop-blur-xl" onclick="document.getElementById('badge-modal').classList.add('hidden')"></div>
+<div class="relative w-full max-w-sm bg-surface-container rounded-xl border border-white/10 p-6 space-y-6 kinetic-glow">
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-24 h-24 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_0_30px_rgba(171,214,0,0.3)]">
+<span class="material-symbols-outlined text-[48px]" style="font-variation-settings: 'FILL' 1;">sports_tennis</span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-md text-2xl text-white">Padel Pro</h3>
+<p class="text-on-surface-variant text-sm">Vous avez atteint le niveau Pro en Padel en participant à plus de 20 sessions.</p>
+</div>
+<div class="bg-surface-container-high px-4 py-2 rounded-full">
+<span class="font-label-caps text-[10px] text-primary-fixed uppercase tracking-widest">Débloqué le 12 Octobre 2023</span>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<button class="w-full bg-primary-fixed text-on-primary-fixed py-3 rounded-lg font-bold active:scale-95 transition-transform">Partager</button>
+<button class="w-full py-3 text-secondary font-semibold hover:text-white transition-colors" onclick="document.getElementById('badge-modal').classList.add('hidden')">Fermer</button>
+</div>
+</div>
+</div></body></html>

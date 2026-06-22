@@ -1,0 +1,329 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  PARTNER
+  ADMIN
+}
+
+enum FitnessGoal {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  ENDURANCE
+  FLEXIBILITY
+  WELLNESS
+}
+
+enum ActivityType {
+  YOGA
+  PADEL
+  SWIMMING
+  CROSSFIT
+  RUNNING
+  PILATES
+  MUSCULATION
+  BOXING
+  DANCE
+}
+
+enum FitnessLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ATHLETE
+}
+
+enum Frequency {
+  DAILY
+  THREE_WEEK
+  TWO_WEEK
+  WEEKLY
+  OCCASIONAL
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  NO_SHOW
+  CANCELLED
+}
+
+enum TimeSlotStatus {
+  OPEN
+  FULL
+  CANCELLED
+}
+
+enum TransactionType {
+  PURCHASE
+  DEBIT
+  REFUND
+  BONUS
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String?
+  firstName     String?
+  lastName      String?
+  phone         String?
+  avatarUrl     String?
+  dateOfBirth   DateTime?
+  gender        String?
+  preferredLanguage String @default("fr")
+  role          Role      @default(USER)
+  isActive      Boolean   @default(true)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  fitnessProfile FitnessProfile?
+  wallet         Wallet?
+  devices        Device[]
+  refreshTokens  RefreshToken[]
+  emailVerificationToken EmailVerificationToken?
+  passwordResetToken PasswordResetToken?
+  bookings       Booking[]
+  userBadges     UserBadge[]
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+  ownedFacilities  Facility[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  replacedByToken String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@map("password_reset_tokens")
+}
+
+model FitnessProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  goals     FitnessGoal[]
+  activities ActivityType[]
+  level     FitnessLevel @default(BEGINNER)
+  frequency Frequency @default(WEEKLY)
+  injuries  String[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("fitness_profiles")
+}
+
+model Device {
+  id        String   @id @default(uuid())
+  userId    String
+  pushToken String?
+  platform  String
+  userAgent String?
+  ipAddress String?
+  lastActiveAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("devices")
+}
+
+model Wallet {
+  id      String @id @default(uuid())
+  userId  String @unique
+  balance Int    @default(0)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("wallets")
+}
+
+model Transaction {
+  id                    String          @id @default(uuid())
+  walletId              String
+  type                  TransactionType
+  amount                Int
+  currency              String          @default("EUR")
+  stripePaymentIntentId String?
+  bookingId             String?
+  createdAt             DateTime        @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model Facility {
+  id          String   @id @default(uuid())
+  partnerId   String
+  name        String
+  description String?
+  address     String
+  latitude    Float
+  longitude   Float
+  photos      String[]
+  amenities   String[]
+  openingHours Json    @default("{}")
+  geofencingRadius Int @default(30)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  partner User      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  slots   TimeSlot[]
+
+  @@index([partnerId])
+  @@map("facilities")
+}
+
+model TimeSlot {
+  id              String         @id @default(uuid())
+  facilityId      String
+  activityType    ActivityType
+  startAt         DateTime
+  endAt           DateTime
+  capacity        Int
+  currentBookings Int            @default(0)
+  creditCost      Int
+  status          TimeSlotStatus @default(OPEN)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  facility Facility  @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([facilityId])
+  @@index([startAt])
+  @@map("time_slots")
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  userId         String
+  slotId         String
+  status         BookingStatus @default(CONFIRMED)
+  creditsDeducted Int
+  qrToken        String?
+  checkedInAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot TimeSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([slotId])
+  @@map("bookings")
+}
+
+model Badge {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  iconUrl     String?
+  criteria    Json
+  creditReward Int     @default(0)
+  createdAt   DateTime @default(now())
+
+  userBadges UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id            String   @id @default(uuid())
+  userId        String
+  badgeId       String
+  earnedAt      DateTime @default(now())
+  sharedCount   Int      @default(0)
+  creditsAwarded Int     @default(0)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+model BuddySession {
+  id        String   @id @default(uuid())
+  bookingId String   @unique
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+
+  @@map("buddy_sessions")
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  senderId       String
+  receiverId     String
+  conversationId String
+  content        String
+  type           String   @default("TEXT")
+  readAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("messages")
+}

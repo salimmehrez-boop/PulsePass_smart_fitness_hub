@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Découvrir</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#3f465c",
+                    "surface-tint": "#abd600",
+                    "error": "#ffb4ab",
+                    "on-tertiary-container": "#006f7e",
+                    "on-primary": "#283500",
+                    "primary": "#ffffff",
+                    "inverse-primary": "#506600",
+                    "primary-container": "#c3f400",
+                    "tertiary-fixed-dim": "#2fd9f4",
+                    "on-tertiary": "#00363e",
+                    "on-primary-container": "#556d00",
+                    "surface-container-high": "#1b2b3f",
+                    "error-container": "#93000a",
+                    "on-tertiary-fixed-variant": "#004e5a",
+                    "tertiary-container": "#a2eeff",
+                    "surface-bright": "#2a3a4f",
+                    "secondary-fixed-dim": "#bec6e0",
+                    "inverse-surface": "#d3e4fe",
+                    "on-background": "#d3e4fe",
+                    "primary-fixed-dim": "#abd600",
+                    "secondary": "#bec6e0",
+                    "surface-dim": "#031427",
+                    "on-primary-fixed": "#161e00",
+                    "secondary-container": "#3f465c",
+                    "primary-fixed": "#c3f400",
+                    "on-secondary-fixed": "#131b2e",
+                    "surface-container-low": "#0b1c30",
+                    "surface-container-highest": "#26364a",
+                    "inverse-on-surface": "#213145",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "on-error": "#690005",
+                    "background": "#031427",
+                    "on-surface-variant": "#c4c9ac",
+                    "on-secondary": "#283044",
+                    "tertiary": "#ffffff",
+                    "on-secondary-container": "#adb4ce",
+                    "secondary-fixed": "#dae2fd",
+                    "outline-variant": "#444933",
+                    "on-surface": "#d3e4fe",
+                    "outline": "#8e9379",
+                    "on-error-container": "#ffdad6",
+                    "surface-container": "#102034",
+                    "tertiary-fixed": "#a2eeff",
+                    "on-tertiary-fixed": "#001f25",
+                    "surface-container-lowest": "#000f21",
+                    "surface-variant": "#26364a",
+                    "surface": "#031427"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-margin": "20px",
+                    "base": "4px",
+                    "gutter": "16px",
+                    "stack-sm": "8px",
+                    "stack-md": "24px",
+                    "stack-lg": "48px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg-mobile": ["Montserrat"],
+                    "label-caps": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-glow {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.2);
+        }
+        .map-marker-pulse::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #c3f400;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(.33); }
+            80%, 100% { opacity: 0; }
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl dark:bg-surface/80 border-b border-white/10 shadow-sm flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary-container/30">
+<img class="w-full h-full object-cover" data-alt="A close-up portrait of a professional athlete with sweat glistening, captured in high-contrast cinematic lighting within a dark, modern gym environment. The color palette is dominated by deep blues and electric lime accents, reflecting a high-energy fitness brand identity. The style is sharp, data-driven, and intensely focused." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz_UJ8N__FFCClcuKKYpHg1QsCqUR9WNmNVrqxNhQSIm1C4ree9vQVvAq86DU0Hs52fIIa5QSLAnL57VDRVey4UpQyhmI_hXcwLhjIeInlnNONP8w_kem37r3cVjFlduGBibX-XSksvl614cL8b0Nhc4MYx96ORLcXJhS8QsfMFflHPiE-JcI-ki0AsgwJOUG-Xo_cKMo1bcQ5Q0cGIgz5Qn0nDyHXVB5DbThPiduywBk0JY74Qpu_VJ9kaKU_FZC-oeipeT3ltA"/>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile tracking-tighter text-primary-container dark:text-primary-container italic">PulsePass</h1>
+</div>
+<button class="material-symbols-outlined text-primary-container dark:text-primary-container hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform">monitoring</button>
+</header>
+<!-- Map Canvas (Full Screen) -->
+<main class="relative w-full h-screen pt-16">
+<!-- Mock Map Background -->
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full grayscale-[0.8] contrast-[1.2] brightness-[0.4]" data-location="Paris, France" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBmYTeJfllZxMiy4LbTtRCZ_EcMXMP_A2a2KtD-SY3B2ZBvl_b8H4HFwcAH-Iep3-JAtbprD10dipw45fGlmOkO9e-iRju-qRusG_A5IE5ETOJqC_GdednveLZ8gYe8gil867Se1fMVsdwePwxJ4aH0DY6tXKqnJd_7CTchke5RhizASppCZy-_81CVHgA6GsOI5zGieS5NLbmKqrkirTyfNOLmHa24lTRmw0AtDikICtpZ_XYzM613wJWrpNBiburYxb9v5j4vMg')"></div>
+<!-- Custom Map Markers -->
+<div class="absolute top-[35%] left-[40%] group">
+<div class="map-marker-pulse relative flex items-center justify-center w-8 h-8 bg-primary-container rounded-full shadow-lg cursor-pointer transform hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-on-primary-fixed text-sm" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+</div>
+</div>
+<div class="absolute top-[55%] left-[65%] group">
+<div class="map-marker-pulse relative flex items-center justify-center w-8 h-8 bg-tertiary-fixed-dim rounded-full shadow-lg cursor-pointer transform hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-on-tertiary-fixed text-sm" style="font-variation-settings: 'FILL' 1;">pool</span>
+</div>
+</div>
+<div class="absolute top-[25%] left-[20%] group">
+<div class="map-marker-pulse relative flex items-center justify-center w-8 h-8 bg-primary-container rounded-full shadow-lg cursor-pointer transform hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-on-primary-fixed text-sm" style="font-variation-settings: 'FILL' 1;">sports_tennis</span>
+</div>
+</div>
+</div>
+<!-- Overlay UI Components -->
+<div class="relative z-10 w-full h-full flex flex-col pointer-events-none">
+<!-- Search & Filters Container -->
+<div class="px-container-margin mt-4 space-y-4 pointer-events-auto">
+<div class="glass-card flex items-center gap-3 px-4 h-12 rounded-xl border border-white/10 shadow-lg">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant flex-1 text-body-md font-body-md" placeholder="Rechercher une salle ou un sport..." type="text"/>
+<button class="material-symbols-outlined text-primary-container">tune</button>
+</div>
+<div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+<button class="flex-none px-4 py-2 bg-primary-container text-on-primary font-label-caps text-label-caps rounded-full active-glow flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">grid_view</span> TOUT
+                    </button>
+<button class="flex-none px-4 py-2 glass-card text-on-surface font-label-caps text-label-caps rounded-full flex items-center gap-2 border border-white/10">
+<span class="material-symbols-outlined text-sm">sports_tennis</span> PADEL
+                    </button>
+<button class="flex-none px-4 py-2 glass-card text-on-surface font-label-caps text-label-caps rounded-full flex items-center gap-2 border border-white/10">
+<span class="material-symbols-outlined text-sm">self_improvement</span> YOGA
+                    </button>
+<button class="flex-none px-4 py-2 glass-card text-on-surface font-label-caps text-label-caps rounded-full flex items-center gap-2 border border-white/10">
+<span class="material-symbols-outlined text-sm">pool</span> PISCINE
+                    </button>
+</div>
+</div>
+<!-- List/Map Toggle -->
+<div class="absolute top-28 right-container-margin pointer-events-auto">
+<div class="flex bg-surface-container-lowest/80 backdrop-blur-md p-1 rounded-lg border border-white/5">
+<button class="px-3 py-1.5 rounded-md bg-surface-container-highest text-primary-container flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">map</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">list</span>
+</button>
+</div>
+</div>
+<!-- Bottom Floating Gym Cards Carousel -->
+<div class="mt-auto mb-24 px-container-margin overflow-x-auto no-scrollbar pointer-events-auto">
+<div class="flex gap-4 pb-4">
+<!-- Gym Card 1 -->
+<div class="flex-none w-72 glass-card rounded-2xl overflow-hidden flex flex-col">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="Interior of a luxury boutique fitness studio with high-end wood paneling, professional ambient LED lighting in neon lime, and state-of-the-art strength equipment. The atmosphere is sleek, exclusive, and technologically focused, featuring large windows overlooking a modern urban landscape at dusk." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpL-4mxj9XG67NOJ9fGz9bwq_U86hs1hEpCxVabNGxUUzbkQooRwC540OTbBOipyRn33A4-2t97Kpqvn109rd-ShTGtI9FISROkNQ00kCQRuzCRyxA_kzEFj0QQFuuOOet60UEOD7mQa9g1p6YdM6U0Q9LacU9Pp4B5xrxpC3DeqE5HAcVBuHJYHpQcIJol9TUEZI93E6BziP1Fg5W7o85_LS_HVIlyeq5Jc25Sp328zGRrQ2jTXPADFDjX9rxKbkw4YrwqSIX0g"/>
+<div class="absolute top-2 right-2 bg-background/60 backdrop-blur-md px-2 py-1 rounded-full text-[10px] font-label-caps text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span> 4.9
+                            </div>
+</div>
+<div class="p-4 space-y-2">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-sm text-primary">Le Hub Sportif</h3>
+<p class="text-xs text-on-surface-variant font-label-caps uppercase">Padel &amp; Fitness</p>
+</div>
+<span class="text-xs font-label-caps text-primary-container">0.8 km</span>
+</div>
+<div class="flex gap-2">
+<div class="bg-surface-container px-2 py-1 rounded text-[10px] font-label-caps text-secondary">PADEL</div>
+<div class="bg-surface-container px-2 py-1 rounded text-[10px] font-label-caps text-secondary">YOGA</div>
+</div>
+</div>
+</div>
+<!-- Gym Card 2 -->
+<div class="flex-none w-72 glass-card rounded-2xl overflow-hidden flex flex-col opacity-90 scale-95 transform transition-transform hover:scale-100 active:scale-95">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="An expansive modern aquatic center with glowing blue underwater lighting and sleek architecture. High-performance swimmers are training in clean, minimalist lanes. The aesthetic is high-tech and precise, with frosted glass walls and a dark charcoal background that makes the water's cyan glow pop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjXocqVdECDjdno8O4qQcFkJ0cuZI9FjwewVFdfTVQDA0NLNFBKSSSJFOZvhQUl0NZANIfOKas5jyPTrmZmb6W3hW0ttDsk9xiAPNjzeV8yOGxxNBGaQLQM-zOdl7E_lC7tR5G_BqnrLzrbs7p4xgjuboG3EsFCxAAsG7tuffTEUCf-3DZ2vprOU49T26SiYlJW73s10t_QlhVVdGvNZrBhyinTkrs32c76ZHbXaw2GZqFJj9OTTkQUwjZeSWvw37EoA1xJgnKwA"/>
+<div class="absolute top-2 right-2 bg-background/60 backdrop-blur-md px-2 py-1 rounded-full text-[10px] font-label-caps text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span> 4.7
+                            </div>
+</div>
+<div class="p-4 space-y-2">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-sm text-primary">Aqua Pulse Paris</h3>
+<p class="text-xs text-on-surface-variant font-label-caps uppercase">Natation &amp; Spa</p>
+</div>
+<span class="text-xs font-label-caps text-primary-container">1.4 km</span>
+</div>
+<div class="flex gap-2">
+<div class="bg-surface-container px-2 py-1 rounded text-[10px] font-label-caps text-secondary">POOL</div>
+<div class="bg-surface-container px-2 py-1 rounded text-[10px] font-label-caps text-secondary">SPA</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container/90 backdrop-blur-2xl dark:bg-surface-container-highest/90 border-t border-white/5 shadow-[0_-4px_20px_rgba(171,214,0,0.1)]">
+<div class="flex justify-around items-center pt-2 pb-6 w-full">
+<!-- Home -->
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps">Home</span>
+</a>
+<!-- Explore (Active) -->
+<a class="flex flex-col items-center justify-center gap-1 text-primary-container dark:text-primary-container relative after:content-[''] after:w-1 after:h-1 after:bg-primary-container after:rounded-full after:mt-1 after:animate-pulse hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="search" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="font-label-caps text-label-caps">Explore</span>
+</a>
+<!-- Pass -->
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="Confirmation_Number">confirmation_number</span>
+<span class="font-label-caps text-label-caps">Pass</span>
+</a>
+<!-- Community -->
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-label-caps text-label-caps">Community</span>
+</a>
+<!-- Profile -->
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps">Profile</span>
+</a>
+</div>
+</nav>
+<script>
+        // Simple micro-interaction for markers
+        document.querySelectorAll('.map-marker-pulse').forEach(marker => {
+            marker.addEventListener('click', function() {
+                const gymName = this.parentElement.querySelector('.group-hover\\:block') ? 'Gym' : 'New Location';
+                // Trigger a haptic feedback feel if supported
+                if (window.navigator.vibrate) window.navigator.vibrate(10);
+                
+                // Active effect
+                this.classList.add('scale-125');
+                setTimeout(() => this.classList.remove('scale-125'), 200);
+            });
+        });
+
+        // Horizontal scroll animation for cards
+        const carousel = document.querySelector('.overflow-x-auto');
+        if (carousel) {
+            carousel.addEventListener('wheel', (evt) => {
+                evt.preventDefault();
+                carousel.scrollLeft += evt.deltaY;
+            });
+        }
+    </script>
+</body></html>

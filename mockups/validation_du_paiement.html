@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Finaliser l'Achat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Montserrat:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#38485d",
+                    "warning": "#ffbb00",
+                    "data-blue": "#2d7ff9",
+                    "surface-container-lowest": "#000f20",
+                    "surface-bright": "#162b45",
+                    "surface-container-highest": "#23364b",
+                    "surface-variant": "#23364b",
+                    "secondary-fixed": "#d3e4fe",
+                    "surface-container": "#0d233a",
+                    "surface-dim": "#001428",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "primary-fixed-dim": "#abd600",
+                    "inverse-surface": "#d1e4ff",
+                    "outline": "#8e9379",
+                    "on-primary": "#283500",
+                    "inverse-on-surface": "#1f3247",
+                    "surface-container-high": "#182b40",
+                    "success": "#00ff88",
+                    "error": "#ff3b3b",
+                    "surface-tint": "#abd600",
+                    "background": "#001428",
+                    "data-purple": "#bf5af2",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "surface": "#001428",
+                    "on-primary-fixed": "#161e00",
+                    "primary-container": "#c3f400",
+                    "on-primary-container": "#556d00",
+                    "on-tertiary-container": "#006f7c",
+                    "primary-fixed": "#c3f400",
+                    "primary": "#ffffff",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c4c9ac",
+                    "secondary": "#b7c8e1",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-error": "#690005",
+                    "tertiary-fixed": "#9cf0ff",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "tertiary-container": "#9cf0ff",
+                    "surface-container-low": "#071d31",
+                    "on-surface": "#d1e4ff",
+                    "tertiary": "#ffffff",
+                    "secondary-container": "#3a4a5f",
+                    "on-secondary": "#213146",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "outline-variant": "#444933",
+                    "on-tertiary": "#00363d",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-error-container": "#ffdad6",
+                    "on-background": "#d1e4ff",
+                    "inverse-primary": "#506600",
+                    "on-secondary-container": "#a9bad3"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "margin-desktop": "32px",
+                    "gutter": "16px",
+                    "data-grid-gap": "8px",
+                    "margin-mobile": "16px",
+                    "container-gap": "24px",
+                    "container-margin": "24px"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "label-md": ["JetBrains Mono"],
+                    "body-md": ["Montserrat"],
+                    "label-lg": ["JetBrains Mono"],
+                    "body-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .lime-glow:hover {
+            box-shadow: 0 0 15px rgba(171, 214, 0, 0.4);
+        }
+        input:focus {
+            outline: none;
+            border-color: #abd600 !important;
+            box-shadow: 0 0 0 1px #abd600;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen pb-24">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-6 h-16">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">Finaliser l'Achat</h1>
+</div>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary-container">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a high-performance athlete in dark lighting with electric lime rim lights. The athlete looks confident and focused, wearing sleek technical sportswear. The overall aesthetic is moody and technical, perfectly matching the PulsePass brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGNgWQwYKA7U_0JbX5atFo7fJgt9rn4EG46TuQlXKtY49cgq6jsruN4ktarR8ORdNZl61gU71XALlVsGmDeZWJZkL3VuV0Cpz7KJUJUWSKRPTPcQz5C0ALnpwaNrNe0QJngjBjuqGJ2VLDVH7vKMYGJ6lC6fI0dhDptgJNx1rvaVAen8vA21uV7WLyzdeMh46q483yOzyHlpeWY5iNn4zwZUPze4J-59Q1eF-rMpOrzb_MgdQYEnzmYIIJ1boFYVsZ6TzP_toB3w"/>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-2xl mx-auto space-y-6">
+<!-- Order Summary Section -->
+<section class="glass-card rounded-xl p-6 space-y-4">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Résumé de la commande</h2>
+<p class="font-body-sm text-on-surface-variant mt-1">Pack Performance - 25 Crédits</p>
+</div>
+<div class="text-right">
+<p class="font-label-md text-on-surface-variant uppercase tracking-widest">Total</p>
+<p class="font-data-num-lg text-primary-fixed-dim text-3xl">49,00 €</p>
+</div>
+</div>
+<div class="h-px bg-white/5 w-full"></div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-sm">info</span>
+<span>Les crédits sont valables pendant 12 mois.</span>
+</div>
+</section>
+<!-- Express Checkout -->
+<section class="space-y-3">
+<p class="font-label-lg text-on-surface-variant uppercase text-xs tracking-widest ml-1">Paiement Rapide</p>
+<div class="grid grid-cols-2 gap-4">
+<button class="bg-white text-black h-12 rounded-lg font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+<span class="font-sans font-bold">Apple Pay</span>
+</button>
+<button class="bg-surface-bright border border-white/10 text-white h-12 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-surface-container-highest active:scale-95 transition-all">
+<span class="font-sans font-bold">Google Pay</span>
+</button>
+</div>
+</section>
+<div class="flex items-center gap-4 py-2">
+<div class="h-px bg-white/10 flex-grow"></div>
+<span class="font-label-md text-on-surface-variant text-xs">OU PAR CARTE</span>
+<div class="h-px bg-white/10 flex-grow"></div>
+</div>
+<!-- Saved Card & Payment Methods -->
+<section class="space-y-4">
+<!-- Saved Card -->
+<label class="group relative block cursor-pointer">
+<input checked="" class="sr-only peer" name="payment_method" type="radio"/>
+<div class="glass-card p-5 rounded-xl border border-white/5 peer-checked:border-primary-fixed-dim peer-checked:bg-primary-container/10 transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-8 bg-surface-container-highest rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">credit_card</span>
+</div>
+<div>
+<p class="font-label-lg text-primary">Visa terminant par 4242</p>
+<p class="font-body-sm text-on-surface-variant">Expire 12/26</p>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full border-2 border-on-surface-variant peer-checked:border-primary-fixed-dim flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+</div>
+</div>
+</div>
+</label>
+<!-- Add New Card -->
+<div class="glass-card rounded-xl overflow-hidden">
+<button class="w-full p-5 flex items-center justify-between hover:bg-white/5 transition-colors" id="toggleNewCard">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary">add_circle</span>
+<span class="font-label-lg text-primary">Ajouter une nouvelle carte</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="chevron">expand_more</span>
+</button>
+<div class="hidden p-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-2" id="newCardForm">
+<div class="space-y-1.5">
+<label class="font-label-md text-on-surface-variant text-xs uppercase">Numéro de Carte</label>
+<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg h-12 px-4 text-primary font-mono placeholder:text-white/20" placeholder="0000 0000 0000 0000" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<label class="font-label-md text-on-surface-variant text-xs uppercase">Date d'expiration</label>
+<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg h-12 px-4 text-primary font-mono placeholder:text-white/20" placeholder="MM / AA" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-md text-on-surface-variant text-xs uppercase">CVC</label>
+<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg h-12 px-4 text-primary font-mono placeholder:text-white/20" placeholder="123" type="text"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Secure Toggle -->
+<div class="flex items-center justify-between p-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed-dim">shield</span>
+<span class="font-body-md text-primary">Sauvegarder pour plus tard</span>
+</div>
+<button class="w-12 h-6 rounded-full bg-surface-container-highest relative transition-colors" id="secureToggle">
+<div class="w-4 h-4 rounded-full bg-white absolute top-1 left-1 transition-all" id="toggleThumb"></div>
+</button>
+</div>
+<!-- Confirm Button -->
+<button class="w-full bg-primary-fixed-dim text-on-primary-fixed py-4 rounded-xl font-bold font-headline-sm flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all lime-glow">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">lock</span>
+            Confirmer le Paiement
+        </button>
+<!-- Trust Signals -->
+<div class="flex flex-col items-center gap-4 pt-4">
+<div class="flex gap-6 opacity-40">
+<span class="material-symbols-outlined text-4xl">verified_user</span>
+<span class="material-symbols-outlined text-4xl">lock_reset</span>
+<span class="material-symbols-outlined text-4xl">security</span>
+</div>
+<p class="font-body-sm text-on-surface-variant text-center max-w-xs">
+                Paiement sécurisé par cryptage SSL 256 bits. PulsePass ne stocke pas vos coordonnées bancaires complètes.
+            </p>
+</div>
+</main>
+<!-- Bottom Navigation (Shared Component Anchor) -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface/90 dark:bg-surface/90 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_20px_rgba(171,214,0,0.1)] flex justify-around items-center pt-2 pb-6 px-4">
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-[10px] uppercase mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-caps text-[10px] uppercase mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:absolute after:-top-1 after:w-1 after:h-1 after:bg-primary after:rounded-full after:animate-pulse" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-[10px] uppercase mt-1">Pass</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-[10px] uppercase mt-1">Community</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-[10px] uppercase mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Toggle New Card Form
+        const toggleBtn = document.getElementById('toggleNewCard');
+        const form = document.getElementById('newCardForm');
+        const chevron = document.getElementById('chevron');
+
+        toggleBtn.addEventListener('click', () => {
+            form.classList.toggle('hidden');
+            chevron.style.transform = form.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+
+        // Toggle Secure Switch
+        const secureToggle = document.getElementById('secureToggle');
+        const thumb = document.getElementById('toggleThumb');
+        let isOn = false;
+
+        secureToggle.addEventListener('click', () => {
+            isOn = !isOn;
+            if(isOn) {
+                secureToggle.classList.replace('bg-surface-container-highest', 'bg-primary-fixed-dim');
+                thumb.classList.replace('left-1', 'left-7');
+                thumb.classList.add('bg-on-primary-fixed');
+            } else {
+                secureToggle.classList.replace('bg-primary-fixed-dim', 'bg-surface-container-highest');
+                thumb.classList.replace('left-7', 'left-1');
+                thumb.classList.remove('bg-on-primary-fixed');
+            }
+        });
+
+        // Simple input formatting for card number
+        const cardInput = document.querySelector('input[placeholder="0000 0000 0000 0000"]');
+        cardInput?.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            let formatted = val.match(/.{1,4}/g)?.join(' ') || '';
+            e.target.value = formatted.substring(0, 19);
+        });
+    </script>
+</body></html>

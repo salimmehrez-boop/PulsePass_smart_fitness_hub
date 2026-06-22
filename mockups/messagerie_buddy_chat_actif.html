@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass | Active Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Load Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary": "#00363d",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "on-secondary-container": "#a9bad3",
+                    "surface-bright": "#162b45",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "surface-container-highest": "#23364b",
+                    "tertiary-container": "#9cf0ff",
+                    "surface": "#001428",
+                    "surface-container": "#0c2135",
+                    "error-container": "#93000a",
+                    "on-error": "#690005",
+                    "on-surface": "#d1e4ff",
+                    "surface-tint": "#abd600",
+                    "primary-fixed": "#c3f400",
+                    "on-surface-variant": "#c4c9ac",
+                    "primary-container": "#c3f400",
+                    "outline-variant": "#444933",
+                    "primary": "#ffffff",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-secondary": "#213146",
+                    "surface-container-low": "#071d31",
+                    "surface-container-high": "#182b40",
+                    "inverse-surface": "#d1e4ff",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "primary-fixed-dim": "#abd600",
+                    "surface-variant": "#23364b",
+                    "on-primary-container": "#556d00",
+                    "success": "#00ff88",
+                    "background": "#001428",
+                    "on-primary": "#283500",
+                    "error": "#ff3b3b",
+                    "inverse-on-surface": "#1f3247",
+                    "warning": "#ffbb00",
+                    "tertiary-fixed": "#9cf0ff",
+                    "secondary-fixed": "#d3e4fe",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "data-purple": "#bf5af2",
+                    "outline": "#8e9379",
+                    "secondary": "#b7c8e1",
+                    "surface-dim": "#001428",
+                    "on-tertiary-container": "#006f7c",
+                    "secondary-container": "#3a4a5f",
+                    "surface-container-lowest": "#000f20",
+                    "on-background": "#d1e4ff",
+                    "data-blue": "#2d7ff9",
+                    "inverse-primary": "#506600",
+                    "tertiary": "#ffffff",
+                    "on-primary-fixed": "#161e00",
+                    "secondary-fixed-dim": "#b7c8e1"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "data-grid-gap": "8px",
+                    "container-gap": "24px",
+                    "unit": "4px",
+                    "margin-desktop": "32px",
+                    "gutter": "16px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "label-md": ["JetBrains Mono"],
+                    "label-lg": ["JetBrains Mono"],
+                    "headline-sm": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"],
+                    "body-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"]
+            },
+            "fontSize": {
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for technical feel */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #001428;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #162b45;
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #abd600;
+        }
+        /* Active glow for technical edge */
+        .glow-hover:hover {
+            box-shadow: 0 0 12px rgba(171, 214, 0, 0.4);
+        }
+        .message-in {
+            animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .message-out {
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideInLeft {
+            from { transform: translateX(-10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col h-screen overflow-hidden">
+<!-- TopAppBar -->
+<header class="w-full top-0 z-50 bg-surface dark:bg-surface border-b border-surface-variant dark:border-surface-variant transition-colors duration-200">
+<div class="flex justify-between items-center px-margin-mobile h-16 w-full">
+<div class="flex items-center gap-4">
+<button class="text-on-surface hover:bg-surface-bright p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex items-center gap-3">
+<div class="relative">
+<img class="w-10 h-10 rounded-full border border-primary-fixed-dim object-cover" data-alt="A cinematic, high-contrast portrait of a muscular fitness trainer named Alex Volt Sterling with sharp features, wearing a technical black compression shirt. The lighting is dramatic and cool-toned, with cyan rim lights emphasizing his silhouette against a dark, industrial gym background. The style is professional and authoritative, using deep blacks and vibrant neon accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_MvQOTG4Axs8LGsI6ON85ck4voPrInDxCcpVL1Y0MwLEL6-cJRffXyr2naR5y1ZMBx0XfD0ps48894OFbvuLYW6i4XIsN9D4W2DagweD0x5-NKrGuL95oiCT1edJnFBxl2A48RlcWtD44x8MTDsVgAZWA_pWBNDLFmDfwbyfIeydZxDqCsJn2tIti3tX3XbDR-68e5R4Gbm0GLeVIo7vaXS94vMN8rRk9xajn2L_wPsLIAiyeKL7UtTAEAEJ3xeyTjBEKs1DCnw"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-surface"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg font-bold text-primary">Alex "Volt" Sterling</span>
+<span class="font-label-md text-label-md text-success flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                            En ligne
+                        </span>
+</div>
+</div>
+</div>
+<button class="text-on-surface-variant hover:bg-surface-bright p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Chat Canvas -->
+<main class="flex-1 overflow-y-auto bg-surface-dim p-margin-mobile space-y-container-gap pb-32">
+<!-- Date Separator -->
+<div class="flex items-center gap-4 py-4">
+<div class="flex-1 h-[1px] bg-surface-variant"></div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Today</span>
+<div class="flex-1 h-[1px] bg-surface-variant"></div>
+</div>
+<!-- Message Thread -->
+<div class="space-y-6">
+<!-- Buddy Message -->
+<div class="flex flex-col items-start gap-1 max-w-[85%] message-in">
+<div class="bg-surface-bright border border-surface-variant px-4 py-3 rounded-tr-xl rounded-bl-xl rounded-br-xl">
+<p class="font-body-md text-on-surface">Ready for the 6 PM session?</p>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant ml-2">17:42</span>
+</div>
+<!-- User Message -->
+<div class="flex flex-col items-end gap-1 max-w-[85%] ml-auto message-out">
+<div class="bg-primary-container text-on-primary-container px-4 py-3 rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-lg">
+<p class="font-body-md font-semibold">Just checked in at Aquatic Zone.</p>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant mr-2">17:45</span>
+</div>
+<!-- Buddy Message -->
+<div class="flex flex-col items-start gap-1 max-w-[85%] message-in">
+<div class="bg-surface-bright border border-surface-variant px-4 py-3 rounded-tr-xl rounded-bl-xl rounded-br-xl">
+<p class="font-body-md text-on-surface">On my way!</p>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant ml-2">17:46</span>
+</div>
+<!-- Empty space for typing indicator or new messages -->
+<div class="hidden flex items-center gap-2 ml-2" id="typing-indicator">
+<div class="w-1.5 h-1.5 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay: 0ms;"></div>
+<div class="w-1.5 h-1.5 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay: 150ms;"></div>
+<div class="w-1.5 h-1.5 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay: 300ms;"></div>
+</div>
+</div>
+</main>
+<!-- Message Input Area -->
+<div class="fixed bottom-0 left-0 w-full p-margin-mobile bg-surface-dim/80 backdrop-blur-md">
+<div class="max-w-4xl mx-auto">
+<div class="flex items-center gap-3 bg-surface-container border border-surface-variant rounded-full p-2 pr-2 shadow-2xl">
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined">add</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body-md placeholder:text-on-surface-variant/50 px-2" placeholder="Tapez votre message..." type="text"/>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-primary-container text-on-primary-container glow-hover active:scale-95 transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Hidden BottomNavBar (Suppressed for Chat Focus) -->
+<!-- As per rule: suppressed because this is a sub-page/focused task -->
+<script>
+        // Micro-interaction: Mimic receiving a message after 2 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.querySelector('input');
+            const typingIndicator = document.getElementById('typing-indicator');
+
+            input.addEventListener('focus', () => {
+                // Future expansion: handle soft keyboard layout adjustments
+            });
+
+            // Simulated echo effect
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && input.value.trim() !== '') {
+                    const msg = input.value;
+                    input.value = '';
+                    
+                    // Simple logic to add user message
+                    const thread = document.querySelector('main > div.space-y-6');
+                    const newMsg = document.createElement('div');
+                    newMsg.className = "flex flex-col items-end gap-1 max-w-[85%] ml-auto message-out";
+                    newMsg.innerHTML = `
+                        <div class="bg-primary-container text-on-primary-container px-4 py-3 rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-lg">
+                            <p class="font-body-md font-semibold">${msg}</p>
+                        </div>
+                        <span class="font-label-md text-label-md text-on-surface-variant mr-2">Now</span>
+                    `;
+                    thread.appendChild(newMsg);
+                    
+                    // Scroll to bottom
+                    const main = document.querySelector('main');
+                    main.scrollTo({ top: main.scrollHeight, behavior: 'smooth' });
+
+                    // Show typing indicator
+                    setTimeout(() => {
+                        typingIndicator.classList.remove('hidden');
+                        main.scrollTo({ top: main.scrollHeight, behavior: 'smooth' });
+                    }, 800);
+
+                    // Hide typing indicator
+                    setTimeout(() => {
+                        typingIndicator.classList.add('hidden');
+                    }, 3000);
+                }
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kinetic Command | Outreach Analytics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --primary: #ffffff;
+            --surface-dim: #001428;
+            --surface-container: #0d233a;
+            --electric-lime: #c3f400;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #001428; /* surface-dim */
+            color: #d1e4ff; /* on-surface */
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .font-jetbrains { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom scrollbar for high-density data */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #000f20; }
+        ::-webkit-scrollbar-thumb { background: #162b45; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c3f400; }
+
+        .glass-card {
+            background: #0d233a;
+            border: 1px solid #162b45;
+            transition: all 0.2s ease-in-out;
+        }
+        .glass-card:hover {
+            border-color: #c3f400;
+            box-shadow: 0 0 12px rgba(195, 244, 0, 0.15);
+        }
+        .neon-glow {
+            box-shadow: 0 0 12px rgba(195, 244, 0, 0.4);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-variant": "#23364b",
+                        "data-blue": "#2d7ff9",
+                        "surface-container-lowest": "#000f20",
+                        "on-secondary": "#213146",
+                        "surface-tint": "#abd600",
+                        "on-primary": "#283500",
+                        "tertiary-container": "#9cf0ff",
+                        "inverse-surface": "#d1e4ff",
+                        "primary": "#ffffff",
+                        "on-tertiary": "#00363d",
+                        "on-surface-variant": "#c4c9ac",
+                        "warning": "#ffbb00",
+                        "tertiary-fixed": "#9cf0ff",
+                        "on-error": "#690005",
+                        "surface-bright": "#162b45",
+                        "on-surface": "#d1e4ff",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "success": "#00ff88",
+                        "on-primary-fixed": "#161e00",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "outline": "#8e9379",
+                        "data-purple": "#bf5af2",
+                        "error-container": "#93000a",
+                        "outline-variant": "#444933",
+                        "surface-dim": "#001428",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "primary-fixed-dim": "#abd600",
+                        "on-primary-container": "#556d00",
+                        "secondary-container": "#3a4a5f",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-secondary-fixed": "#0b1c30",
+                        "on-tertiary-container": "#006f7c",
+                        "secondary": "#b7c8e1",
+                        "tertiary": "#ffffff",
+                        "inverse-primary": "#506600",
+                        "background": "#001428",
+                        "inverse-on-surface": "#1f3247",
+                        "primary-fixed": "#c3f400",
+                        "surface-container-low": "#071d31",
+                        "surface-container-high": "#182b40",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "surface-container": "#0d233a",
+                        "surface-container-highest": "#23364b",
+                        "error": "#ff3b3b",
+                        "on-background": "#d1e4ff",
+                        "on-secondary-container": "#a9bad3",
+                        "primary-container": "#c3f400",
+                        "surface": "#001428",
+                        "on-secondary-fixed-variant": "#38485d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "container-gap": "24px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "data-grid-gap": "8px",
+                        "margin-desktop": "32px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "headline-sm": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "label-md": ["JetBrains Mono"],
+                        "body-lg": ["Montserrat"],
+                        "headline-lg": ["Montserrat"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen pb-24 md:pb-0">
+<!-- Top Navigation Anchor -->
+<header class="bg-surface-container-high dark:bg-surface-container-high fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 w-full flat no shadows">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary dark:text-primary cursor-pointer active:scale-95 transition-transform" data-icon="arrow_back">arrow_back</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Outreach Analytics</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex gap-6 mr-8">
+<span class="font-label-md text-label-md text-primary dark:text-primary cursor-pointer border-b-2 border-primary-fixed pb-1">Analytics</span>
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant cursor-pointer hover:bg-surface-bright dark:hover:bg-surface-bright transition-colors px-2 py-1 rounded">Campaigns</span>
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant cursor-pointer hover:bg-surface-bright dark:hover:bg-surface-bright transition-colors px-2 py-1 rounded">Audience</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a data analyst in a high-tech corporate environment, wearing professional attire, with a soft cool-toned studio light reflecting off their features, set against a dark, minimalist background that suggests a command center atmosphere with subtle blue and lime accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn-6m4qrEoiG3GvvThDF_ouf-BGzdl71RSNSzpcW4UtX1ncIKllogL0FwPYG1Dld8GtIXxqQ7UWQSgvxz4uJpwBGqy4s6SmN1dGMDrfEAxn5AvN1p9Du-XjfJmaz2xDo2Xm561xp8DwiaoPBeYZ-uy9yjVF2CWk1qiwVwqYw3DMVeJprJyFYiC1yCp5C5dvMjd7WcgNPoGLBI7NEJMXZM7JgHTywAOs0efbIb3XFqbOHDXrKZMWdJoJqHiIA4zGreDJ-9vx8_u4w"/>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant dark:text-on-surface-variant cursor-pointer active:scale-95 transition-transform" data-icon="notifications">notifications</span>
+</div>
+</header>
+<main class="mt-20 px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto space-y-container-gap">
+<!-- KPI Cards Section -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-container-gap">
+<!-- Recovery Rate -->
+<div class="glass-card p-gutter rounded-xl flex flex-col justify-between h-32 relative overflow-hidden">
+<div class="flex justify-between items-start z-10">
+<span class="font-label-md text-label-md text-on-secondary-container uppercase tracking-widest">Recovery Rate</span>
+<span class="material-symbols-outlined text-primary-fixed" data-icon="autorenew">autorenew</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed">24.8%</span>
+<span class="font-label-md text-label-md text-success flex items-center">
+<span class="material-symbols-outlined text-xs mr-1" data-icon="trending_up">trending_up</span>+3.2%
+                    </span>
+</div>
+<div class="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0 35 Q 25 30, 50 20 T 100 10" fill="none" stroke="#c3f400" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Recovered Revenue -->
+<div class="glass-card p-gutter rounded-xl flex flex-col justify-between h-32 relative overflow-hidden">
+<div class="flex justify-between items-start z-10">
+<span class="font-label-md text-label-md text-on-secondary-container uppercase tracking-widest">Recovered Revenue</span>
+<span class="material-symbols-outlined text-primary-fixed" data-icon="payments">payments</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed">$142,500</span>
+<span class="font-label-md text-label-md text-success flex items-center">
+<span class="material-symbols-outlined text-xs mr-1" data-icon="trending_up">trending_up</span>+12%
+                    </span>
+</div>
+<div class="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0 30 Q 20 20, 40 35 T 70 15 T 100 5" fill="none" stroke="#c3f400" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Campaign ROI -->
+<div class="glass-card p-gutter rounded-xl flex flex-col justify-between h-32 relative overflow-hidden">
+<div class="flex justify-between items-start z-10">
+<span class="font-label-md text-label-md text-on-secondary-container uppercase tracking-widest">Campaign ROI</span>
+<span class="material-symbols-outlined text-primary-fixed" data-icon="show_chart">show_chart</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed">5.8x</span>
+<span class="font-label-md text-label-md text-warning flex items-center">
+<span class="material-symbols-outlined text-xs mr-1" data-icon="horizontal_rule">horizontal_rule</span>0%
+                    </span>
+</div>
+<div class="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0 20 H 100" fill="none" stroke="#ffbb00" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- Recovery Trend Chart -->
+<section class="glass-card p-gutter rounded-xl">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Recovery Trend</h2>
+<p class="font-body-sm text-body-sm text-on-secondary-container">Member recovery volume over the last 30 days</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-surface-bright px-3 py-1 rounded font-label-md text-label-md text-primary-fixed border border-outline-variant">30D</button>
+<button class="hover:bg-surface-bright px-3 py-1 rounded font-label-md text-label-md text-on-surface-variant transition-colors">90D</button>
+</div>
+</div>
+<div class="h-64 w-full relative mt-4 flex items-end justify-between gap-1">
+<!-- Simple Bar Chart Mockup -->
+<script>
+                    const bars = 30;
+                    document.write([...Array(bars)].map((_, i) => {
+                        const height = Math.floor(Math.random() * 80) + 20;
+                        const isHigh = height > 70;
+                        return `
+                            <div class="group relative flex-1 flex flex-col justify-end items-center h-full">
+                                <div class="w-full ${isHigh ? 'bg-primary-fixed' : 'bg-secondary-container'} rounded-t-sm transition-all duration-500 hover:bg-primary-fixed-dim" style="height: ${height}%"></div>
+                                <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface-container-highest px-2 py-1 rounded text-[10px] font-jetbrains text-white opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none">
+                                    ${Math.floor(height * 1.5)}
+                                </div>
+                            </div>
+                        `;
+                    }).join(''));
+                </script>
+</div>
+<div class="flex justify-between mt-4 border-t border-outline-variant pt-2">
+<span class="font-label-md text-label-md text-on-surface-variant">Nov 01</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Nov 15</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Nov 30</span>
+</div>
+</section>
+<!-- Top Performing Campaigns -->
+<section class="glass-card rounded-xl overflow-hidden mb-8">
+<div class="p-gutter border-b border-outline-variant flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-primary">Top Performing Campaigns</h2>
+<button class="flex items-center gap-2 font-label-md text-label-md text-primary-fixed uppercase tracking-widest hover:underline">
+                    View All <span class="material-symbols-outlined text-sm" data-icon="open_in_new">open_in_new</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="p-4 font-label-md text-label-md text-on-secondary-container uppercase">Campaign Name</th>
+<th class="p-4 font-label-md text-label-md text-on-secondary-container uppercase">Channel</th>
+<th class="p-4 font-label-md text-label-md text-on-secondary-container uppercase text-right">Conversion</th>
+<th class="p-4 font-label-md text-label-md text-on-secondary-container uppercase text-right">Members</th>
+<th class="p-4 font-label-md text-label-md text-on-secondary-container uppercase text-center">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-bright transition-colors cursor-pointer group">
+<td class="p-4">
+<div class="font-body-md text-body-md font-bold text-primary">15% Discount SMS</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Black Friday Series</div>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed text-sm" data-icon="sms">sms</span>
+<span class="font-label-md text-label-md">SMS</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary-fixed">18.4%</span>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary">1,204</span>
+</td>
+<td class="p-4">
+<div class="flex items-center justify-center gap-2">
+<div class="w-2 h-2 rounded-full bg-success"></div>
+<span class="font-label-md text-label-md text-on-surface uppercase">Active</span>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-bright transition-colors cursor-pointer group bg-surface-container-low/30">
+<td class="p-4">
+<div class="font-body-md text-body-md font-bold text-primary">Personal Coach Call</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">High-Value Retention</div>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed text-sm" data-icon="call">call</span>
+<span class="font-label-md text-label-md">Direct Voice</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary-fixed">32.1%</span>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary">458</span>
+</td>
+<td class="p-4">
+<div class="flex items-center justify-center gap-2">
+<div class="w-2 h-2 rounded-full bg-success"></div>
+<span class="font-label-md text-label-md text-on-surface uppercase">Active</span>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-bright transition-colors cursor-pointer group">
+<td class="p-4">
+<div class="font-body-md text-body-md font-bold text-primary">Free Guest Pass Email</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Win-back Automations</div>
+</td>
+<td class="p-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed text-sm" data-icon="mail">mail</span>
+<span class="font-label-md text-label-md">Email</span>
+</div>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary-fixed">8.2%</span>
+</td>
+<td class="p-4 text-right">
+<span class="font-data-num-lg text-[18px] text-primary">3,892</span>
+</td>
+<td class="p-4">
+<div class="flex items-center justify-center gap-2">
+<div class="w-2 h-2 rounded-full bg-warning"></div>
+<span class="font-label-md text-label-md text-on-surface uppercase">Paused</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-margin-mobile py-2 bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-surface-container-highest md:hidden">
+<div class="flex flex-col items-center justify-center text-on-secondary-container active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="how_to_reg">how_to_reg</span>
+<span class="font-label-md text-label-md">Check-ins</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md">Finance</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</div>
+</nav>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+<div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary-container/5 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-[-10%] left-[-10%] w-[30%] h-[30%] bg-data-blue/5 blur-[100px] rounded-full"></div>
+</div>
+<script>
+        // Micro-interaction for bar highlights
+        document.querySelectorAll('.flex-1.flex.flex-col').forEach(bar => {
+            bar.addEventListener('mouseenter', () => {
+                bar.querySelector('div').classList.add('neon-glow');
+            });
+            bar.addEventListener('mouseleave', () => {
+                bar.querySelector('div').classList.remove('neon-glow');
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --primary: #abd600;
+            --surface: #001428;
+        }
+        body {
+            background-color: var(--surface);
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        .kinetic-border {
+            position: relative;
+            overflow: hidden;
+        }
+        .kinetic-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #abd600, transparent);
+            animation: slide 3s linear infinite;
+        }
+        @keyframes slide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(22, 43, 69, 1);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(171, 214, 0, 0.4);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container": "#0d233a",
+                        "primary-fixed": "#c3f400",
+                        "primary-container": "#c3f400",
+                        "surface-container-highest": "#23364b",
+                        "tertiary-container": "#9cf0ff",
+                        "inverse-primary": "#506600",
+                        "on-primary-container": "#556d00",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "surface-bright": "#283b50",
+                        "surface-container-high": "#182b40",
+                        "data-purple": "#bf5af2",
+                        "data-blue": "#2d7ff9",
+                        "on-secondary-fixed": "#0b1c30",
+                        "tertiary-fixed": "#9cf0ff",
+                        "surface": "#001428",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-surface": "#d1e4ff",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#001f24",
+                        "warning": "#ffbb00",
+                        "surface-container-lowest": "#000f20",
+                        "secondary": "#b7c8e1",
+                        "on-secondary": "#213146",
+                        "on-surface-variant": "#c4c9ac",
+                        "surface-variant": "#23364b",
+                        "primary-fixed-dim": "#abd600",
+                        "error": "#ff3b3b",
+                        "inverse-on-surface": "#1f3247",
+                        "surface-tint": "#abd600",
+                        "secondary-fixed": "#d3e4fe",
+                        "outline": "#8e9379",
+                        "surface-container-low": "#071d31",
+                        "on-secondary-container": "#a9bad3",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-background": "#d1e4ff",
+                        "tertiary": "#ffffff",
+                        "outline-variant": "#444933",
+                        "secondary-container": "#3a4a5f",
+                        "success": "#00ff88",
+                        "on-tertiary": "#00363d",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-primary": "#283500",
+                        "background": "#001428",
+                        "primary": "#ffffff",
+                        "on-primary-fixed": "#161e00",
+                        "surface-dim": "#001428",
+                        "on-tertiary-container": "#006f7c",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#d1e4ff",
+                        "secondary-fixed-dim": "#b7c8e1"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "container-gap": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "data-grid-gap": "8px"
+                    },
+                    fontFamily: {
+                        "body-md": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "headline-sm": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-md": ["Montserrat"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- Hero Background Animation -->
+<div class="fixed inset-0 z-0 pointer-events-none opacity-40">
+
+</div>
+<!-- Main Content Canvas -->
+<main class="relative z-10 flex-grow flex items-center justify-center p-mobile md:p-desktop">
+<div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-container-gap">
+<!-- Success Branding & Kinetic Feedback (Left) -->
+<div class="lg:col-span-5 flex flex-col justify-center space-y-6 text-center lg:text-left">
+<div class="inline-flex items-center justify-center lg:justify-start">
+<div class="w-20 h-20 bg-primary-container rounded-full flex items-center justify-center animate-pulse shadow-[0_0_30px_rgba(195,244,0,0.4)]">
+<span class="material-symbols-outlined text-on-primary-container text-4xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary uppercase tracking-wider">
+                        Profil Terminé !
+                    </h1>
+<p class="font-body-lg text-body-lg text-secondary/80 mt-4 max-w-sm">
+                        Votre identité biométrique est configurée. Activez vos flux de données pour une synchronisation en temps réel.
+                    </p>
+</div>
+<div class="flex items-center space-x-4 pt-4 justify-center lg:justify-start">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary-fixed uppercase tracking-widest">Statut Système</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 bg-success rounded-full animate-ping"></span>
+<span class="font-label-lg text-label-lg text-success">OPTIMAL</span>
+</div>
+</div>
+<div class="h-10 w-[1px] bg-white/10"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-widest">Niveau Accès</span>
+<span class="font-label-lg text-label-lg text-primary">ELITE COMMAND</span>
+</div>
+</div>
+</div>
+<!-- Wearable Integration Controls (Right) -->
+<div class="lg:col-span-7">
+<div class="glass-card rounded-xl p-8 space-y-8 relative">
+<div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary-container/50 to-transparent"></div>
+<div class="space-y-2">
+<h2 class="font-headline-sm text-headline-sm text-white flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed">watch_button_press</span>
+                            Synchronisation Wearable
+                        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                            Connectez vos dispositifs pour centraliser vos métriques de performance.
+                        </p>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<!-- Apple Health Toggle -->
+<div class="group flex items-center justify-between p-4 bg-surface-container-high/50 border border-white/5 rounded-lg transition-all hover:bg-surface-container-highest/50">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+<span class="material-symbols-outlined text-on-surface text-3xl">favorite</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-white">Apple Health</h3>
+<p class="font-body-sm text-body-sm text-secondary opacity-60">Sommeil, HRV &amp; Activité</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Google Fit Toggle -->
+<div class="group flex items-center justify-between p-4 bg-surface-container-high/50 border border-white/5 rounded-lg transition-all hover:bg-surface-container-highest/50">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+<span class="material-symbols-outlined text-on-surface text-3xl">fitness_center</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-white">Google Fit</h3>
+<p class="font-body-sm text-body-sm text-secondary opacity-60">Pas, Calories &amp; Cardio</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Technical Visualization Placeholder -->
+<div class="mt-4 rounded-lg overflow-hidden h-32 border border-white/10 relative">
+<img class="w-full h-full object-cover opacity-60" data-alt="A technical data visualization featuring glowing neon light blue and electric lime wave frequencies on a deep nocturnal background. The aesthetic is high-precision engineering, resembling a real-time health diagnostic dashboard with micro-grid overlays and kinetic digital motion." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV4FVnifECYRJv-OZq8vS8IBLGlb6xvKNEjheKpOiCE1hzoB5S_m0TR60Kmyq93hOIrKd33P0Vm6OE9R50AXJ4xGnX1S-Fr0PJP9RIa8HW1Ih9GcNxFBX8iOQJ1KIEaqvFe80jjshw7POa-4l-ciOZ4bb7tIffNSiGuaeZG4RSgFSaFJmh2ZaGuCPh51j79k4Km_qh0Gxo192iPh8g9CDuVsWPWunE2ZsPaePIsfxWh_j93G446QEb2ygG7YpFGgRLGomEK9fW5Q"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<span class="font-label-md text-label-md text-primary animate-pulse flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full"></span>
+                                    CHART_INIT: SYNC_WAITING
+                                </span>
+</div>
+</div>
+</div>
+<!-- CTA Button -->
+<div class="pt-6">
+<button class="w-full h-14 bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold uppercase tracking-[0.2em] rounded-lg glow-hover active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                            Accéder au Dashboard
+                            <span class="material-symbols-outlined">bolt</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Success Atmospheric Micro-interaction -->
+<div class="fixed bottom-0 left-0 w-full p-4 pointer-events-none opacity-30">
+<div class="font-label-md text-label-md text-primary-fixed overflow-hidden whitespace-nowrap">
+<span class="inline-block animate-[marquee_20s_linear_infinite]">
+                SECURITY_CLEARANCE: GRANTED // BIOMETRIC_SYNC: 98% // KINETIC_ENVELOPE: ACTIVE // SYSTEM_READY // DATA_FLOW_STABLE // SECURITY_CLEARANCE: GRANTED // BIOMETRIC_SYNC: 98% // KINETIC_ENVELOPE: ACTIVE // SYSTEM_READY // DATA_FLOW_STABLE
+            </span>
+</div>
+</div>
+<script>
+        // Micro-interaction for toggle switches
+        document.querySelectorAll('input[type="checkbox"]').forEach(toggle => {
+            toggle.addEventListener('change', (e) => {
+                const label = e.target.closest('div').querySelector('.font-label-lg').innerText;
+                console.log(`Log: Integration ${label} state: ${e.target.checked}`);
+            });
+        });
+
+        // Add a slight hover tilt effect to the glass card
+        const card = document.querySelector('.glass-card');
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / 30;
+            const rotateY = (centerX - x) / 30;
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+            card.style.transition = 'transform 0.5s ease';
+        });
+    </script>
+<style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+</body></html>

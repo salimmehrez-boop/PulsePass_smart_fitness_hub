@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Onboarding Niveau</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#161e00",
+                        "surface-container-low": "#071d31",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "on-secondary-fixed": "#0b1c30",
+                        "surface-container-high": "#182b40",
+                        "warning": "#ffbb00",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "surface-tint": "#abd600",
+                        "on-tertiary-container": "#006f7c",
+                        "on-tertiary": "#00363d",
+                        "background": "#001428",
+                        "on-secondary-container": "#a9bad3",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "secondary-container": "#3a4a5f",
+                        "surface-dim": "#001428",
+                        "error-container": "#93000a",
+                        "primary": "#ffffff",
+                        "surface-container-highest": "#23364b",
+                        "primary-fixed": "#c3f400",
+                        "on-surface": "#d1e4ff",
+                        "tertiary-fixed": "#9cf0ff",
+                        "surface": "#001428",
+                        "data-blue": "#2d7ff9",
+                        "primary-fixed-dim": "#abd600",
+                        "surface-bright": "#283b50",
+                        "inverse-surface": "#d1e4ff",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "surface-container": "#0d233a",
+                        "inverse-on-surface": "#1f3247",
+                        "on-primary": "#283500",
+                        "outline": "#8e9379",
+                        "data-purple": "#bf5af2",
+                        "surface-variant": "#23364b",
+                        "on-surface-variant": "#c4c9ac",
+                        "success": "#00ff88",
+                        "surface-container-lowest": "#000f20",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "primary-container": "#c3f400",
+                        "outline-variant": "#444933",
+                        "on-primary-container": "#556d00",
+                        "inverse-primary": "#506600",
+                        "on-error": "#690005",
+                        "error": "#ff3b3b",
+                        "on-background": "#d1e4ff",
+                        "secondary": "#b7c8e1",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-secondary": "#213146",
+                        "tertiary": "#ffffff",
+                        "tertiary-container": "#9cf0ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "data-grid-gap": "8px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "container-gap": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "headline-sm": ["Montserrat"],
+                        "body-md": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "label-lg": ["JetBrains Mono"],
+                        "data-num-lg": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .level-option:hover {
+            border-color: #abd600;
+            background: rgba(171, 214, 0, 0.05);
+        }
+        .level-option.selected {
+            border-color: #abd600;
+            background: rgba(171, 214, 0, 0.1);
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.15);
+        }
+        .progress-glow {
+            box-shadow: 0 0 15px rgba(171, 214, 0, 0.5);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md antialiased min-h-screen flex flex-col">
+<!-- Top Navigation Shell (Onboarding Mode - Restricted) -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 md:px-margin-desktop h-16">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 transition-transform p-2 text-secondary">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">PulsePass</span>
+</div>
+<div class="hidden md:flex items-center gap-2">
+<span class="font-label-md text-label-md text-secondary opacity-60">ÉTAPE 03/04</span>
+</div>
+</header>
+<main class="flex-grow pt-24 pb-12 px-margin-mobile md:px-margin-desktop flex flex-col items-center justify-center max-w-4xl mx-auto w-full">
+<!-- Progress Indicator -->
+<div class="w-full max-w-md mb-12">
+<div class="flex justify-between items-end mb-3">
+<span class="font-label-lg text-label-lg text-primary uppercase tracking-widest">Niveau de Fitness</span>
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed-dim">75%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed-dim w-3/4 progress-glow transition-all duration-700 ease-out"></div>
+</div>
+</div>
+<!-- Content Header -->
+<div class="text-center mb-10">
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-4">Votre Niveau Actuel</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg mx-auto">Aidez-nous à personnaliser vos recommandations en évaluant honnêtement votre expérience sportive.</p>
+</div>
+<!-- Experience Level Selection Grid -->
+<div class="grid grid-cols-1 gap-4 w-full">
+<!-- Beginner Option -->
+<button class="level-option glass-card p-6 rounded-xl text-left transition-all duration-200 group flex items-center justify-between" onclick="selectLevel(this)">
+<div class="flex items-center gap-6">
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-primary group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-3xl">child_care</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Débutant</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Je commence tout juste mon parcours fitness.</p>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center">
+<div class="w-3 h-3 rounded-full bg-primary-fixed-dim scale-0 transition-transform"></div>
+</div>
+</button>
+<!-- Intermediate Option -->
+<button class="level-option glass-card p-6 rounded-xl text-left transition-all duration-200 group flex items-center justify-between" onclick="selectLevel(this)">
+<div class="flex items-center gap-6">
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-primary group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-3xl">fitness_center</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Intermédiaire</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Je m'entraîne régulièrement et connais les bases.</p>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center">
+<div class="w-3 h-3 rounded-full bg-primary-fixed-dim scale-0 transition-transform"></div>
+</div>
+</button>
+<!-- Advanced Option -->
+<button class="level-option glass-card p-6 rounded-xl text-left transition-all duration-200 group flex items-center justify-between" onclick="selectLevel(this)">
+<div class="flex items-center gap-6">
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-primary group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-3xl">bolt</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Avancé</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Je suis un athlète chevronné en quête de performance.</p>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center">
+<div class="w-3 h-3 rounded-full bg-primary-fixed-dim scale-0 transition-transform"></div>
+</div>
+</button>
+</div>
+<!-- Footer Actions -->
+<div class="mt-12 w-full flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="hidden md:flex items-center gap-2 text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined text-sm">security</span>
+<span class="font-label-md text-label-md">DONNÉES SÉCURISÉES</span>
+</div>
+<button class="w-full md:w-auto bg-primary-fixed-dim text-on-primary-fixed font-label-lg text-label-lg px-12 py-4 rounded-full hover:opacity-90 active:scale-95 transition-all shadow-[0_0_20px_rgba(171,214,0,0.3)] flex items-center justify-center gap-2 uppercase font-bold tracking-wider">
+                Continuer
+                <span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</main>
+<!-- Visual Atmosphere: Background Ambient Glows -->
+<div class="fixed top-1/4 -right-24 w-96 h-96 bg-primary-fixed-dim/5 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="fixed bottom-1/4 -left-24 w-96 h-96 bg-data-blue/5 rounded-full blur-[120px] pointer-events-none"></div>
+<script>
+        function selectLevel(element) {
+            // Remove selection from all options
+            document.querySelectorAll('.level-option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('.radio-indicator').classList.remove('border-primary-fixed-dim');
+                opt.querySelector('.radio-indicator div').classList.add('scale-0');
+            });
+            
+            // Add selection to clicked element
+            element.classList.add('selected');
+            const indicator = element.querySelector('.radio-indicator');
+            indicator.classList.add('border-primary-fixed-dim');
+            indicator.querySelector('div').classList.remove('scale-0');
+            indicator.querySelector('div').classList.add('scale-100');
+
+            // Haptic-like effect
+            element.classList.add('scale-[0.98]');
+            setTimeout(() => {
+                element.classList.remove('scale-[0.98]');
+            }, 100);
+        }
+
+        // Initialize with Intermediate selected for demo
+        document.addEventListener('DOMContentLoaded', () => {
+            const options = document.querySelectorAll('.level-option');
+            if (options.length > 1) {
+                selectLevel(options[1]);
+            }
+        });
+    </script>
+</body></html>

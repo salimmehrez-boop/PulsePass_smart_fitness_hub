@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Confirmation d'Achat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Montserrat:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(171, 214, 0, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(171, 214, 0, 0.4); }
+        }
+        .animate-glow {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+        .success-checkmark-draw {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: draw 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards 0.2s;
+        }
+        @keyframes draw {
+            from { stroke-dashoffset: 100; }
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#d1e4ff",
+                        "primary": "#ffffff",
+                        "inverse-on-surface": "#1f3247",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "surface-container-highest": "#23364b",
+                        "tertiary-container": "#9cf0ff",
+                        "on-primary-fixed": "#161e00",
+                        "data-purple": "#bf5af2",
+                        "inverse-primary": "#506600",
+                        "surface": "#001428",
+                        "primary-fixed-dim": "#abd600",
+                        "error": "#ff3b3b",
+                        "on-secondary-container": "#a9bad3",
+                        "surface-container-high": "#182b40",
+                        "surface-container": "#0c2135",
+                        "warning": "#ffbb00",
+                        "on-secondary-fixed": "#0b1c30",
+                        "surface-container-low": "#071d31",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-surface": "#d1e4ff",
+                        "surface-tint": "#abd600",
+                        "primary-fixed": "#c3f400",
+                        "on-secondary": "#213146",
+                        "success": "#00ff88",
+                        "primary-container": "#c3f400",
+                        "on-tertiary": "#00363d",
+                        "data-blue": "#2d7ff9",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "secondary-fixed": "#d3e4fe",
+                        "outline-variant": "#444933",
+                        "surface-bright": "#162b45",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-primary-container": "#556d00",
+                        "surface-container-lowest": "#000f20",
+                        "tertiary-fixed": "#9cf0ff",
+                        "tertiary": "#ffffff",
+                        "surface-variant": "#23364b",
+                        "secondary": "#b7c8e1",
+                        "on-primary": "#283500",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-dim": "#001428",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-tertiary-container": "#006f7c",
+                        "inverse-surface": "#d1e4ff",
+                        "outline": "#8e9379",
+                        "background": "#001428",
+                        "error-container": "#93000a",
+                        "secondary-container": "#3a4a5f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "container-gap": "24px",
+                        "margin-desktop": "32px",
+                        "unit": "4px",
+                        "gutter": "16px",
+                        "data-grid-gap": "8px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["JetBrains Mono"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-sm": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "body-md": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Header Suppression: TopAppBar is hidden for transactional success screen -->
+<main class="flex-grow flex flex-col items-center justify-center px-margin-mobile md:px-margin-desktop py-12 relative">
+<!-- Atmospheric Background Element -->
+<div class="absolute inset-0 pointer-events-none overflow-hidden">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary-container/5 rounded-full blur-[120px]"></div>
+</div>
+<div class="w-full max-w-lg z-10 flex flex-col items-center text-center">
+<!-- Kinetic Success Icon -->
+<div class="mb-8 relative">
+<div class="absolute inset-0 bg-primary-container/20 rounded-full blur-2xl scale-150 animate-glow"></div>
+<div class="w-24 h-24 bg-surface-bright rounded-full border-2 border-primary-container flex items-center justify-center relative z-20 overflow-hidden">
+<svg class="text-primary-container" fill="none" height="48" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" viewbox="0 0 24 24" width="48">
+<polyline class="success-checkmark-draw" points="20 6 9 17 4 12"></polyline>
+</svg>
+<!-- Pulse waves -->
+<div class="absolute inset-0 border border-primary-container rounded-full animate-ping opacity-20"></div>
+</div>
+</div>
+<!-- Typography Hero -->
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-2">
+                Achat Réussi !
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-xs mx-auto">
+                Vos crédits ont été ajoutés à votre compte.
+            </p>
+<!-- Summary Bento Card -->
+<div class="w-full bg-surface-container border border-white/5 rounded-xl p-6 mb-8 shadow-2xl relative group transition-all duration-500 hover:border-primary-container/30">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-primary-container/40">verified</span>
+</div>
+<div class="space-y-6 text-left">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Produit</span>
+<div class="font-headline-sm text-headline-sm text-primary">Pack Performance</div>
+</div>
+<div class="grid grid-cols-2 gap-gutter">
+<div class="flex flex-col p-4 bg-surface-bright rounded-lg border border-white/5">
+<span class="font-label-md text-label-md text-on-surface-variant mb-1">Crédits ajoutés</span>
+<div class="font-data-num-lg text-data-num-lg text-primary-container">+25</div>
+</div>
+<div class="flex flex-col p-4 bg-surface-bright rounded-lg border border-white/5">
+<span class="font-label-md text-label-md text-on-surface-variant mb-1">Nouveau solde</span>
+<div class="font-data-num-lg text-data-num-lg text-primary">37</div>
+</div>
+</div>
+</div>
+<!-- Sparkline Visual Decoration -->
+<div class="mt-6 pt-6 border-t border-white/5">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-md text-label-md text-on-surface-variant">Progression d'activité</span>
+<span class="font-label-md text-label-md text-success flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +12%
+                        </span>
+</div>
+<div class="h-12 w-full flex items-end gap-1">
+<div class="flex-1 bg-surface-bright h-[20%] rounded-t-sm transition-all duration-1000" style="height: 40%"></div>
+<div class="flex-1 bg-surface-bright h-[35%] rounded-t-sm transition-all duration-1000" style="height: 55%"></div>
+<div class="flex-1 bg-surface-bright h-[30%] rounded-t-sm transition-all duration-1000" style="height: 45%"></div>
+<div class="flex-1 bg-surface-bright h-[50%] rounded-t-sm transition-all duration-1000" style="height: 70%"></div>
+<div class="flex-1 bg-surface-bright h-[45%] rounded-t-sm transition-all duration-1000" style="height: 60%"></div>
+<div class="flex-1 bg-primary-container h-[80%] rounded-t-sm animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Motivational Message -->
+<div class="mb-10">
+<p class="font-headline-sm text-headline-sm text-primary mb-2">Prêt pour votre prochaine séance ?</p>
+<div class="flex justify-center gap-2">
+<span class="w-1 h-1 rounded-full bg-primary-container"></span>
+<span class="w-8 h-1 rounded-full bg-primary-container"></span>
+<span class="w-1 h-1 rounded-full bg-primary-container"></span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="w-full flex flex-col gap-4">
+<button class="w-full h-14 bg-primary-container hover:bg-primary-fixed-dim text-on-primary-fixed font-label-lg text-label-lg rounded-full flex items-center justify-center gap-2 transition-all active:scale-95 shadow-[0_0_20px_rgba(171,214,0,0.3)]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">explore</span>
+                    EXPLORER LES SALLES
+                </button>
+<button class="w-full h-14 bg-transparent border border-primary-container text-primary-container hover:bg-primary-container/10 font-label-lg text-label-lg rounded-full flex items-center justify-center gap-2 transition-all active:scale-95">
+<span class="material-symbols-outlined">receipt_long</span>
+                    VOIR MES TRANSACTIONS
+                </button>
+</div>
+</div>
+</main>
+<!-- Footer Visual Decoration -->
+<footer class="p-margin-mobile md:p-margin-desktop flex justify-center opacity-40">
+<div class="flex items-center gap-4">
+<span class="font-label-md text-label-md text-on-surface-variant tracking-widest uppercase">PulsePass Ecosystem</span>
+<div class="w-px h-4 bg-white/10"></div>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span class="material-symbols-outlined text-[16px]">monitoring</span>
+<span class="material-symbols-outlined text-[16px]">shield</span>
+</div>
+</div>
+</footer>
+<!-- Interactive script for sparkline animation -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.flex-1.bg-surface-bright, .flex-1.bg-primary-container');
+            bars.forEach((bar, index) => {
+                const targetHeight = bar.style.height;
+                bar.style.height = '0%';
+                setTimeout(() => {
+                    bar.style.height = targetHeight;
+                }, 100 * index + 300);
+            });
+        });
+    </script>
+</body></html>

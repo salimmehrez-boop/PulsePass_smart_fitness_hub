@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Member Check-in Detail | Kinetic Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#071d31",
+                    "on-surface": "#d1e4ff",
+                    "tertiary": "#ffffff",
+                    "surface-bright": "#283b50",
+                    "tertiary-fixed": "#9cf0ff",
+                    "surface-container": "#0c2135",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "tertiary-container": "#9cf0ff",
+                    "secondary": "#b7c8e1",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-error": "#690005",
+                    "on-background": "#d1e4ff",
+                    "inverse-primary": "#506600",
+                    "on-secondary-container": "#a9bad3",
+                    "on-tertiary": "#00363d",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-error-container": "#ffdad6",
+                    "outline-variant": "#444933",
+                    "secondary-container": "#3a4a5f",
+                    "on-secondary": "#213146",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "primary-fixed-dim": "#abd600",
+                    "inverse-surface": "#d1e4ff",
+                    "outline": "#8e9379",
+                    "surface-variant": "#23364b",
+                    "secondary-fixed": "#d3e4fe",
+                    "surface-dim": "#001428",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "data-blue": "#2d7ff9",
+                    "surface-container-lowest": "#000f20",
+                    "surface-container-highest": "#23364b",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "warning": "#ffbb00",
+                    "primary-fixed": "#c3f400",
+                    "primary": "#ffffff",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c4c9ac",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "surface": "#001428",
+                    "on-primary-fixed": "#161e00",
+                    "primary-container": "#c3f400",
+                    "on-primary-container": "#556d00",
+                    "on-tertiary-container": "#006f7c",
+                    "surface-tint": "#abd600",
+                    "background": "#001428",
+                    "data-purple": "#bf5af2",
+                    "on-primary": "#283500",
+                    "inverse-on-surface": "#1f3247",
+                    "surface-container-high": "#182b40",
+                    "success": "#00ff88",
+                    "error": "#ff3b3b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "data-grid-gap": "8px",
+                    "container-gap": "24px",
+                    "margin-mobile": "16px",
+                    "unit": "4px",
+                    "margin-desktop": "32px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "label-md": ["JetBrains Mono"],
+                    "label-lg": ["JetBrains Mono"],
+                    "body-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .scan-line {
+            height: 2px;
+            background: #c3f400;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            animation: scan 2s linear infinite;
+            box-shadow: 0 0 12px #c3f400;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body-md overflow-x-hidden pb-24 md:pb-0">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-high flex justify-between items-center px-gutter h-16 transition-transform">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined p-2 hover:bg-surface-bright rounded-full active:scale-95 transition-all text-on-surface">arrow_back</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Member Profile</h1>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed cursor-pointer p-2 hover:bg-surface-bright rounded-full">notifications</span>
+<div class="w-8 h-8 rounded-full border border-primary-fixed/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional gym manager avatar, male with a focused expression, wearing a technical polo shirt with the Kinetic Command logo. High-contrast studio lighting against a dark navy background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2C8nvPVhJ9xOTmsQAQBmFo7B-4uDxINHQXIgvQF2WmeRFWc41nU01-QtxQ51CWWJpT-J2gGmXlgJ68KsI6DoeXL2Wuvi6YsuKwZun1_ilZ0eAKjgTjyHyIVpWmYQnmXTnNo9GN7jOfzmZoKvVmH0eaA4KerIpCnYRsmfuF0RS3ddDnfMZBsKjhoNdo9KzKZGnU3sVdOctbjclqO9RJsd7jrQ55Ue5ODfWpeVk-P5aif05mn4joFAhqGFybXu13EiQwpRS7E_S3A"/>
+</div>
+</div>
+</header>
+<main class="pt-20 px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto space-y-container-gap">
+<!-- Hero Section: Bento Style -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-container-gap mt-4">
+<!-- Profile Card -->
+<div class="md:col-span-8 bg-surface-container border border-outline-variant/30 rounded-xl overflow-hidden relative group">
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+
+</div>
+<div class="relative p-6 flex flex-col md:flex-row gap-6 items-center md:items-start">
+<div class="relative w-48 h-48 rounded-xl overflow-hidden border-2 border-primary-fixed/30 shadow-xl">
+<img class="w-full h-full object-cover" data-alt="A muscular athletic male athlete with short hair and a determined gaze, Marc-André Dubois, photographed in a high-performance gym setting with dramatic teal and lime accent lighting. High-end professional portraiture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLqdcl-tZtuLytExorthIGdyU-S470GhcwJP3V8IwwY03VFiDNT1r48BU5Jqj5zjC_Lp5h5WJhzc-nX9yOEbY-NiLekDhE7xvUzk_gqg2c55IDxQcg1IdsD5-pBRDTc39lCWhQsEK4iZi3PYVBCZhItspUtf4DeDWW3KNgelamIWN8iNJa5_bbpyAgvG7nshHsj-Pl4adhksPrCEk2McEtMbPlA1bR8CQOx9K2DGM5_PJr-pPUrYnfgssx_RV4u9wtHRMa8xC5cQ"/>
+<div class="absolute bottom-0 left-0 w-full bg-primary-container py-1 text-center">
+<span class="font-label-md text-label-md text-on-primary-container font-bold">PRO MEMBER</span>
+</div>
+</div>
+<div class="flex-1 text-center md:text-left">
+<div class="flex flex-col md:flex-row items-center gap-3 mb-2">
+<h2 class="font-headline-lg text-headline-lg font-bold text-white tracking-tight">Marc-André Dubois</h2>
+<span class="flex items-center gap-1.5 px-3 py-1 bg-success/10 border border-success/30 text-success rounded-full font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-success shadow-[0_0_8px_rgba(0,255,136,0.8)]"></span>
+                                VALID
+                            </span>
+</div>
+<p class="font-body-lg text-secondary mb-6 max-w-md">Member since October 2021. Elite performance tier with 24/7 biometric access and technical coaching allocation.</p>
+<!-- Quick Stats Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/20">
+<p class="font-label-md text-label-md text-on-secondary-container uppercase">ID Status</p>
+<p class="font-headline-sm text-headline-sm text-primary-fixed">Verified</p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/20">
+<p class="font-label-md text-label-md text-on-secondary-container uppercase">Gate Pass</p>
+<p class="font-headline-sm text-headline-sm text-primary-fixed">Zone A-D</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Pass Verification Side Card -->
+<div class="md:col-span-4 bg-surface-container-high border border-primary-fixed/20 rounded-xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-fixed/5 to-transparent"></div>
+<div class="relative z-10 w-full">
+<h3 class="font-label-lg text-label-lg text-primary-fixed mb-4 uppercase tracking-widest">Digital Verification</h3>
+<div class="relative w-40 h-40 mx-auto bg-white p-2 rounded-lg mb-4">
+<div class="scan-line"></div>
+<img class="w-full h-full" data-alt="A clean, high-resolution QR code used for digital identification, displayed on a dark surface with electric lime glowing effects at the corners. Technical and secure aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChT_H9-NZyVM3jLCz6uAAbXBchxwd-LYMKCbDtSy_BSP5SLA2nrovUgbCYR0L9yZ___gDxexcPVbaCtUAQWsPHEeRJoDFxPhi7xsHerZaFsr2U2NkMhx4BHMauDhwZgZnm-PI5TVi_70ODPXLkG5LY-lJf08JJCp_P_1PhSwGwx8geE6TBwa0nl1doEaJqBHzM6xqL871_WGVdNFz7kbR0cXiAk8cFYPfpPL1n8bt1q9aF9ub05koy5JN8JZ-gB_r7FmItk_45ig"/>
+</div>
+<p class="font-data-num-lg text-data-num-lg text-white mb-1">16:42:09</p>
+<p class="font-label-md text-label-md text-secondary">TIMESTAMP VERIFIED</p>
+<div class="mt-6 px-4 py-2 bg-primary-container text-on-primary-container rounded-full font-bold text-label-lg flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        ACTIVE PASS
+                    </div>
+</div>
+</div>
+</section>
+<!-- Key Metrics Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-container-gap">
+<div class="bg-surface-container border border-outline-variant/30 p-6 rounded-xl relative group hover:border-primary-fixed/50 transition-colors">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary-fixed p-2 bg-primary-fixed/10 rounded-lg">calendar_month</span>
+<span class="text-success font-label-md text-label-md flex items-center gap-1">+12% vs last mo</span>
+</div>
+<p class="font-label-md text-label-md text-secondary uppercase mb-1">Monthly Check-ins</p>
+<p class="font-data-num-lg text-display-lg text-primary-fixed">24</p>
+<div class="w-full h-12 mt-4 overflow-hidden rounded-md opacity-30">
+<!-- Sparkline effect with CSS gradients -->
+<div class="w-full h-full bg-gradient-to-t from-primary-fixed/20 to-transparent" style="clip-path: polygon(0 80%, 10% 70%, 20% 90%, 30% 60%, 40% 75%, 50% 40%, 60% 55%, 70% 30%, 80% 45%, 90% 15%, 100% 20%, 100% 100%, 0 100%);"></div>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant/30 p-6 rounded-xl relative hover:border-primary-fixed/50 transition-colors">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary-fixed p-2 bg-primary-fixed/10 rounded-lg">military_tech</span>
+</div>
+<p class="font-label-md text-label-md text-secondary uppercase mb-1">Membership Type</p>
+<p class="font-headline-md text-headline-md text-white">Elite Command</p>
+<p class="font-body-sm text-secondary mt-2">Renewal: 12 Jan 2025</p>
+</div>
+<div class="bg-surface-container border border-outline-variant/30 p-6 rounded-xl relative hover:border-primary-fixed/50 transition-colors">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary-fixed p-2 bg-primary-fixed/10 rounded-lg">history</span>
+</div>
+<p class="font-label-md text-label-md text-secondary uppercase mb-1">Last Visit</p>
+<p class="font-headline-md text-headline-md text-white">Today, 08:14 AM</p>
+<p class="font-body-sm text-secondary mt-2">Duration: 1h 45m</p>
+</div>
+</section>
+<!-- Activity History -->
+<section class="bg-surface-container border border-outline-variant/30 rounded-xl overflow-hidden mb-12">
+<div class="p-6 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-headline-sm text-headline-sm text-white">Recent Activity History</h3>
+<button class="font-label-md text-label-md text-primary-fixed uppercase tracking-wider hover:underline">View Full Log</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-low text-secondary font-label-md text-label-md uppercase tracking-wider">
+<tr>
+<th class="px-6 py-4">Date</th>
+<th class="px-6 py-4">Check-in Time</th>
+<th class="px-6 py-4">Entry Gate</th>
+<th class="px-6 py-4">Status</th>
+<th class="px-6 py-4 text-right">Method</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10 font-body-md text-on-surface">
+<tr class="hover:bg-surface-bright/20 transition-colors">
+<td class="px-6 py-4">Oct 24, 2024</td>
+<td class="px-6 py-4 font-label-md">08:14:22</td>
+<td class="px-6 py-4">Main Terminal Alpha</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md">Authorized</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right font-label-md">Digital Pass</td>
+</tr>
+<tr class="bg-surface-container-high/20 hover:bg-surface-bright/20 transition-colors">
+<td class="px-6 py-4">Oct 22, 2024</td>
+<td class="px-6 py-4 font-label-md">17:45:01</td>
+<td class="px-6 py-4">South Gate Recovery</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md">Authorized</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right font-label-md">Biometric</td>
+</tr>
+<tr class="hover:bg-surface-bright/20 transition-colors">
+<td class="px-6 py-4">Oct 21, 2024</td>
+<td class="px-6 py-4 font-label-md">06:30:15</td>
+<td class="px-6 py-4">Main Terminal Alpha</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md">Authorized</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right font-label-md">Digital Pass</td>
+</tr>
+<tr class="bg-surface-container-high/20 hover:bg-surface-bright/20 transition-colors">
+<td class="px-6 py-4">Oct 19, 2024</td>
+<td class="px-6 py-4 font-label-md">19:12:44</td>
+<td class="px-6 py-4">Main Terminal Alpha</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+<span class="font-label-md">Authorized</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right font-label-md">Digital Pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Bottom Actions & Navigation (Responsive Shell) -->
+<div class="fixed bottom-0 w-full z-50">
+<!-- Floating Actions Row (Appears above Navbar) -->
+<div class="px-margin-mobile pb-24 md:pb-8 flex flex-col md:flex-row gap-4 max-w-7xl mx-auto pointer-events-none">
+<div class="flex flex-col md:flex-row gap-4 w-full pointer-events-auto">
+<button class="flex-1 bg-primary-container text-on-primary-container h-14 rounded-xl flex items-center justify-center gap-3 font-bold font-label-lg active:scale-95 transition-transform shadow-[0_0_20px_rgba(195,244,0,0.2)]">
+<span class="material-symbols-outlined">how_to_reg</span>
+                    Manual Check-in
+                </button>
+<button class="flex-1 border-2 border-primary-fixed text-primary-fixed h-14 rounded-xl flex items-center justify-center gap-3 font-bold font-label-lg active:scale-95 transition-transform bg-surface-dim/80 backdrop-blur-md">
+<span class="material-symbols-outlined">chat</span>
+                    Contact Member
+                </button>
+</div>
+</div>
+<!-- Shared Component: BottomNavBar (Visible on Mobile) -->
+<nav class="md:hidden flex justify-around items-center px-margin-mobile py-2 bg-surface-container-lowest border-t border-surface-container-highest">
+<div class="flex flex-col items-center justify-center text-on-secondary-container p-2">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">how_to_reg</span>
+<span class="font-label-md text-label-md">Check-ins</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container p-2">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-md text-label-md">Finance</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container p-2">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</div>
+</nav>
+</div>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 bg-[#001428]">
+<div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-fixed/5 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-0 left-0 w-[300px] h-[300px] bg-data-blue/5 blur-[100px] rounded-full"></div>
+</div>
+<script>
+        // Micro-interaction for the header visibility on scroll
+        let lastScroll = 0;
+        const header = document.querySelector('header');
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll <= 0) {
+                header.classList.remove('-translate-y-full');
+                return;
+            }
+            if (currentScroll > lastScroll && !header.classList.contains('-translate-y-full')) {
+                // Scroll down
+                header.classList.add('-translate-y-full');
+            } else if (currentScroll < lastScroll && header.classList.contains('-translate-y-full')) {
+                // Scroll up
+                header.classList.remove('-translate-y-full');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // Simple real-time clock for the verification section
+        function updateClock() {
+            const clockEl = document.querySelector('.font-data-num-lg');
+            if (clockEl) {
+                const now = new Date();
+                clockEl.textContent = now.toTimeString().split(' ')[0];
+            }
+        }
+        setInterval(updateClock, 1000);
+    </script>
+</body></html>

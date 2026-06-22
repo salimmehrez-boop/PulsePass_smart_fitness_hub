@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Titan Fitness Club - PulsePass</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Montserrat:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed-variant": "#3f465c",
+                "surface-tint": "#abd600",
+                "error": "#ffb4ab",
+                "on-tertiary-container": "#006f7e",
+                "on-primary": "#283500",
+                "primary": "#ffffff",
+                "inverse-primary": "#506600",
+                "primary-container": "#c3f400",
+                "tertiary-fixed-dim": "#2fd9f4",
+                "on-tertiary": "#00363e",
+                "on-primary-container": "#556d00",
+                "surface-container-high": "#1b2b3f",
+                "error-container": "#93000a",
+                "on-tertiary-fixed-variant": "#004e5a",
+                "tertiary-container": "#a2eeff",
+                "surface-bright": "#2a3a4f",
+                "secondary-fixed-dim": "#bec6e0",
+                "inverse-surface": "#d3e4fe",
+                "on-background": "#d3e4fe",
+                "primary-fixed-dim": "#abd600",
+                "secondary": "#bec6e0",
+                "surface-dim": "#031427",
+                "on-primary-fixed": "#161e00",
+                "secondary-container": "#3f465c",
+                "primary-fixed": "#c3f400",
+                "on-secondary-fixed": "#131b2e",
+                "surface-container-low": "#0b1c30",
+                "surface-container-highest": "#26364a",
+                "inverse-on-surface": "#213145",
+                "on-primary-fixed-variant": "#3c4d00",
+                "on-error": "#690005",
+                "background": "#031427",
+                "on-surface-variant": "#c4c9ac",
+                "on-secondary": "#283044",
+                "tertiary": "#ffffff",
+                "on-secondary-container": "#adb4ce",
+                "secondary-fixed": "#dae2fd",
+                "outline-variant": "#444933",
+                "on-surface": "#d3e4fe",
+                "outline": "#8e9379",
+                "on-error-container": "#ffdad6",
+                "surface-container": "#102034",
+                "tertiary-fixed": "#a2eeff",
+                "on-tertiary-fixed": "#001f25",
+                "surface-container-lowest": "#000f21",
+                "surface-variant": "#26364a",
+                "surface": "#031427"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "container-margin": "20px",
+                "base": "4px",
+                "gutter": "16px",
+                "stack-sm": "8px",
+                "stack-md": "24px",
+                "stack-lg": "48px"
+            },
+            "fontFamily": {
+                "display-lg": ["Montserrat"],
+                "headline-md": ["Montserrat"],
+                "body-md": ["Inter"],
+                "body-lg": ["Inter"],
+                "display-lg-mobile": ["Montserrat"],
+                "label-caps": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-pulse {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.3);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface/80 backdrop-blur-xl dark:bg-surface/80 text-primary-container fixed top-0 w-full z-50 border-b border-white/10 shadow-sm flex justify-between items-center px-container-margin h-16">
+<button class="material-symbols-outlined hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform">arrow_back_ios</button>
+<h1 class="font-display-lg-mobile text-display-lg-mobile tracking-tighter italic text-primary-container">PulsePass</h1>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-opacity" id="fav-toggle">favorite</button>
+<button class="material-symbols-outlined hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform">monitoring</button>
+</div>
+</header>
+<main class="pt-16 pb-32">
+<!-- Hero Gallery Section -->
+<section class="relative w-full h-[397px] overflow-hidden group">
+<div class="flex h-full w-full overflow-x-auto snap-x snap-mandatory no-scrollbar" id="gallery-slider">
+<div class="min-w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="A wide-angle professional photograph of a premium gym interior, Titan Fitness Club, featuring high-end chrome weightlifting machines and neon lime accents. The lighting is dramatic and moody with a dark aesthetic, highlighting the texture of the rubber flooring and the sleekness of the equipment. Vibrant green light glows from hidden LED strips along the ceiling. The atmosphere is energetic, modern, and elite." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABB7dzfG0qi5Q2HryadX9-10XGWNzHbnHBwmw4CAmX0s19TFDpRaw6NBY19kCUPo6ls-FCFVIV62FVv0q0wXYtzRakZ8NazSNqkVnr4lHerjMi98jnWJSd3hfCrCyKAiyrKlkfqvQ4DIkeULGGxzGBx55c9s7v2SbdoPDj90CB3_9voFgW-rNaaUC_RxuSUVs857Aq6tiRj4V1AVYc0QNbimzOWBIgjzDtyYNo_P3EAMZT1qbzalncFW4IzNDiuBCdowyxeIXyVA"/>
+</div>
+<div class="min-w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="A focused close-up of a state-of-the-art power rack inside a dark, modern gym. The rack is matte black with electric lime green adjustment knobs. In the background, blurred light from high windows illuminates dust motes, giving a sense of raw energy. The overall style is high-contrast and data-driven, emphasizing precision and strength. Subtle glassmorphism elements are visible in the surrounding UI context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdkZrYHL3G__lgwE3JvJj5EkOHf7bJF3LRp7_R71aQiIBsiLloVLScRcWjfTAezXJ7AYvnZMLejs6xLPVXRMlNFlHox-iDitnYSLvXg64vYbyX-AlIKn49Eo9bGs1ZouFWPx-oSAD284Vjo9YjzK_QMLHyBLINM_cLco6fBWR80DeVMqNMpLPxur1506OmY37xOSfydGSk00Gx_ebcQvLm2noYTZ9NrxFYbdUFCp-cL0Igq8fUr500BCJ9qVYkj8rdPZTwDTwlBg"/>
+</div>
+<div class="min-w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="An expansive view of a luxury locker room and spa area within a modern sports club. The walls are dark slate with warm wooden accents and a glowing sauna entrance in the background. Fresh white towels are perfectly folded on a glass shelf. The lighting is soft and inviting, providing a sophisticated contrast to the high-intensity gym floor. Clean lines and minimalist architecture dominate the scene." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4UD8RDPRAyeMI4Wr-bMpBQnL5EWkplkiWyAZqwCZyw4V0UndgjF0tWy_K6bezeb8214gamsnCl-ez6zndJwCS9o_Q54bpJoBI-FmpWYFT6ZIMadoleZWAxbiftQfxr6zi7tcADfHWJt5xwnRhdAVhOaZrjRkOrDAUEYMvVDLplXH1MW3BEWF5A7ZrLqDxYy99A3EnE35qsGVPo7slovlRTo80CDtNmPgElwsDDSmYOPs7h1tCBRxE0VEKzoFcr-SMYcz8fAi7Qw"/>
+</div>
+</div>
+<!-- Gallery Indicators -->
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+<div class="w-8 h-1 rounded-full bg-primary-container"></div>
+<div class="w-2 h-1 rounded-full bg-white/30"></div>
+<div class="w-2 h-1 rounded-full bg-white/30"></div>
+</div>
+<!-- Glass Overlay for Title -->
+<div class="absolute bottom-0 left-0 w-full p-container-margin bg-gradient-to-t from-background to-transparent pt-20">
+<div class="flex items-end justify-between">
+<div>
+<span class="font-label-caps text-label-caps text-primary-container mb-2 block tracking-widest">PREMIUM CLUB</span>
+<h2 class="font-headline-md text-headline-md-mobile md:text-headline-md text-white">Titan Fitness Club</h2>
+<p class="text-on-surface-variant text-sm flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span> Paris, 8ème Arrondissement
+                        </p>
+</div>
+<div class="bg-primary-container text-on-primary-container px-3 py-1 rounded-lg flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                        4.9
+                    </div>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<div class="px-container-margin mt-stack-md space-y-stack-md">
+<!-- Amenities Grid -->
+<section>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4">ÉQUIPEMENTS</h3>
+<div class="grid grid-cols-3 gap-3">
+<div class="glass-card p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-center group hover:border-primary-container/50 transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">sauna</span>
+</div>
+<span class="text-[12px] font-medium text-on-surface">Sauna</span>
+</div>
+<div class="glass-card p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-center group hover:border-primary-container/50 transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">dry_cleaning</span>
+</div>
+<span class="text-[12px] font-medium text-on-surface">Serviettes</span>
+</div>
+<div class="glass-card p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-center group hover:border-primary-container/50 transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">wifi</span>
+</div>
+<span class="text-[12px] font-medium text-on-surface">WiFi Gratuit</span>
+</div>
+</div>
+</section>
+<!-- Description -->
+<section class="glass-card p-5 rounded-2xl">
+<h3 class="font-headline-md text-sm mb-2">À propos du club</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">
+                    Découvrez l'excellence de l'entraînement au Titan Fitness Club. Équipé des dernières machines Hammer Strength et Life Fitness, notre espace de 1200m² est conçu pour la performance pure dans un cadre luxueux et motivant.
+                </p>
+</section>
+<!-- Booking Slots -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">CRÉNEAUX DISPONIBLES</h3>
+<div class="text-primary-container text-[12px] font-medium flex items-center gap-1">
+                        Aujourd'hui <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+</div>
+<div class="space-y-3">
+<!-- Slot 1 -->
+<div class="glass-card p-4 rounded-xl flex items-center justify-between border-l-4 border-l-primary-container">
+<div class="flex items-center gap-4">
+<div class="text-center">
+<p class="text-on-surface font-bold">09:00</p>
+<p class="text-on-surface-variant text-[10px]">60 MIN</p>
+</div>
+<div class="h-8 w-[1px] bg-white/10"></div>
+<div>
+<p class="text-on-surface font-medium">Musculation Libre</p>
+<p class="text-on-surface-variant text-[12px]">8 places restantes</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-primary-container font-bold">12 <span class="text-[10px] uppercase">Crédits</span></p>
+</div>
+</div>
+<!-- Slot 2 -->
+<div class="glass-card p-4 rounded-xl flex items-center justify-between hover:bg-white/10 transition-colors">
+<div class="flex items-center gap-4">
+<div class="text-center">
+<p class="text-on-surface font-bold">11:30</p>
+<p class="text-on-surface-variant text-[10px]">45 MIN</p>
+</div>
+<div class="h-8 w-[1px] bg-white/10"></div>
+<div>
+<p class="text-on-surface font-medium">HIIT Cardio</p>
+<p class="text-on-surface-variant text-[12px]">3 places restantes</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-primary-container font-bold">15 <span class="text-[10px] uppercase">Crédits</span></p>
+</div>
+</div>
+<!-- Slot 3 -->
+<div class="glass-card p-4 rounded-xl flex items-center justify-between hover:bg-white/10 transition-colors opacity-60">
+<div class="flex items-center gap-4">
+<div class="text-center">
+<p class="text-on-surface font-bold">13:00</p>
+<p class="text-on-surface-variant text-[10px]">60 MIN</p>
+</div>
+<div class="h-8 w-[1px] bg-white/10"></div>
+<div>
+<p class="text-on-surface font-medium">Yoga Vinyasa</p>
+<p class="text-on-surface-variant text-[12px]">Complet</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-primary-container font-bold">10 <span class="text-[10px] uppercase">Crédits</span></p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Action Bar (Casing & Labels preserved from shared logic for context, translated where needed for prompt) -->
+<div class="fixed bottom-0 left-0 w-full z-50 bg-surface-container/90 backdrop-blur-2xl px-container-margin py-4 border-t border-white/5 flex items-center gap-4">
+<div class="flex-1">
+<p class="text-on-surface-variant text-[10px] uppercase tracking-wider">Prix Total</p>
+<p class="text-primary-container text-xl font-extrabold">12 Crédits</p>
+</div>
+<button class="flex-[2] bg-primary-container text-on-primary-container h-14 rounded-xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-[0_4px_20px_rgba(171,214,0,0.4)]">
+            Réserver maintenant
+            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<!-- Hidden Navigation Elements (Filtered based on Task-Focused rule, but showing for context of structural requirements if needed) -->
+<!-- The BottomNavBar is suppressed here as per "Task-Focused" rule (Close/Back action implies temporary departure) -->
+<script>
+        // Micro-interactions
+        const favBtn = document.getElementById('fav-toggle');
+        let isFav = false;
+        favBtn.addEventListener('click', () => {
+            isFav = !isFav;
+            favBtn.style.fontVariationSettings = isFav ? "'FILL' 1" : "'FILL' 0";
+            favBtn.classList.toggle('text-error', isFav);
+            favBtn.classList.toggle('text-on-surface-variant', !isFav);
+            
+            // Add pulse effect on toggle
+            favBtn.animate([
+                { transform: 'scale(1)' },
+                { transform: 'scale(1.4)' },
+                { transform: 'scale(1)' }
+            ], { duration: 300, easing: 'ease-out' });
+        });
+
+        // Booking selection simulation
+        const slots = document.querySelectorAll('.glass-card.p-4.rounded-xl');
+        slots.forEach(slot => {
+            if(!slot.classList.contains('opacity-60')) {
+                slot.addEventListener('click', () => {
+                    slots.forEach(s => s.classList.remove('border-l-primary-container', 'active-pulse'));
+                    slot.classList.add('border-l-primary-container', 'active-pulse');
+                    slot.style.borderLeftWidth = '4px';
+                });
+            }
+        });
+
+        // Gallery slider scroll dots
+        const gallery = document.getElementById('gallery-slider');
+        const dots = document.querySelectorAll('.absolute.bottom-6 div');
+        gallery.addEventListener('scroll', () => {
+            const index = Math.round(gallery.scrollLeft / gallery.clientWidth);
+            dots.forEach((dot, i) => {
+                if(i === index) {
+                    dot.className = 'w-8 h-1 rounded-full bg-primary-container transition-all duration-300';
+                } else {
+                    dot.className = 'w-2 h-1 rounded-full bg-white/30 transition-all duration-300';
+                }
+            });
+        });
+    </script>
+</body></html>

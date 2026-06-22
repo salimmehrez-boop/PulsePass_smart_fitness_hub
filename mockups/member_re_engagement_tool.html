@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Member Re-engagement | FINANCIAL COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Config Verbatim -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-dim": "#001428",
+                    "on-background": "#d1e4ff",
+                    "surface-container-highest": "#23364b",
+                    "on-primary-fixed": "#161e00",
+                    "primary": "#ffffff",
+                    "surface-bright": "#162b45",
+                    "secondary-fixed": "#d3e4fe",
+                    "on-tertiary-fixed": "#001f24",
+                    "inverse-on-surface": "#1f3247",
+                    "error": "#ff3b3b",
+                    "inverse-surface": "#d1e4ff",
+                    "on-surface": "#d1e4ff",
+                    "background": "#001428",
+                    "tertiary-fixed": "#9cf0ff",
+                    "outline-variant": "#444933",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "error-container": "#93000a",
+                    "on-error": "#690005",
+                    "data-blue": "#2d7ff9",
+                    "on-tertiary-container": "#006f7c",
+                    "secondary": "#b7c8e1",
+                    "surface-tint": "#abd600",
+                    "secondary-container": "#3a4a5f",
+                    "success": "#00ff88",
+                    "primary-fixed": "#c3f400",
+                    "outline": "#8e9379",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "tertiary": "#ffffff",
+                    "on-error-container": "#ffdad6",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-secondary": "#213146",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "surface-container-lowest": "#000f20",
+                    "surface-container": "#0c2135",
+                    "on-secondary-container": "#a9bad3",
+                    "surface-container-low": "#071d31",
+                    "primary-fixed-dim": "#abd600",
+                    "warning": "#ffbb00",
+                    "tertiary-container": "#9cf0ff",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "on-primary-container": "#556d00",
+                    "on-primary": "#283500",
+                    "inverse-primary": "#506600",
+                    "surface-container-high": "#182b40",
+                    "on-tertiary": "#00363d",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "surface-variant": "#23364b",
+                    "surface": "#001428",
+                    "data-purple": "#bf5af2",
+                    "primary-container": "#c3f400",
+                    "on-surface-variant": "#c4c9ac"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "gutter": "16px",
+                    "container-gap": "24px",
+                    "margin-desktop": "32px",
+                    "data-grid-gap": "8px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "body-lg": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "headline-sm": ["Montserrat"],
+                    "label-lg": ["JetBrains Mono"],
+                    "display-lg": ["Montserrat"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .kinetic-glow {
+            box-shadow: 0 0 12px rgba(171, 214, 0, 0.3);
+        }
+        .kinetic-glow:hover {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0c2135;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #23364b;
+            border-radius: 2px;
+        }
+        .modal-blur {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- TopAppBar (From JSON) -->
+<header class="fixed top-0 left-0 w-full z-[60] bg-surface border-b border-surface-variant px-margin-desktop h-20 flex justify-between items-center">
+<div class="flex items-center gap-gutter">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-primary-container flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a fitness business owner, a middle-aged woman with a confident expression, wearing high-tech athletic apparel. The background is a blurred high-end gym interior with dark blue tones and neon accents, maintaining the sleek, authoritative command center aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIYHphqXQ0NPBPK93uBYi_o9GoHN6fDhu0e07mmh52Fv2mc_mYgQrtSjGyKekwQlsXb9zhRfPYBR8rvrcgt5EM0sUUD_Ha_QvnzZ9v72CtNkTkxZK66GH3EkM9kLHxl9HsLig4znzGW6JE2Y-Z_yuq2j8pBstzBHTFtkkH1VxH62PeBQRKLXw2OpSCcUd5aP8fyPvdd3Py0ADAyMwni8OS8_dbsOhNQupnJfEgJIGDb63Ppmi1vzc3HM_mi7DvTTAXZdSGJpt_tQ"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary-fixed tracking-tight">FINANCIAL COMMAND</h1>
+</div>
+<div class="flex items-center gap-container-gap">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-colors">search</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-colors">settings</button>
+</div>
+</header>
+<!-- NavigationDrawer (From JSON) -->
+<nav class="fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-surface-variant flex flex-col p-gutter pt-24 hidden md:flex z-50">
+<div class="mb-gutter px-2">
+<h2 class="font-headline-sm text-headline-sm font-black text-primary-fixed">Elite Performance</h2>
+<p class="text-on-surface-variant font-label-md">Partner ID: 8829</p>
+</div>
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-body-md">Analytics</span>
+</a>
+<!-- Active State Logic: Mapping "Member Re-engagement" to Support/Financials but creating a focused state for this task -->
+<a class="flex items-center gap-3 px-4 py-3 bg-primary-container text-on-primary-container rounded-lg font-bold" href="#">
+<span class="material-symbols-outlined">group_off</span>
+<span class="font-body-md">Retention</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-body-md">Financials</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-body-md">Equipment</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 pb-32 px-margin-mobile md:px-margin-desktop min-h-screen">
+<!-- Summary Section (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-container-gap mb-container-gap">
+<div class="md:col-span-8 bg-surface-container border border-surface-variant p-gutter rounded-xl flex flex-col justify-between relative overflow-hidden">
+
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">At-Risk Command</h3>
+<p class="text-on-surface-variant max-w-lg">Real-time analysis identifies members with declining engagement. Proactive intervention reduces churn by an estimated 22%.</p>
+</div>
+<div class="flex gap-container-gap mt-gutter">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">At-Risk Members</span>
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed-dim">12</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Est. Revenue Risk</span>
+<span class="font-data-num-lg text-data-num-lg text-error">$1,240</span>
+</div>
+</div>
+</div>
+<div class="md:col-span-4 bg-surface-container border border-surface-variant p-gutter rounded-xl flex flex-col items-center justify-center text-center">
+<div class="w-16 h-16 rounded-full border-4 border-primary-fixed flex items-center justify-center mb-4 kinetic-glow">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">trending_down</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary-fixed">8% Churn Risk</h4>
+<p class="text-body-sm text-on-surface-variant mt-2 px-4">Current monthly projection based on attendance patterns.</p>
+</div>
+</div>
+<!-- Filter & Action Bar -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-gutter mb-gutter">
+<div class="flex items-center gap-data-grid-gap">
+<button class="px-4 py-2 bg-surface-container-high border border-surface-variant text-primary-fixed rounded font-label-md hover:bg-surface-bright transition-colors">ALL AT-RISK</button>
+<button class="px-4 py-2 text-on-surface-variant rounded font-label-md hover:text-on-surface transition-colors">HIGH PRIORITY</button>
+<button class="px-4 py-2 text-on-surface-variant rounded font-label-md hover:text-on-surface transition-colors">PENDING OUTREACH</button>
+</div>
+<button class="flex items-center gap-2 px-6 py-2 bg-primary-fixed text-on-primary-fixed font-label-md font-bold rounded-lg kinetic-glow transition-transform active:scale-95" onclick="toggleBatchMode()">
+<span class="material-symbols-outlined">auto_awesome</span>
+                BATCH OUTREACH
+            </button>
+</div>
+<!-- Member List -->
+<div class="flex flex-col gap-data-grid-gap">
+<!-- List Item 1: Sarah Jenkins -->
+<div class="group bg-surface-container border border-surface-variant hover:border-primary-fixed/50 transition-all rounded-xl p-4 flex flex-col md:flex-row items-center gap-gutter">
+<div class="flex items-center gap-gutter flex-1 w-full">
+<div class="relative">
+<div class="w-14 h-14 rounded-full overflow-hidden border-2 border-surface-bright">
+<img class="w-full h-full object-cover" data-alt="A close-up high-resolution portrait of a young professional woman with light hair, looking slightly concerned. The lighting is moody with cool blue tones and a soft lime green backlight, consistent with a modern high-performance fitness club atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7YOx5KokDiB_XzSH2nxhrX4TbWu4cdOswN1k0WV2h4uyGwG3WF0_oyDR6QbSIO8-bMgG1HUcvGcvy3pPgcAsn1K8uGFpT_WBOxtd12jxpSBR1eE8H27N2dDRngCBOu0xHDy6gqBEKU4a6OUgFUx2gkzkOpCWgYbHxeiwK1OGb5EuhqfFQNRvfZX1JGsYpYV0OZRMhFwMk8JAIWxQdnfb8GBxSLAsvFf1BMtrxU30brrwJv1F5Xytzr3OKBc8IC9qfSmAW0jqCqw"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 bg-error rounded-full border-2 border-surface-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Sarah Jenkins</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-error">0 check-ins in 14 days</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-12 w-full md:w-auto mt-4 md:mt-0 px-4 md:px-0">
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase tracking-tighter">Last Active</span>
+<span class="font-data-num-lg text-on-surface">OCT 12</span>
+</div>
+<button class="px-8 py-3 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:opacity-90 transition-all uppercase tracking-widest text-sm" onclick="openReachOut('Sarah Jenkins')">Reach Out</button>
+</div>
+</div>
+<!-- List Item 2: Marcus Thorne -->
+<div class="group bg-surface-container border border-surface-variant hover:border-primary-fixed/50 transition-all rounded-xl p-4 flex flex-col md:flex-row items-center gap-gutter">
+<div class="flex items-center gap-gutter flex-1 w-full">
+<div class="relative">
+<div class="w-14 h-14 rounded-full overflow-hidden border-2 border-surface-bright">
+<img class="w-full h-full object-cover" data-alt="A portrait of a muscular man in his 30s with a short beard, wearing a black gym tank top. He looks distracted or tired. The background uses the deep navy and electric lime color scheme of the gym brand, with professional studio lighting highlighting his features." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVTg_wzlj7eyGNo84qY3cCvdB3iIcMz3a22Ca1uqSPOdxk7B_xvlCx1p_Y7ed1IejOWHaCIpgZ8qr87ova1Lor9N3xCyqQvnQKPntRa7BSU9_Hbri47kdJkrV3g8Ug4BYM_ZK0WzS_X76DAcJI-kz5KnvLsjNzRllwGAoPYHtofLFl-Vfu4AeYzDNHlQzk1TGpXocZ0msk8O2Lk5GZWw87M5TX-JLdCrVRaTteSe5uUP1BkNAT2F-rA13VoxGWX_TAujapLCwvNw"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 bg-warning rounded-full border-2 border-surface-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Marcus Thorne</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-warning"></span>
+<span class="font-label-md text-warning">Attendance dropped 60%</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-12 w-full md:w-auto mt-4 md:mt-0 px-4 md:px-0">
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase tracking-tighter">Last Active</span>
+<span class="font-data-num-lg text-on-surface">OCT 18</span>
+</div>
+<button class="px-8 py-3 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:opacity-90 transition-all uppercase tracking-widest text-sm" onclick="openReachOut('Marcus Thorne')">Reach Out</button>
+</div>
+</div>
+<!-- List Item 3: Elena Rodriguez -->
+<div class="group bg-surface-container border border-surface-variant hover:border-primary-fixed/50 transition-all rounded-xl p-4 flex flex-col md:flex-row items-center gap-gutter">
+<div class="flex items-center gap-gutter flex-1 w-full">
+<div class="relative">
+<div class="w-14 h-14 rounded-full overflow-hidden border-2 border-surface-bright">
+<img class="w-full h-full object-cover" data-alt="A high-contrast portrait of a woman of athletic build with dark hair tied back, looking away from the camera. The scene is illuminated by dramatic neon lime light from the side, casting deep shadows in the navy background, reflecting a technical command center vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxqrXQuovAZ-v499aeaycDCnJiBQAdiN7B41STdStyV7QlExqKPyu127BbAH-wcQNCU1qgGBJvU6AoLok9xoPnvgbdEnrmk1VnmpfWaiWOcRrgy4cgOF3JEZlFSLlmpv0w6_NgzpRaawCVbTy4RKvQ8WA234Zppmpxalo41M5PBwEkzzEdnrmvua-w2hUVnrjOL4ptiTVH_0Y4gr3WM8ZaX8OVmjxOtSYkBSQsEBl7f9yEpv8MdM31lFb5EkMkIEuVMbHG0Xu1vQ"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 bg-error rounded-full border-2 border-surface-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Elena Rodriguez</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-error">Membership expires in 5 days</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-12 w-full md:w-auto mt-4 md:mt-0 px-4 md:px-0">
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase tracking-tighter">Last Active</span>
+<span class="font-data-num-lg text-on-surface">SEP 30</span>
+</div>
+<button class="px-8 py-3 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:opacity-90 transition-all uppercase tracking-widest text-sm" onclick="openReachOut('Elena Rodriguez')">Reach Out</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Reach Out Modal (Interaction Flow) -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center p-gutter hidden" id="reachOutModal">
+<div class="absolute inset-0 bg-surface-dim/80 modal-blur" onclick="closeReachOut()"></div>
+<div class="relative w-full max-w-2xl bg-surface-container border border-surface-variant rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-300">
+<div class="p-gutter border-b border-surface-variant flex justify-between items-center bg-surface-container-high">
+<h3 class="font-headline-sm text-headline-sm text-primary-fixed flex items-center gap-2">
+<span class="material-symbols-outlined">send</span>
+                    Re-engage <span class="text-white" id="memberName">Sarah Jenkins</span>
+</h3>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white" onclick="closeReachOut()">close</button>
+</div>
+<div class="p-gutter flex flex-col gap-container-gap">
+<div>
+<span class="font-label-md text-primary-fixed uppercase mb-4 block">Select Incentive</span>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-data-grid-gap">
+<button class="p-4 rounded-lg border border-surface-variant bg-surface-container-low hover:border-primary-fixed transition-all text-left flex flex-col gap-2 group active:scale-95">
+<span class="material-symbols-outlined text-primary-fixed">confirmation_number</span>
+<span class="font-bold text-on-surface group-hover:text-primary-fixed">Guest Pass</span>
+<span class="text-body-sm text-on-surface-variant">Send a 3-day guest pass for a friend.</span>
+</button>
+<button class="p-4 rounded-lg border border-surface-variant bg-surface-container-low hover:border-primary-fixed transition-all text-left flex flex-col gap-2 group active:scale-95">
+<span class="material-symbols-outlined text-primary-fixed">fitness_center</span>
+<span class="font-bold text-on-surface group-hover:text-primary-fixed">PT Check-in</span>
+<span class="text-body-sm text-on-surface-variant">Book a free 15m session.</span>
+</button>
+<button class="p-4 rounded-lg border border-surface-variant bg-surface-container-low hover:border-primary-fixed transition-all text-left flex flex-col gap-2 group active:scale-95">
+<span class="material-symbols-outlined text-primary-fixed">event_available</span>
+<span class="font-bold text-on-surface group-hover:text-primary-fixed">Class Rec</span>
+<span class="text-body-sm text-on-surface-variant">Suggest a new Yoga or HIIT class.</span>
+</button>
+</div>
+</div>
+<div>
+<span class="font-label-md text-primary-fixed uppercase mb-2 block">Custom Message</span>
+<textarea class="w-full bg-surface-container-lowest border border-surface-variant rounded-lg p-4 text-on-surface focus:border-primary-fixed focus:ring-0 placeholder:text-on-surface-variant/30" placeholder="Hey Sarah, we haven't seen you at the Performance Center lately! We'd love to help you get back on track..." rows="4"></textarea>
+</div>
+</div>
+<div class="p-gutter border-t border-surface-variant flex justify-end gap-gutter bg-surface-container-high">
+<button class="px-6 py-2 text-on-surface-variant font-bold hover:text-white uppercase tracking-widest text-sm" onclick="closeReachOut()">Cancel</button>
+<button class="px-8 py-3 bg-primary-fixed text-on-primary-fixed font-bold rounded kinetic-glow uppercase tracking-widest text-sm hover:opacity-90">Send Outreach</button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar (From JSON) - Mobile Only -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-surface-container-highest border-t border-outline-variant flex justify-around items-center h-16 px-4 rounded-t-xl shadow-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-label-md">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-md">Payouts</span>
+</a>
+<!-- Retention context for "History" in this view -->
+<a class="flex flex-col items-center justify-center text-primary-fixed bg-surface-container-high rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group_off</span>
+<span class="font-label-md">Retention</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md">Profile</span>
+</a>
+</nav>
+<script>
+        function openReachOut(name) {
+            document.getElementById('memberName').innerText = name;
+            const modal = document.getElementById('reachOutModal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReachOut() {
+            const modal = document.getElementById('reachOutModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function toggleBatchMode() {
+            alert("Batch Outreach System Initialized: Identifying optimal messaging pathways for 12 members.");
+        }
+
+        // Micro-interaction: Subtle scale effect for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.classList.add('scale-95'));
+            btn.addEventListener('mouseup', () => btn.classList.remove('scale-95'));
+            btn.addEventListener('mouseleave', () => btn.classList.remove('scale-95'));
+        });
+    </script>
+</body></html>

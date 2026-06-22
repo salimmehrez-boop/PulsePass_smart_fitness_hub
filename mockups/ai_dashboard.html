@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Tableau de bord</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Shared Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#3f465c",
+                    "surface-tint": "#abd600",
+                    "error": "#ffb4ab",
+                    "on-tertiary-container": "#006f7e",
+                    "on-primary": "#283500",
+                    "primary": "#ffffff",
+                    "inverse-primary": "#506600",
+                    "primary-container": "#c3f400",
+                    "tertiary-fixed-dim": "#2fd9f4",
+                    "on-tertiary": "#00363e",
+                    "on-primary-container": "#556d00",
+                    "surface-container-high": "#1b2b3f",
+                    "error-container": "#93000a",
+                    "on-tertiary-fixed-variant": "#004e5a",
+                    "tertiary-container": "#a2eeff",
+                    "surface-bright": "#2a3a4f",
+                    "secondary-fixed-dim": "#bec6e0",
+                    "inverse-surface": "#d3e4fe",
+                    "on-background": "#d3e4fe",
+                    "primary-fixed-dim": "#abd600",
+                    "secondary": "#bec6e0",
+                    "surface-dim": "#031427",
+                    "on-primary-fixed": "#161e00",
+                    "secondary-container": "#3f465c",
+                    "primary-fixed": "#c3f400",
+                    "on-secondary-fixed": "#131b2e",
+                    "surface-container-low": "#0b1c30",
+                    "surface-container-highest": "#26364a",
+                    "inverse-on-surface": "#213145",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "on-error": "#690005",
+                    "background": "#031427",
+                    "on-surface-variant": "#c4c9ac",
+                    "on-secondary": "#283044",
+                    "tertiary": "#ffffff",
+                    "on-secondary-container": "#adb4ce",
+                    "secondary-fixed": "#dae2fd",
+                    "outline-variant": "#444933",
+                    "on-surface": "#d3e4fe",
+                    "outline": "#8e9379",
+                    "on-error-container": "#ffdad6",
+                    "surface-container": "#102034",
+                    "tertiary-fixed": "#a2eeff",
+                    "on-tertiary-fixed": "#001f25",
+                    "surface-container-lowest": "#000f21",
+                    "surface-variant": "#26364a",
+                    "surface": "#031427"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-margin": "20px",
+                    "base": "4px",
+                    "gutter": "16px",
+                    "stack-sm": "8px",
+                    "stack-md": "24px",
+                    "stack-lg": "48px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg-mobile": ["Montserrat"],
+                    "label-caps": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #031427;
+            color: #d3e4fe;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-pulse-glow {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.3);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.98); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl dark:bg-surface/80 border-b border-white/10 shadow-sm flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a fit athlete in a high-tech gym environment, soft neon lime green lighting hitting their face, shot with a shallow depth of field, high-contrast dark mode aesthetic for a premium fitness dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzIQBLnCfxFpckwR32aqjRUyYwIY_woe-tbN_SN6jeNlmCf7phadBVH1Bu85SBI29j2OMRWaGVuDzkSEbvNk7WI7YafrNR_3ZrSHJk7FYGYTwgXeS5Pejg8sF6Y33_R-adJEA7TCxK4y7NPngSkjz7Zyr0BYkknt5al61itVu2tVYdSrqTsnu8bRIc_nHiC6lc-5EQ_Mpt3BmuwnWI0kg_ul90SRRze9yzkra2tw1IS-U0euSd5GtV-MDvlHEVVr61DC3dojEFYQ"/>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile tracking-tighter text-primary-container italic">PulsePass</h1>
+</div>
+<button class="hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-primary-container text-3xl">monitoring</span>
+</button>
+</header>
+<main class="pt-24 pb-32 px-container-margin min-h-screen max-w-7xl mx-auto">
+<!-- Welcome AI Prompt -->
+<section class="mb-stack-md">
+<h2 class="font-headline-md text-headline-md-mobile text-white mb-1">Bonjour, Julien</h2>
+<p class="text-on-surface-variant font-body-md opacity-80">Votre score de récupération est de <span class="text-primary-container font-bold">88%</span> aujourd'hui.</p>
+</section>
+<!-- Bento Stats Grid -->
+<div class="grid grid-cols-4 md:grid-cols-12 gap-4 mb-stack-md">
+<!-- Main AI Suggestion Card -->
+<div class="col-span-4 md:col-span-8 glass-card rounded-xl p-6 relative overflow-hidden group">
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary-container/10 rounded-full blur-3xl group-hover:bg-primary-container/20 transition-colors"></div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary-container">auto_awesome</span>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">Recommandation IA</span>
+</div>
+<h3 class="font-headline-md text-white mb-3">Matinée Active</h3>
+<p class="text-on-secondary-container mb-6 max-w-md">Basé sur votre sommeil de 7h42, une séance de HIIT de 20 min est optimale pour booster votre métabolisme ce matin.</p>
+<button class="bg-primary-container text-on-primary font-bold py-3 px-6 rounded-lg scale-98 active:scale-95 transition-transform flex items-center gap-2">
+                        Commencer l'entraînement
+                        <span class="material-symbols-outlined">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Heart Rate Mini Card -->
+<div class="col-span-2 md:col-span-4 glass-card rounded-xl p-5 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="text-on-surface-variant text-[10px] uppercase font-label-caps">En direct</span>
+</div>
+<div>
+<div class="text-3xl font-display-lg-mobile text-white leading-none">64</div>
+<div class="text-on-surface-variant text-xs font-label-caps">BPM</div>
+</div>
+<div class="h-8 w-full mt-2">
+<div class="flex items-end gap-1 h-full">
+<div class="w-full bg-error/20 h-[40%] rounded-t-sm"></div>
+<div class="w-full bg-error/40 h-[60%] rounded-t-sm"></div>
+<div class="w-full bg-error/30 h-[50%] rounded-t-sm"></div>
+<div class="w-full bg-error/60 h-[80%] rounded-t-sm animate-pulse"></div>
+<div class="w-full bg-error/20 h-[45%] rounded-t-sm"></div>
+</div>
+</div>
+</div>
+<!-- Steps Mini Card -->
+<div class="col-span-2 md:col-span-4 glass-card rounded-xl p-5 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-primary-container">directions_walk</span>
+<span class="text-primary-container font-bold text-xs">74%</span>
+</div>
+<div class="mt-4">
+<div class="text-3xl font-display-lg-mobile text-white leading-none">7,421</div>
+<div class="text-on-surface-variant text-xs font-label-caps">PAS</div>
+</div>
+<div class="w-full bg-white/10 h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary-container h-full w-[74%] rounded-full shadow-[0_0_10px_rgba(171,214,0,0.5)]"></div>
+</div>
+</div>
+<!-- Sleep Card -->
+<div class="col-span-4 md:col-span-4 glass-card rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">bedtime</span>
+</div>
+<div>
+<div class="text-white font-bold leading-none">Sommeil</div>
+<div class="text-on-surface-variant text-xs">Qualité : Excellente</div>
+</div>
+</div>
+<div class="flex justify-between items-end border-t border-white/5 pt-4">
+<div>
+<div class="text-2xl font-bold text-white leading-none">7h 42m</div>
+<div class="text-[10px] text-on-surface-variant uppercase font-label-caps mt-1">Durée totale</div>
+</div>
+<div class="text-right">
+<div class="text-tertiary-fixed-dim font-bold">92/100</div>
+<div class="text-[10px] text-on-surface-variant uppercase font-label-caps mt-1">Score</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Activity History -->
+<section class="mb-stack-md">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-headline-md text-white text-lg">Historique d'activité</h3>
+<button class="text-primary-container font-label-caps text-[10px] uppercase tracking-widest">Tout voir</button>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Activity Item 1 -->
+<div class="glass-card rounded-xl p-4 flex items-center justify-between border-l-4 border-primary-container">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container">fitness_center</span>
+</div>
+<div>
+<div class="text-white font-bold">Musculation</div>
+<div class="text-on-surface-variant text-xs">Hier, 18:30 • 54 min</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-white font-bold">420</div>
+<div class="text-on-surface-variant text-[10px] uppercase font-label-caps">kcal</div>
+</div>
+</div>
+<!-- Activity Item 2 -->
+<div class="glass-card rounded-xl p-4 flex items-center justify-between border-l-4 border-tertiary-fixed-dim">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">pool</span>
+</div>
+<div>
+<div class="text-white font-bold">Natation</div>
+<div class="text-on-surface-variant text-xs">22 Oct • 45 min</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-white font-bold">380</div>
+<div class="text-on-surface-variant text-[10px] uppercase font-label-caps">kcal</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dynamic Content (Upcoming Pass) -->
+<section class="mb-stack-md">
+<div class="w-full h-48 rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-6 border border-white/10" data-alt="A modern, high-tech fitness center with glowing neon yellow accents and dark steel machinery. The atmosphere is energetic yet professional, featuring large windows overlooking a city at night. Cinematic lighting and sharp focus enhance the premium, active lifestyle feel for PulsePass users." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDB7XZPByYU5rWUqhT9R3C5eIp9mScj4T2fI3ytF_15p3XZA23rk_d3TiSLvREcWf2eEx5eyovSzGGMe3ddMoLE1dEdoBpkGBqStgTWyop0z0q5epMesjbEqoU9YjKUatFKR50gL95IbVBkZFRhJ39p5zWveZAGLRleZdkZmBYPxNVs1CYi1S_4fvH9wKVFV5C4psfhkSj7VhFJ4hpKBiroxRws9HQB8gMk_bo_GRQ4GUFhMoLcvDsDANT0YVZxHlN7cS3U-9pztQ')">
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+<div class="relative z-10 w-full flex justify-between items-center">
+<div>
+<span class="bg-primary-container/20 text-primary-container px-2 py-0.5 rounded text-[10px] font-bold uppercase mb-2 inline-block backdrop-blur-md">Votre prochain Pass</span>
+<h4 class="text-white font-bold text-xl">CrossFit Evolution</h4>
+<p class="text-on-surface-variant text-sm">Aujourd'hui, 17:00</p>
+</div>
+<button class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-background">qr_code</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container/90 backdrop-blur-2xl dark:bg-surface-container-highest/90 border-t border-white/5 shadow-[0_-4px_20px_rgba(171,214,0,0.1)]">
+<div class="flex justify-around items-center pt-2 pb-6 w-full px-4">
+<!-- Active Tab: Home -->
+<a class="flex flex-col items-center justify-center gap-1 text-primary-container dark:text-primary-container relative after:content-[''] after:w-1 after:h-1 after:bg-primary-container after:rounded-full after:mt-1 after:animate-pulse scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-caps text-[10px] uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-caps text-[10px] uppercase">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-[10px] uppercase">Pass</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="font-label-caps text-[10px] uppercase">Community</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-[10px] uppercase">Profile</span>
+</a>
+</div>
+</nav>
+<!-- Floating Action Button Contextual (Start Activity) -->
+<button class="fixed right-6 bottom-24 w-14 h-14 bg-primary-container text-on-primary rounded-full shadow-2xl flex items-center justify-center active:scale-90 transition-transform z-40 animate-pulse-soft">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+<script>
+        // Micro-interaction for heart rate animation simulation
+        document.addEventListener('DOMContentLoaded', () => {
+            const hrElement = document.querySelector('.text-3xl.font-display-lg-mobile.text-white.leading-none');
+            if (hrElement) {
+                setInterval(() => {
+                    const currentVal = parseInt(hrElement.innerText);
+                    const change = Math.floor(Math.random() * 3) - 1; // -1, 0, or 1
+                    hrElement.innerText = Math.max(60, Math.min(180, currentVal + change));
+                }, 2000);
+            }
+        });
+    </script>
+</body></html>

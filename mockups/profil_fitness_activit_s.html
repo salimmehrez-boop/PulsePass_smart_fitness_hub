@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-card {
+            border-color: #c3f400 !important;
+            box-shadow: 0 0 12px rgba(195, 244, 0, 0.2);
+        }
+        .kinetic-gradient {
+            background: linear-gradient(135deg, #0d233a 0%, #001428 100%);
+        }
+        .step-glow {
+            box-shadow: 0 0 15px rgba(195, 244, 0, 0.4);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#0d233a",
+                        "primary-fixed": "#c3f400",
+                        "primary-container": "#c3f400",
+                        "surface-container-highest": "#23364b",
+                        "tertiary-container": "#9cf0ff",
+                        "inverse-primary": "#506600",
+                        "on-primary-container": "#556d00",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "surface-bright": "#283b50",
+                        "surface-container-high": "#182b40",
+                        "data-purple": "#bf5af2",
+                        "data-blue": "#2d7ff9",
+                        "on-secondary-fixed": "#0b1c30",
+                        "tertiary-fixed": "#9cf0ff",
+                        "surface": "#001428",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-surface": "#d1e4ff",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#001f24",
+                        "warning": "#ffbb00",
+                        "surface-container-lowest": "#000f20",
+                        "secondary": "#b7c8e1",
+                        "on-secondary": "#213146",
+                        "on-surface-variant": "#c4c9ac",
+                        "surface-variant": "#23364b",
+                        "primary-fixed-dim": "#abd600",
+                        "error": "#ff3b3b",
+                        "inverse-on-surface": "#1f3247",
+                        "surface-tint": "#abd600",
+                        "secondary-fixed": "#d3e4fe",
+                        "outline": "#8e9379",
+                        "surface-container-low": "#071d31",
+                        "on-secondary-container": "#a9bad3",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-background": "#d1e4ff",
+                        "tertiary": "#ffffff",
+                        "outline-variant": "#444933",
+                        "secondary-container": "#3a4a5f",
+                        "success": "#00ff88",
+                        "on-tertiary": "#00363d",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-primary": "#283500",
+                        "background": "#001428",
+                        "primary": "#ffffff",
+                        "on-primary-fixed": "#161e00",
+                        "surface-dim": "#001428",
+                        "on-tertiary-container": "#006f7c",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#d1e4ff",
+                        "secondary-fixed-dim": "#b7c8e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-gap": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "data-grid-gap": "8px",
+                        "px-container-margin": "16px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"],
+                        "headline-sm": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-lg": ["JetBrains Mono"],
+                        "headline-md": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- Header / TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<button class="active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">PulsePass</h1>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-label-md text-label-md text-on-surface-variant">ÉTAPE 02/04</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a fit athlete in a high-tech gym setting. The lighting is cinematic with deep blue shadows and sharp neon lime highlights reflecting off the sweat. The background features technical training equipment and digital data displays, maintaining a professional yet energetic command center aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMquEhPGULHt2bn5-32oPHrccpG7VhenXLTtG9VMWcCm4fZ5YyekKrtnF0WqlNWAbjekvlFF-bcOcBXrII1y7atIxKfYOlu3pKV5CWY_aKsiPd40yHklsOs9rH1qUysr6uHLh0nbZrRw05elS7aIHMQFd16laZyQypaBVwLn2LUEQNXO0VL6kvAaeT0GFEQPZOjV6KzIRcQ9_CcqhgrkEFTAGh1zyjksMTj1rMnd6c1xHgKiylyBUzJdORbv3nCDFdQrlGHd8CQw"/>
+</div>
+</div>
+</header>
+<main class="flex-grow pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto w-full">
+<!-- Progress Section -->
+<div class="mb-10 space-y-4">
+<div class="flex justify-between items-end">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Vos Activités</h2>
+<span class="font-data-num-lg text-data-num-lg text-primary-fixed">50%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed w-1/2 transition-all duration-700 ease-out step-glow" id="progress-bar"></div>
+</div>
+<p class="font-body-md text-on-surface-variant">Sélectionnez les disciplines que vous pratiquez ou souhaitez découvrir pour personnaliser votre programme.</p>
+</div>
+<!-- Sports Selection Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-container-gap">
+<!-- Yoga Card -->
+<div class="group cursor-pointer bg-surface-container border border-white/5 p-5 rounded-xl transition-all duration-300 hover:border-primary-fixed/50 hover:bg-surface-container-high relative overflow-hidden" onclick="toggleSelection(this)">
+<div class="flex items-center justify-between mb-4">
+<div class="p-3 bg-surface-bright rounded-lg text-primary-fixed">
+<span class="material-symbols-outlined text-3xl">self_improvement</span>
+</div>
+<div class="checkbox w-6 h-6 border-2 border-outline-variant rounded-full flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-sm text-on-primary font-bold hidden">check</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Yoga</h3>
+<p class="font-body-sm text-on-surface-variant">Souplesse, équilibre et concentration mentale.</p>
+<div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-md text-label-md text-primary-fixed bg-primary-fixed/10 px-2 py-1 rounded">ZEN</span>
+</div>
+</div>
+<!-- CrossFit Card -->
+<div class="group cursor-pointer bg-surface-container border border-white/5 p-5 rounded-xl transition-all duration-300 hover:border-primary-fixed/50 hover:bg-surface-container-high relative overflow-hidden" onclick="toggleSelection(this)">
+<div class="flex items-center justify-between mb-4">
+<div class="p-3 bg-surface-bright rounded-lg text-primary-fixed">
+<span class="material-symbols-outlined text-3xl">fitness_center</span>
+</div>
+<div class="checkbox w-6 h-6 border-2 border-outline-variant rounded-full flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-sm text-on-primary font-bold hidden">check</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Crossfit</h3>
+<p class="font-body-sm text-on-surface-variant">Haute intensité, force fonctionnelle et endurance.</p>
+<div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-md text-label-md text-primary-fixed bg-primary-fixed/10 px-2 py-1 rounded">POWER</span>
+</div>
+</div>
+<!-- Natation Card -->
+<div class="group cursor-pointer bg-surface-container border border-white/5 p-5 rounded-xl transition-all duration-300 hover:border-primary-fixed/50 hover:bg-surface-container-high relative overflow-hidden" onclick="toggleSelection(this)">
+<div class="flex items-center justify-between mb-4">
+<div class="p-3 bg-surface-bright rounded-lg text-primary-fixed">
+<span class="material-symbols-outlined text-3xl">pool</span>
+</div>
+<div class="checkbox w-6 h-6 border-2 border-outline-variant rounded-full flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-sm text-on-primary font-bold hidden">check</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Natation</h3>
+<p class="font-body-sm text-on-surface-variant">Cardio complet et renforcement à faible impact.</p>
+<div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-md text-label-md text-primary-fixed bg-primary-fixed/10 px-2 py-1 rounded">FLOW</span>
+</div>
+</div>
+<!-- Padel Card -->
+<div class="group cursor-pointer bg-surface-container border border-white/5 p-5 rounded-xl transition-all duration-300 hover:border-primary-fixed/50 hover:bg-surface-container-high relative overflow-hidden" onclick="toggleSelection(this)">
+<div class="flex items-center justify-between mb-4">
+<div class="p-3 bg-surface-bright rounded-lg text-primary-fixed">
+<span class="material-symbols-outlined text-3xl">sports_tennis</span>
+</div>
+<div class="checkbox w-6 h-6 border-2 border-outline-variant rounded-full flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-sm text-on-primary font-bold hidden">check</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Padel</h3>
+<p class="font-body-sm text-on-surface-variant">Sport de raquette social et dynamique en équipe.</p>
+<div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-md text-label-md text-primary-fixed bg-primary-fixed/10 px-2 py-1 rounded">TEAM</span>
+</div>
+</div>
+</div>
+<!-- Empty State / Suggestion -->
+<div class="mt-8 p-6 border-2 border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center text-center opacity-60">
+<span class="material-symbols-outlined text-4xl mb-2">add_circle</span>
+<span class="font-label-lg text-label-lg">Ajouter une autre activité</span>
+</div>
+</main>
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 w-full z-50 bg-surface/90 dark:bg-surface/90 backdrop-blur-2xl border-t border-white/10 rounded-t-xl shadow-[0_-4px_20px_rgba(171,214,0,0.1)] pb-safe">
+<div class="max-w-3xl mx-auto px-margin-mobile py-6 flex gap-4">
+<button class="flex-1 py-4 font-label-lg text-label-lg border border-primary-fixed text-primary-fixed rounded uppercase tracking-widest hover:bg-primary-fixed/5 transition-all active:scale-95">
+                RETOUR
+            </button>
+<button class="flex-[2] py-4 font-label-lg text-label-lg bg-primary-fixed text-on-primary font-bold rounded uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" id="next-btn">
+                CONTINUER
+            </button>
+</div>
+</div>
+<script>
+        function toggleSelection(card) {
+            const checkbox = card.querySelector('.checkbox');
+            const icon = checkbox.querySelector('.material-symbols-outlined');
+            
+            card.classList.toggle('active-card');
+            card.classList.toggle('border-primary-fixed');
+            
+            if (card.classList.contains('active-card')) {
+                checkbox.classList.remove('border-outline-variant');
+                checkbox.classList.add('bg-primary-fixed', 'border-primary-fixed');
+                icon.classList.remove('hidden');
+            } else {
+                checkbox.classList.add('border-outline-variant');
+                checkbox.classList.remove('bg-primary-fixed', 'border-primary-fixed');
+                icon.classList.add('hidden');
+            }
+            
+            checkButtonState();
+        }
+
+        function checkButtonState() {
+            const activeCards = document.querySelectorAll('.active-card');
+            const nextBtn = document.getElementById('next-btn');
+            if (activeCards.length > 0) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-50');
+            } else {
+                // nextBtn.disabled = true; // Optional: Force selection
+            }
+        }
+
+        // Initialize progress bar animation
+        window.addEventListener('DOMContentLoaded', () => {
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = '50%';
+            }, 300);
+        });
+    </script>
+</body></html>

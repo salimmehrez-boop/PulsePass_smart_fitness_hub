@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Digital Pass</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#3f465c",
+                    "surface-tint": "#abd600",
+                    "error": "#ffb4ab",
+                    "on-tertiary-container": "#006f7e",
+                    "on-primary": "#283500",
+                    "primary": "#ffffff",
+                    "inverse-primary": "#506600",
+                    "primary-container": "#c3f400",
+                    "tertiary-fixed-dim": "#2fd9f4",
+                    "on-tertiary": "#00363e",
+                    "on-primary-container": "#556d00",
+                    "surface-container-high": "#1b2b3f",
+                    "error-container": "#93000a",
+                    "on-tertiary-fixed-variant": "#004e5a",
+                    "tertiary-container": "#a2eeff",
+                    "surface-bright": "#2a3a4f",
+                    "secondary-fixed-dim": "#bec6e0",
+                    "inverse-surface": "#d3e4fe",
+                    "on-background": "#d3e4fe",
+                    "primary-fixed-dim": "#abd600",
+                    "secondary": "#bec6e0",
+                    "surface-dim": "#031427",
+                    "on-primary-fixed": "#161e00",
+                    "secondary-container": "#3f465c",
+                    "primary-fixed": "#c3f400",
+                    "on-secondary-fixed": "#131b2e",
+                    "surface-container-low": "#0b1c30",
+                    "surface-container-highest": "#26364a",
+                    "inverse-on-surface": "#213145",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "on-error": "#690005",
+                    "background": "#031427",
+                    "on-surface-variant": "#c4c9ac",
+                    "on-secondary": "#283044",
+                    "tertiary": "#ffffff",
+                    "on-secondary-container": "#adb4ce",
+                    "secondary-fixed": "#dae2fd",
+                    "outline-variant": "#444933",
+                    "on-surface": "#d3e4fe",
+                    "outline": "#8e9379",
+                    "on-error-container": "#ffdad6",
+                    "surface-container": "#102034",
+                    "tertiary-fixed": "#a2eeff",
+                    "on-tertiary-fixed": "#001f25",
+                    "surface-container-lowest": "#000f21",
+                    "surface-variant": "#26364a",
+                    "surface": "#031427"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-margin": "20px",
+                    "base": "4px",
+                    "gutter": "16px",
+                    "stack-sm": "8px",
+                    "stack-md": "24px",
+                    "stack-lg": "48px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg-mobile": ["Montserrat"],
+                    "label-caps": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .glass-card {
+            background: rgba(27, 43, 63, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        .active-pulse-glow {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.3);
+        }
+
+        @keyframes scan-line {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .scan-line {
+            height: 2px;
+            background: #abd600;
+            width: 100%;
+            position: absolute;
+            animation: scan-line 2s linear infinite;
+            box-shadow: 0 0 10px #abd600;
+        }
+
+        .countdown-ring {
+            transition: stroke-dashoffset 0.1s linear;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface/80 backdrop-blur-xl dark:bg-surface/80 shadow-sm fixed top-0 w-full z-50 border-b border-white/10 flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-white/10 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A cinematic close-up of a professional athlete's profile in a high-tech gym setting. The lighting is moody with neon electric lime highlights reflecting off surfaces. The atmosphere is intense and data-driven, emphasizing high-performance fitness culture with a modern dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDWbnnMT5iHDYkZQFIWgk_aPxDAqaGQy9kjiGl4CWfBHIdyY4n5sWHHsuakn59JDXxZRfOwgbGMhYzgmErj-lnjyMoTq1MpKpKHC0LUyhR0sb1DJMdg50MInvd17S6kmmKZ4IkW60bauDMVkat0dt-saYM6RRlMQ5ZoGpT6loQJDVHt84hdCs_9LPVauqvqP0hg4ZRzp6ibUWXpj-n_uQyFjC3sUaWMNrZpViSnjJGAqolhaR8MMt3jgy2OWtZWXTGT0R3PXwXbA"/>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile tracking-tighter text-primary-container dark:text-primary-container italic">PulsePass</h1>
+</div>
+<button class="text-primary-container dark:text-primary-container hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+</button>
+</header>
+<main class="pt-24 px-container-margin flex flex-col gap-gutter">
+<!-- Geofencing Status Banner -->
+<div class="glass-card rounded-xl p-4 flex items-center gap-4 animate-pulse border-primary-container/20 border">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">location_on</span>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-primary-container">GÉOREPÉRAGE ACTIF</p>
+<p class="font-headline-md text-[16px] leading-tight text-on-surface">Vous êtes à Titan Fitness - Prêt à scanner</p>
+</div>
+</div>
+<!-- One-Tap Check-in CTA -->
+<button class="w-full bg-primary-container hover:bg-surface-tint text-on-primary py-4 rounded-xl flex items-center justify-center gap-3 font-headline-md text-headline-md-mobile transition-all active:scale-[0.98] shadow-[0_0_20px_rgba(171,214,0,0.2)]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span>Check-in en un clic</span>
+</button>
+<!-- Dynamic QR Section -->
+<div class="glass-card rounded-2xl p-8 flex flex-col items-center gap-6 relative">
+<div class="absolute top-4 right-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="text-[10px] font-label-caps text-primary-container">DYNAMIC ID</span>
+</div>
+<div class="relative w-64 h-64 bg-white p-4 rounded-xl shadow-2xl">
+<div class="absolute inset-4 overflow-hidden rounded-lg opacity-20">
+<div class="scan-line"></div>
+</div>
+<img class="w-full h-full object-contain" data-alt="A clean, high-contrast QR code centered on a crisp white square background. The image is minimalist and technical, suitable for a digital gym pass application. The framing is tight and centered to ensure high scannability in a professional UI context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgzH5Fc0PoSpMla_IX9coX4Ge-5Vq7y-_XYGG-AniAdLhZp5uUeEtDDT0k3wHmCBTMK0rhuPZCwpgg6Ae98krRbDQ0MAsd50AxqQUHLOJtfAv8U3Zs9hMxTtxHXGZJWhx7gcENdkE5MDucbhLNxAwhuEWbHNoHd-4Sal8Q8bVHfSEF01sbYUYivjkL2equjNvWUxnR3psFOX_n39nw1U9LeoOQzsdxKslmtYOnXZcT43LH-NxjMKpRe58B3Q7hj5hsWHHIBEwjeQ"/>
+</div>
+<div class="flex flex-col items-center gap-2">
+<!-- Countdown Timer -->
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90">
+<circle class="text-surface-container-highest" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary-container countdown-ring" cx="32" cy="32" fill="transparent" id="countdown-ring" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="0" stroke-width="4"></circle>
+</svg>
+<span class="absolute font-label-caps text-lg text-primary-container" id="timer-text">15s</span>
+</div>
+<p class="font-label-caps text-label-caps text-on-surface-variant">CODE ACTUALISÉ DANS</p>
+</div>
+</div>
+<!-- NFC Instruction -->
+<div class="glass-card rounded-xl p-6 flex flex-col items-center gap-4 text-center border-t border-white/10">
+<div class="w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-3xl">contactless</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-md text-headline-md-mobile text-on-surface">Option NFC Sans Contact</h3>
+<p class="text-on-surface-variant font-body-md">Approchez votre téléphone de la borne Titan Fitness pour un accès instantané.</p>
+</div>
+</div>
+<!-- Membership Brief -->
+<div class="flex items-center justify-between px-2 pt-2">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">MEMBRE PRO</span>
+<span class="font-headline-md text-[18px] text-on-surface">Marc-André Dubois</span>
+</div>
+<div class="bg-surface-container-high px-3 py-1 rounded-full border border-white/5">
+<span class="font-label-caps text-[10px] text-primary-container">VALID JUSQU'AU 12/24</span>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container/90 backdrop-blur-2xl dark:bg-surface-container-highest/90 fixed bottom-0 w-full z-50 rounded-t-xl border-t border-white/5 shadow-[0_-4px_20px_rgba(171,214,0,0.1)] flex justify-around items-center pt-2 pb-safe-bottom h-20">
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-label-caps">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-caps text-label-caps">Explore</span>
+</a>
+<!-- ACTIVE TAB: Pass -->
+<a class="flex flex-col items-center justify-center gap-1 text-primary-container dark:text-primary-container relative after:content-[''] after:w-1 after:h-1 after:bg-primary-container after:rounded-full after:mt-1 after:animate-pulse scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+<span class="font-label-caps text-label-caps">Pass</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="font-label-caps text-label-caps">Community</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container dark:text-secondary hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-label-caps">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple Countdown logic
+        let timeLeft = 15;
+        const timerText = document.getElementById('timer-text');
+        const ring = document.getElementById('countdown-ring');
+        const totalLength = 176; // Circumference approx 2 * PI * 28
+
+        setInterval(() => {
+            timeLeft--;
+            if (timeLeft < 0) {
+                timeLeft = 15;
+                // Add a small interaction effect on code refresh
+                document.querySelector('.relative.w-64.h-64').style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    document.querySelector('.relative.w-64.h-64').style.transform = 'scale(1)';
+                }, 100);
+            }
+            
+            timerText.innerText = `${timeLeft}s`;
+            
+            // Calculate offset for the ring
+            const offset = totalLength - (timeLeft / 15) * totalLength;
+            ring.style.strokeDashoffset = offset;
+        }, 1000);
+    </script>
+</body></html>

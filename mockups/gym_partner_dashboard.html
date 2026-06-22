@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kinetic Command | Partner Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#23364b",
+                    "inverse-primary": "#506600",
+                    "error-container": "#93000a",
+                    "surface-container": "#0c2135",
+                    "surface-bright": "#283b50",
+                    "tertiary": "#ffffff",
+                    "surface-container-low": "#071d31",
+                    "success": "#00ff88",
+                    "primary-fixed": "#c3f400",
+                    "primary-container": "#c3f400",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-secondary": "#213146",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "on-surface-variant": "#c4c9ac",
+                    "surface-container-high": "#182b40",
+                    "surface-dim": "#001428",
+                    "data-blue": "#2d7ff9",
+                    "on-error-container": "#ffdad6",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-tertiary-container": "#006f7c",
+                    "error": "#ff3b3b",
+                    "data-purple": "#bf5af2",
+                    "secondary-container": "#3a4a5f",
+                    "on-secondary-container": "#a9bad3",
+                    "secondary-fixed": "#d3e4fe",
+                    "on-primary-fixed": "#161e00",
+                    "inverse-surface": "#d1e4ff",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "on-background": "#d1e4ff",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "outline-variant": "#444933",
+                    "primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "surface": "#001428",
+                    "on-error": "#690005",
+                    "inverse-on-surface": "#1f3247",
+                    "tertiary-fixed": "#9cf0ff",
+                    "background": "#001428",
+                    "on-surface": "#d1e4ff",
+                    "warning": "#ffbb00",
+                    "primary-fixed-dim": "#abd600",
+                    "outline": "#8e9379",
+                    "surface-container-lowest": "#000f20",
+                    "on-tertiary": "#00363d",
+                    "on-primary-container": "#556d00",
+                    "surface-variant": "#23364b",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "tertiary-container": "#9cf0ff",
+                    "surface-tint": "#abd600",
+                    "on-primary": "#283500",
+                    "secondary": "#b7c8e1"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "container-gap": "24px",
+                    "margin-mobile": "16px",
+                    "unit": "4px",
+                    "data-grid-gap": "8px",
+                    "margin-desktop": "32px"
+            },
+            "fontFamily": {
+                    "body-sm": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "label-lg": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"],
+                    "headline-sm": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "body-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"]
+            },
+            "fontSize": {
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glow-lime:hover {
+            box-shadow: 0 0 12px #c3f400;
+        }
+        .zebra-rows div:nth-child(even) {
+            background-color: #182b40;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface-container-high shadow-none">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex items-center justify-center bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional, high-contrast vector logo for 'Partner Branch', featuring stylized geometric letterforms in neon electric lime and stark white. The aesthetic is clean, corporate, and technical, set against a dark navy technical grid background that evokes a high-performance command center environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbWh2rMQBo2Q6cItWXwjLOPC5Ka47rqy4giFsFRi6voj7XWtIvVIByVWP8geF8oWwdW5Xn75K9mfDEv4rt2-LBE-KVWucwlkPitFQUf9o9InzYzZu9pH8Hp2LWw3siyU2WKmeo0Un5sa7AKbS0hGiLouT1GbMJ2V3GR8eVoP3paj78Ai69-TbYaAU-VxvLaNTrrWtKBchuXtsUhFghOFEJD0WzOKCCnknIKwKBq8eoFMfAUW6673vdonMYXvc8VMhO3skRFznHGA"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Kinetic Command</h1>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex gap-8">
+<span class="text-primary font-label-md cursor-pointer hover:text-primary-fixed transition-colors">DASHBOARD</span>
+<span class="text-on-surface-variant font-label-md cursor-pointer hover:text-primary-fixed transition-colors">ANALYTICS</span>
+<span class="text-on-surface-variant font-label-md cursor-pointer hover:text-primary-fixed transition-colors">MEMBERS</span>
+</div>
+<div class="relative cursor-pointer active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary-fixed text-2xl">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-32 px-4 md:px-margin-desktop max-w-[1440px] mx-auto min-h-screen">
+<!-- Welcome Header -->
+<div class="mb-container-gap">
+<p class="font-label-md text-primary-fixed uppercase tracking-widest mb-1">Live Status: Operational</p>
+<h2 class="font-headline-lg text-headline-lg text-primary">Center Overview <span class="text-on-surface-variant font-normal">/ Today</span></h2>
+</div>
+<!-- KPI Grid (Top Section) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-container-gap mb-container-gap">
+<!-- Total Check-ins -->
+<div class="bg-surface-container border border-outline-variant p-6 rounded-lg relative overflow-hidden group">
+<div class="flex justify-between items-start mb-4">
+<span class="text-on-surface-variant font-label-md uppercase tracking-wider">Total Check-ins</span>
+<span class="material-symbols-outlined text-primary-fixed">fact_check</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-data-num-lg text-4xl text-primary">1,284</span>
+<span class="flex items-center font-label-md text-success text-sm bg-success/10 px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-sm mr-1">trending_up</span>+5%
+                    </span>
+</div>
+<!-- Mini Sparkline -->
+<div class="mt-6 h-12 w-full flex items-end gap-1">
+<div class="bg-primary-fixed/20 w-full h-1/2 rounded-t-sm"></div>
+<div class="bg-primary-fixed/30 w-full h-3/4 rounded-t-sm"></div>
+<div class="bg-primary-fixed/40 w-full h-2/3 rounded-t-sm"></div>
+<div class="bg-primary-fixed/50 w-full h-5/6 rounded-t-sm"></div>
+<div class="bg-primary-fixed/60 w-full h-1/2 rounded-t-sm"></div>
+<div class="bg-primary-fixed w-full h-full rounded-t-sm"></div>
+</div>
+</div>
+<!-- Active Members -->
+<div class="bg-surface-container border border-outline-variant p-6 rounded-lg relative overflow-hidden group">
+<div class="flex justify-between items-start mb-4">
+<span class="text-on-surface-variant font-label-md uppercase tracking-wider">Active In Club</span>
+<span class="material-symbols-outlined text-data-blue">person_pin_circle</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-data-num-lg text-4xl text-primary">142</span>
+<span class="font-label-md text-on-surface-variant text-sm">Capacity: 65%</span>
+</div>
+<div class="mt-6 w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-data-blue w-[65%] shadow-[0_0_10px_rgba(45,127,249,0.5)]"></div>
+</div>
+<p class="mt-3 font-body-sm text-on-surface-variant">Last peak: 11:30 AM (182 members)</p>
+</div>
+<!-- Daily Revenue -->
+<div class="bg-surface-container border border-outline-variant p-6 rounded-lg relative overflow-hidden group">
+<div class="flex justify-between items-start mb-4">
+<span class="text-on-surface-variant font-label-md uppercase tracking-wider">Daily Revenue</span>
+<span class="material-symbols-outlined text-warning">payments</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-data-num-lg text-4xl text-primary">$4,821.50</span>
+<span class="font-label-md text-on-surface-variant text-sm">Target: 92%</span>
+</div>
+<div class="mt-6 flex justify-between items-center bg-surface-container-low p-3 rounded border border-outline-variant/30">
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-bold">New Passes</span>
+<span class="font-data-num-lg text-lg text-primary">12</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-bold">Upgrades</span>
+<span class="font-data-num-lg text-lg text-primary">4</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-bold">Ad-hoc</span>
+<span class="font-data-num-lg text-lg text-primary">$450</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Attendance (Middle Section) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-container-gap mb-container-gap">
+<div class="lg:col-span-12 bg-surface-container border border-outline-variant rounded-lg p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+                            Live Attendance Load
+                        </h3>
+<p class="text-on-surface-variant font-body-sm">Historical peak comparison vs. real-time entry data</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface-container-high text-primary font-label-md rounded border border-outline-variant hover:bg-surface-bright transition-all">HOURLY</button>
+<button class="px-4 py-2 bg-primary-fixed text-on-primary-fixed font-label-md rounded shadow-inner glow-lime active:scale-95 transition-all">DAY VIEW</button>
+</div>
+</div>
+<!-- Performance Graph Simulation -->
+<div class="relative h-64 w-full mt-4 flex items-end justify-between px-2">
+<!-- Background Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between py-2 pointer-events-none opacity-10">
+<div class="border-t border-secondary w-full"></div>
+<div class="border-t border-secondary w-full"></div>
+<div class="border-t border-secondary w-full"></div>
+<div class="border-t border-secondary w-full"></div>
+<div class="border-t border-secondary w-full"></div>
+</div>
+<!-- Graph Columns -->
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] bg-secondary-container h-1/4 rounded-t-sm transition-all group-hover:bg-primary-fixed/20"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">06:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] bg-secondary-container h-2/5 rounded-t-sm transition-all group-hover:bg-primary-fixed/20"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">08:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] bg-secondary-container h-3/4 rounded-t-sm transition-all group-hover:bg-primary-fixed/20"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">10:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<!-- Current Time Indicator -->
+<div class="absolute -top-10 bg-primary-fixed text-on-primary-fixed px-2 py-1 rounded text-[10px] font-bold z-10 opacity-0 group-hover:opacity-100 transition-opacity">LIVE: 142</div>
+<div class="w-2/3 max-w-[24px] bg-primary-fixed h-[65%] rounded-t-sm shadow-[0_0_15px_rgba(195,244,0,0.4)]"></div>
+<span class="text-[10px] font-label-md text-primary-fixed font-bold mt-3 underline decoration-primary-fixed">12:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] border-x border-t border-outline-variant border-dashed h-4/5 rounded-t-sm bg-transparent"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">14:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] border-x border-t border-outline-variant border-dashed h-full rounded-t-sm bg-transparent"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">16:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] border-x border-t border-outline-variant border-dashed h-5/6 rounded-t-sm bg-transparent"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">18:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center group relative">
+<div class="w-2/3 max-w-[24px] border-x border-t border-outline-variant border-dashed h-2/3 rounded-t-sm bg-transparent"></div>
+<span class="text-[10px] font-label-md text-on-surface-variant mt-3">20:00</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Activity Feed (Bottom Section) -->
+<section class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm text-primary">Recent Check-ins</h3>
+<div class="flex items-center gap-2 text-primary-fixed cursor-pointer font-label-md hover:underline">
+<span>VIEW LOGS</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+<div class="zebra-rows">
+<!-- Activity Item 1 -->
+<div class="flex items-center justify-between p-4 px-6 transition-colors hover:bg-surface-bright">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary-fixed shadow-lg shadow-primary-fixed/20">
+<img class="w-full h-full object-cover" data-alt="A cinematic, high-key studio headshot of a fit professional woman in her 30s wearing high-performance athletic apparel. She has a determined expression, lit by sharp dramatic lighting that highlights the technical textures of her clothing. The aesthetic is modern and energetic, fitting for a premium gym command center membership profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEA6c3193he8Q_cWroiFln_TsoGd4BpV6NHdhOq93EFroJDYFVhk2-lvT-9wwicHeVnDZFtR4YlyZA56DEpD6_vWfcbJRwTephmpLf6D6zhC1BofjDhaQR7F-aJy1cp76yh9w2m6x5hH96K0KXcaM5Ry5R6q4ukjr7koJlg8XJBnXFbCUlathkhq5oINl799Cbtr0AJf5Bodgh7YifPeuWkokc_mhI58JO0iCtGrR7GsTeuFQZRmBgNxmlka8Oo-AkMmjc8jWa7Q"/>
+</div>
+<div>
+<p class="text-primary font-bold font-body-lg">Sarah Jenkins</p>
+<span class="flex items-center gap-1.5 font-label-md text-[10px] text-success uppercase tracking-widest">
+<span class="w-1.5 h-1.5 rounded-full bg-success"></span> Pro Member
+                            </span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-data-num-lg text-lg text-primary">12:14:02</p>
+<p class="text-[10px] font-label-md text-on-surface-variant uppercase tracking-tighter">GATE 02 - MAIN ENTRY</p>
+</div>
+</div>
+<!-- Activity Item 2 -->
+<div class="flex items-center justify-between p-4 px-6 transition-colors hover:bg-surface-bright">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-secondary shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a male athlete in his 20s, featuring sharp focus and clean lighting. He is wearing a dark tech-wear style t-shirt. The background is a subtle, out-of-focus gym setting with nocturnal blue and cool grey tones. The mood is disciplined and professional, emphasizing a high-precision fitness brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYyKouGw6khIWEX15w_yFF-POV3JTUsTuGwqRudw9DI4PdN8eElSTNfwFKRfBd56UcIrTFWJcKL2i7Y4j4qrQerPliamPQOJHQjHp_NEg9tjpYPcDDFUB3cG7C95F4HV84v2_JxwdY29Ncc7wIyr0Oo4ihnOIHOo0bWsNqvz_pueq4D7lafy3tluPZc5_sTRsLSNwTsy_SlKu-vNNcHm2gQ1NTHE9QmFMGKgjapeCyeYseqyT35BVcp_YefjIXC5pTyen-omwduQ"/>
+</div>
+<div>
+<p class="text-primary font-bold font-body-lg">Marcus Thorne</p>
+<span class="flex items-center gap-1.5 font-label-md text-[10px] text-secondary uppercase tracking-widest">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Standard Pass
+                            </span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-data-num-lg text-lg text-primary">12:10:48</p>
+<p class="text-[10px] font-label-md text-on-surface-variant uppercase tracking-tighter">GATE 01 - MAIN ENTRY</p>
+</div>
+</div>
+<!-- Activity Item 3 -->
+<div class="flex items-center justify-between p-4 px-6 transition-colors hover:bg-surface-bright">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary-fixed shadow-lg shadow-primary-fixed/20">
+<img class="w-full h-full object-cover" data-alt="Close up headshot of a senior male athlete with silver hair and a sharp, energetic gaze. He wears professional black gym attire. The lighting is crisp and modern, featuring cool blue rim lights that align with the technical command center aesthetic. High quality, digital clarity, corporate athletic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1ahv4FO1-dMP0HRGSEi2V8aMXVYFhBv2FsxG9d0mD-lkDJ8NSkFJBC8GrMEyzXGJxoqu7yOywTq70C4YIHUPaXAa2UeXbEEtEGtwpbUMIF2kGIMi68nWZCthT8IvxuKIoNjcvQ3lKTvAlZiJDClVHto-oWSTvXi7EDlzXG2YhZmRyi-uFfXZt0o0aaI1-wx7D_DRYHc16p9RlXLrPk-30DCnAaOekM_KR0ZvUtqb2zB3A6UopyiVHbjAFzG6nQtJ0-aI5k7qkeg"/>
+</div>
+<div>
+<p class="text-primary font-bold font-body-lg">David Chen</p>
+<span class="flex items-center gap-1.5 font-label-md text-[10px] text-success uppercase tracking-widest">
+<span class="w-1.5 h-1.5 rounded-full bg-success"></span> Pro Member
+                            </span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-data-num-lg text-lg text-primary">12:08:15</p>
+<p class="text-[10px] font-label-md text-on-surface-variant uppercase tracking-tighter">SPA ZONE - INTERNAL</p>
+</div>
+</div>
+<!-- Activity Item 4 -->
+<div class="flex items-center justify-between p-4 px-6 transition-colors hover:bg-surface-bright">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-secondary shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A portrait of a young female athlete with her hair tied back, posing in a high-tech gym environment. The shot is captured with a shallow depth of field, highlighting her sharp features against a background of dark navy gym equipment and subtle neon lime accents. The lighting is cinematic and high-contrast, conveying a premium performance-driven atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjhiYJ83TEAf6sruTQCWKWoGF3jL6FHRxL68bis-lbk24YQ52nIp1eZ4bKUHaWmJ-B_tcINFEfKYwapu5jGr1RkxJxtMrnT2EiHTz1ycgJ-RNHtn7wt4NgbqM_d9r6aWf3qm9GEmfNnuELuB6NAUnn965cuVHx5zeI8zuMcnLTsZDxgUU7Hn-QROF3cbY7YxoKUzAVlgMZ82JCWpBhg2Mo38JxQPu1SdDHrZ9Oyix41gF2AyhOq8KkDnH0wEMMTpXt_3rGuQ1qEQ"/>
+</div>
+<div>
+<p class="text-primary font-bold font-body-lg">Elena Rodriguez</p>
+<span class="flex items-center gap-1.5 font-label-md text-[10px] text-secondary uppercase tracking-widest">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Standard Pass
+                            </span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-data-num-lg text-lg text-primary">12:05:32</p>
+<p class="text-[10px] font-label-md text-on-surface-variant uppercase tracking-tighter">GATE 01 - MAIN ENTRY</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface-container-lowest border-t border-surface-container-highest flex justify-around items-center px-margin-mobile py-2">
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 duration-150 transition-all cursor-pointer">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-[10px]">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container hover:bg-surface-container-highest transition-all duration-150 cursor-pointer p-2 rounded">
+<span class="material-symbols-outlined">how_to_reg</span>
+<span class="font-label-md text-[10px]">Check-ins</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container hover:bg-surface-container-highest transition-all duration-150 cursor-pointer p-2 rounded">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-md text-[10px]">Finance</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-secondary-container hover:bg-surface-container-highest transition-all duration-150 cursor-pointer p-2 rounded">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-[10px]">Settings</span>
+</div>
+</nav>
+<!-- FAB (Contextual for Dashboard) -->
+<div class="fixed bottom-20 md:bottom-10 right-6 z-40">
+<button class="w-14 h-14 bg-primary-container text-on-primary-container rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(195,244,0,0.4)] hover:scale-110 active:scale-90 transition-all group">
+<span class="material-symbols-outlined text-3xl">add</span>
+<div class="absolute right-16 bg-surface-container-high text-primary font-label-md px-3 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-outline-variant pointer-events-none">
+                NEW REGISTRATION
+            </div>
+</button>
+</div>
+<script>
+        // Simple Micro-interactions for live feeling
+        setInterval(() => {
+            const timeEl = document.querySelectorAll('.font-data-num-lg');
+            // Logic to simulate live data updates could go here
+            // e.g., flickering a "receiving data" indicator
+        }, 3000);
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 20) {
+                header.classList.add('bg-surface-dim');
+                header.classList.remove('bg-surface-container-high');
+            } else {
+                header.classList.remove('bg-surface-dim');
+                header.classList.add('bg-surface-container-high');
+            }
+        });
+    </script>
+</body></html>

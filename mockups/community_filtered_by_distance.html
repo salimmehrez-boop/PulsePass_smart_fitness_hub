@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>PulsePass Community</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Montserrat:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#2fd9f4",
+                        "inverse-surface": "#d3e4fe",
+                        "on-error": "#690005",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#213145",
+                        "surface-container": "#102034",
+                        "on-background": "#d3e4fe",
+                        "secondary-fixed": "#dae2fd",
+                        "on-secondary": "#283044",
+                        "surface-bright": "#2a3a4f",
+                        "secondary": "#bec6e0",
+                        "tertiary": "#ffffff",
+                        "on-primary": "#283500",
+                        "tertiary-container": "#a2eeff",
+                        "on-surface": "#d3e4fe",
+                        "surface": "#031427",
+                        "tertiary-fixed": "#a2eeff",
+                        "surface-container-lowest": "#000f21",
+                        "primary-container": "#c3f400",
+                        "outline-variant": "#444933",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "primary-fixed-dim": "#abd600",
+                        "on-primary-container": "#556d00",
+                        "inverse-primary": "#506600",
+                        "surface-variant": "#26364a",
+                        "on-tertiary": "#00363e",
+                        "background": "#031427",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-container": "#adb4ce",
+                        "secondary-container": "#3f465c",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "surface-dim": "#031427",
+                        "primary": "#ffffff",
+                        "error-container": "#93000a",
+                        "surface-container-highest": "#26364a",
+                        "primary-fixed": "#c3f400",
+                        "on-primary-fixed": "#161e00",
+                        "surface-container-low": "#0b1c30",
+                        "on-tertiary-fixed-variant": "#004e5a",
+                        "on-secondary-fixed": "#131b2e",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "surface-container-high": "#1b2b3f",
+                        "outline": "#8e9379",
+                        "surface-tint": "#abd600",
+                        "on-tertiary-container": "#006f7e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "stack-sm": "8px",
+                        "stack-lg": "48px",
+                        "stack-md": "24px",
+                        "container-margin": "20px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Montserrat"],
+                        "display-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "display-lg-mobile": ["36px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(38, 54, 74, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-pulse {
+            box-shadow: 0 0 20px rgba(171, 214, 0, 0.3);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl dark:bg-surface/80 border-b border-white/10 shadow-sm flex justify-between items-center px-container-margin h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-primary-container">
+<img class="w-full h-full object-cover" data-alt="A professional fitness profile photo of a young athletic person with a determined expression. The lighting is dramatic, high-contrast neon green and deep blue, consistent with a high-energy fitness app aesthetic. The background is a blurred modern gym environment with sleek equipment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUocjv4O7-SqS2470jLnoPtDxDGwb3ve2CLYFoiTyMXNBPvQkGgLH3qwr5V9IF9hdo8ONuRvLRucJk4v9-42q-PQ9_eQa7zviwG0RkQGVcIQO73j5tGumfBjti-OqwIF_CCBJGQQUG9rBGH3WisXEeT-YtuNhDHB35UpDkbCWBdgriUH1qmSknEibaLXyKWbCrtYxoFV6uyfwlU_Z70QMPT0J5KIYE_cKcEF7--K6fOYTuyzG7D5bf6Nm4oDXe8hcO0YKF1-U4aw"/>
+</div>
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary-container">Communauté</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-opacity">monitoring</button>
+</div>
+</header>
+<main class="pt-20 pb-32 px-container-margin">
+<!-- Search Buddy -->
+<section class="mb-6">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container border-none rounded-xl py-4 pl-12 pr-4 text-body-md focus:ring-2 focus:ring-primary-container text-on-surface" placeholder="Trouver un partenaire d'entraînement..." type="text"/>
+</div>
+</section>
+<!-- Filter Bar -->
+<section class="mb-stack-md">
+<div class="flex gap-2 overflow-x-auto no-scrollbar -mx-container-margin px-container-margin">
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Tout</button>
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Padel</button>
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Yoga</button>
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Musculation</button>
+<button class="flex-none bg-[#ccff00] text-on-primary-fixed px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap shadow-[0_0_15px_rgba(204,255,0,0.3)]">Distance</button>
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Pro</button>
+<button class="flex-none bg-surface-container text-on-surface-variant border border-white/5 px-5 py-2 rounded-full font-headline-md text-xs whitespace-nowrap active:bg-surface-variant">Débutant</button>
+</div>
+</section>
+<!-- Buddy System: Live Sessions -->
+<section class="mb-stack-lg">
+<div class="flex justify-between items-end mb-4">
+<div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase tracking-widest">Buddy System</span>
+<h2 class="font-headline-md text-headline-md-mobile text-on-surface mt-1">Sessions en Direct</h2>
+</div>
+<button class="text-label-caps text-on-surface-variant uppercase border-b border-on-surface-variant/30">Voir tout</button>
+</div>
+<div class="flex gap-4 overflow-x-auto no-scrollbar pb-4 -mx-container-margin px-container-margin">
+<!-- Session Card 1 -->
+<div class="glass-card min-w-[280px] p-4 rounded-xl flex flex-col gap-4 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2">
+<span class="flex items-center gap-1 bg-red-500 text-[10px] font-bold px-2 py-0.5 rounded-full text-white animate-pulse">
+<span class="w-1.5 h-1.5 bg-white rounded-full"></span> LIVE
+                    </span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full border-2 border-primary-container overflow-hidden p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="A portrait of a male athlete in his 30s, sweating and wearing a high-performance compression shirt. The background is a stylish dark-themed gym with lime green lighting accents. Shot with a shallow depth of field, focusing on the athlete's friendly and inviting expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHUKatlp6SDtL7WPLKg9DNCxuhliR1hz95KnF-Y_9i4SulrgNok1Wz6_Vwuk-lnAfxIqoBJK3vLuA2UxMOyM8Z7CflhEHHA6kJ_ugOFFx_dV8Cq9srn8GYpfUmIdq1Van4PpBoSQh-SM1DtgCn4gmbG-17mSyAgFnEBjB9CjuslwuHvbr0PbPWG0uhEoIGvpF0NkVghLRvwBY0qxjUMOrofyA1zS4geSvUUngrFdoQ0ynqnC2Uj9bRWS0DZTuOPAW70C3hwNtLKA"/>
+</div>
+<div>
+<p class="font-bold text-on-surface">Marc L.</p>
+<p class="text-xs text-on-surface-variant">À 300m • Il y a 5 min</p>
+</div>
+</div>
+<div>
+<h3 class="font-bold text-primary-container">Padel au Titan Fitness</h3>
+<p class="text-sm text-on-secondary-container mt-1">Niveau Intermédiaire • 1 place restante</p>
+</div>
+<button class="w-full bg-primary-container text-on-primary font-bold py-2 rounded-lg scale-95 active:scale-90 transition-transform flex items-center justify-center gap-2">
+                    Rejoindre Marc
+                </button>
+</div>
+<!-- Session Card 2 -->
+<div class="glass-card min-w-[280px] p-4 rounded-xl flex flex-col gap-4 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2">
+<span class="flex items-center gap-1 bg-red-500 text-[10px] font-bold px-2 py-0.5 rounded-full text-white animate-pulse">
+<span class="w-1.5 h-1.5 bg-white rounded-full"></span> LIVE
+                    </span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full border-2 border-primary-container overflow-hidden p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="A portrait of a female yoga instructor in her late 20s, wearing high-tech charcoal activewear. The scene is illuminated with electric lime neon lights against a dark, minimalist industrial background. She is smiling confidently at the camera." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW1tsCDX8f-pDTrvpA-cK3OCVeaj-df1t1FnUx2i6XZlZ73oZTiO2szQVNN7BrutkEB6hg7D2FmOatDpA166A0VY7a2-IlZwmQSRAKD4Dc0sr4TOM_yaOr3ZgNZLIKkGAztvEUqDy39JrB_kgbULd8GA1TwOnNWxrC7dCI0fV9jNau4Tc4z1NeCEUq4kaWiE7rMS1owdbq2wGIoj0gGzBemo5-VSzWerFufOh0KO-nAxwEqFqGpRoILSmaVWAcI_cwCZd8P13gsw"/>
+</div>
+<div>
+<p class="font-bold text-on-surface">Sophie D.</p>
+<p class="text-xs text-on-surface-variant">Il y a 12 min</p>
+</div>
+</div>
+<div>
+<h3 class="font-bold text-primary-container">HIIT Intense à l'Atelier</h3>
+<p class="text-sm text-on-secondary-container mt-1">Brûlage Max • 3 places libres</p>
+</div>
+<button class="w-full bg-primary-container text-on-primary font-bold py-2 rounded-lg scale-95 active:scale-90 transition-transform flex items-center justify-center gap-2">
+                    Rejoindre Sophie
+                </button>
+</div>
+</div>
+</section>
+<!-- Suggested Buddies (Bento-ish Grid) -->
+<section class="mb-stack-lg">
+<h2 class="font-headline-md text-headline-md-mobile text-on-surface mb-4">Suggestions pour vous</h2>
+<div class="grid grid-cols-2 gap-4"><div class="glass-card p-4 rounded-xl text-center">
+<img class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-secondary-container" data-alt="Portrait of a male runner, intense gaze, wearing high-tech running apparel with reflective details. Dark background with glowing neon green lines suggesting motion. High contrast, sharp detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDe1UEZfo7duozEqnApGHy8vJyVu-lWQMY3Fr9Mae25SLk6QUIlmeOd2ItGyWT7iWg8gPBf0TSeLH62w_GgHSJebzNN3D5LosFVDvvGupg65i-Si6U6ZTvjzPdesjlugzS3wxQuw_v-flKSqXfMtCIenEt4Pu6BAJPU8TRKxJ86FZaHVU2aZKb3wcr6w6AB9Dr38W70T2vlz_FOU1XT11vEcVPtvesO6P7-2cXXFY9NE7Zs0hFqFjc7DB_zathzSxYyoQpx7k8VKw"/>
+<p class="font-bold text-on-surface">Thomas</p>
+<p class="text-[10px] text-primary-container font-label-caps mt-1">À 200M D'ICI</p>
+<button class="mt-3 text-xs bg-secondary-container text-primary font-bold py-1.5 px-4 rounded-full w-full">Défier</button>
+</div>
+<div class="glass-card p-4 rounded-xl text-center">
+<img class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-secondary-container" data-alt="Close up portrait of a fit woman with athletic gear, dynamic lighting from the side in lime green tones. Dark charcoal background, cinematic sports photography style. High energy, ultra high definition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdVZUHe_uglKMNmaYHd3O93Txj9jRsMExVSKu1zzt-DM3kGhflZiiyHHjhoFPEAhVQusk7XMM2TZ4q5posmVwZ_2zfWRqrniVAPqJddoS-mgT9ofGq1ggORUb0vfmOuKyM2IXBtNmTIXNNcy6F46usUlVnzdoQLoEwNn1fg92I_76K2Gwf5FZzMYc97-FfZGWgxp-JiKTDHfVafX916YGZBYsb6tAhsUrdzLlSWmrD4IwvWgQm1q1aXfa_5zy8oW9yo3KczlvzMA"/>
+<p class="font-bold text-on-surface">Amélie</p>
+<p class="text-[10px] text-primary-container font-label-caps mt-1">À 450M D'ICI</p>
+<button class="mt-3 text-xs bg-secondary-container text-primary font-bold py-1.5 px-4 rounded-full w-full">Défier</button>
+</div></div>
+</section>
+<!-- Community Challenges -->
+<section>
+<h2 class="font-headline-md text-headline-md-mobile text-on-surface mb-4">Défis Communautaires</h2>
+<!-- Challenge Card -->
+<div class="glass-card rounded-2xl overflow-hidden mb-4">
+<div class="h-32 w-full relative">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent z-10"></div>
+<img class="w-full h-full object-cover" data-alt="A crowd of energetic people participating in a city marathon at night. The urban background is filled with glowing city lights and motion blur of runners. The color palette is dominated by deep blues and vibrant electric lime highlights on the runners' gear." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzWZM-5jx8GijGvYQUH_ug1dahsMTFxw54bEOwrLCZca26_HofvlUGIdqITSbacRh8VwdRqWwSeIvwaLdcehrA4pdYX8h9fPB4SI2WCe2UrmmrIYOJ5XwqRR74iCXLQI1XMoOIaJ-LXk8UcnxkocBzttmm_poQvyIu0lQ4e1cFmf1CFGqnBhjlRG1Zim9M8tyJB7hApSlUsl9jgKoqNqN1HwMCQZjHASXLFPL_iPCpMJuV7Pu-QQ_akBOVgwjPfSfIP3gofQP04g"/>
+<div class="absolute bottom-2 left-4 z-20">
+<span class="bg-primary-container text-on-primary-container text-[10px] font-bold px-2 py-1 rounded">ACTIF</span>
+</div>
+</div>
+<div class="p-5">
+<h3 class="font-headline-md text-on-surface">100k Pas Hebdomadaires</h3>
+<div class="mt-4">
+<div class="flex justify-between text-xs mb-2">
+<span class="text-on-secondary-container">Votre progression</span>
+<span class="text-primary-container font-bold">64,230 / 100,000</span>
+</div>
+<div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full active-pulse" style="width: 64%"></div>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between border-t border-white/5 pt-4">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-surface-container-highest flex items-center justify-center text-[10px] font-bold">+2k</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-on-surface-variant">Classement</p>
+<p class="font-bold text-on-surface">#124 <span class="text-[10px] text-green-400">↑4</span></p>
+</div>
+</div>
+</div>
+</div>
+<!-- Mini Challenge -->
+<div class="glass-card p-4 rounded-xl flex items-center gap-4">
+<div class="w-12 h-12 bg-primary-container/20 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container">timer</span>
+</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Sprint de 5km</h4>
+<p class="text-xs text-on-surface-variant">Se termine dans 14h</p>
+</div>
+<button class="bg-primary-container/10 text-primary-container px-4 py-2 rounded-lg text-xs font-bold border border-primary-container/20">S'inscrire</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface-container/90 backdrop-blur-2xl border-t border-white/5 rounded-t-xl shadow-[0_-4px_20px_rgba(171,214,0,0.1)] h-20">
+<div class="flex justify-around items-center pt-2 pb-safe-bottom w-full h-full">
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-[10px] uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-caps text-[10px] uppercase">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-[10px] uppercase">Pass</span>
+</a>
+<!-- Active Tab: Community -->
+<a class="flex flex-col items-center justify-center gap-1 text-primary-container relative after:content-[''] after:w-1 after:h-1 after:bg-primary-container after:rounded-full after:mt-1 after:animate-pulse" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="font-label-caps text-[10px] uppercase">Community</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-primary-fixed-dim transition-colors scale-98 active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-[10px] uppercase">Profile</span>
+</a>
+</div>
+</nav>
+<!-- FAB Interaction Script (Micro-interactions) -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('touchstart', () => {
+                card.style.transform = 'scale(0.98)';
+            });
+            card.addEventListener('touchend', () => {
+                card.style.transform = 'scale(1)';
+            });
+        });
+    });
+</script>
+</body></html>

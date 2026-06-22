@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PulsePass - Acheter des Crédits</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Montserrat:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-lime:hover {
+            box-shadow: 0px 0px 12px rgba(171, 214, 0, 0.4);
+        }
+        .glass-card {
+            background: rgba(13, 35, 58, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(22, 43, 69, 1);
+        }
+        .active-dot::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            width: 4px;
+            height: 4px;
+            background-color: #abd600;
+            border-radius: 9999px;
+            box-shadow: 0 0 8px #abd600;
+        }
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#38485d",
+                        "warning": "#ffbb00",
+                        "data-blue": "#2d7ff9",
+                        "surface-container-lowest": "#000f20",
+                        "surface-bright": "#162b45",
+                        "surface-container-highest": "#23364b",
+                        "surface-variant": "#23364b",
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-container": "#0d233a",
+                        "surface-dim": "#001428",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "primary-fixed-dim": "#abd600",
+                        "inverse-surface": "#d1e4ff",
+                        "outline": "#8e9379",
+                        "on-primary": "#283500",
+                        "inverse-on-surface": "#1f3247",
+                        "surface-container-high": "#182b40",
+                        "success": "#00ff88",
+                        "error": "#ff3b3b",
+                        "surface-tint": "#abd600",
+                        "background": "#001428",
+                        "data-purple": "#bf5af2",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface": "#001428",
+                        "on-primary-fixed": "#161e00",
+                        "primary-container": "#c3f400",
+                        "on-primary-container": "#556d00",
+                        "on-tertiary-container": "#006f7c",
+                        "primary-fixed": "#c3f400",
+                        "primary": "#ffffff",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#c4c9ac",
+                        "secondary": "#b7c8e1",
+                        "on-secondary-fixed": "#0b1c30",
+                        "on-error": "#690005",
+                        "tertiary-fixed": "#9cf0ff",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "tertiary-container": "#9cf0ff",
+                        "surface-container-low": "#071d31",
+                        "on-surface": "#d1e4ff",
+                        "tertiary": "#ffffff",
+                        "secondary-container": "#3a4a5f",
+                        "on-secondary": "#213146",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "outline-variant": "#444933",
+                        "on-tertiary": "#00363d",
+                        "on-tertiary-fixed": "#001f24",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#d1e4ff",
+                        "inverse-primary": "#506600",
+                        "on-secondary-container": "#a9bad3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "data-grid-gap": "8px",
+                        "margin-mobile": "16px",
+                        "container-gap": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "body-sm": ["Montserrat"],
+                        "label-md": ["JetBrains Mono"],
+                        "body-md": ["Montserrat"],
+                        "label-lg": ["JetBrains Mono"],
+                        "body-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "data-num-lg": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-8 h-16">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional close-up studio portrait of a high-performance athlete with sweat on their brow, illuminated by dramatic side lighting with electric lime and deep blue cinematic tones. The style is technical and sharp, emphasizing strength and focus against a dark, minimalist industrial gym background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0i-sWq8t58URDQrdOnnuEqzaera_8JpUEckKWp5uKgdeNqBfx00JhmJduPhjU1UGqeqMErPqhPYMj_8bGLKAAhyqdjvodJyDB_xeD4CnuLkURktYb-3Qj5eg9DsM3tVJNX21dttmvs-MuG-4sXVpcq3oMceYpfRXn2JkPgrgpybgsuZPovH1WQ643B5F8xwI3DfUrgslW8wTdcv9GfmXYgSImpuLOuxQcRLhlBC2Z9IehPQz82lHgZPhRWBQNPHFj2nqrKcvy6w"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary tracking-tighter">PulsePass</h1>
+</div>
+<div class="flex items-center gap-6">
+<button class="material-symbols-outlined text-primary hover:opacity-80 transition-opacity">notifications</button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-4 md:px-8 max-w-7xl mx-auto min-h-screen">
+<!-- Hero Balance Section -->
+<section class="relative rounded-xl overflow-hidden mb-10 h-64 md:h-80 flex flex-col justify-end p-8 border border-white/5">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-40" data-alt="A high-intensity fitness scene featuring a rowing machine athlete in mid-motion, captured with a long exposure that creates dynamic light trails. The color palette consists of deep nocturnal blues and vibrant electric lime highlights. The aesthetic is technical, corporate, and energetic, conveying a sense of rapid movement and data-driven performance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCev1SIT6iz7nN9m0GPJZyPRRfbaTYmREDwXMkFeKY0SZx9bCOC6K8XJ6zjLhq_vdZs5XdiR_FdGl4XryzMP1lsh9bY0A9-O3tGerfPuEQ_yYM9GsvOJUEd0dgEpZ_PN1zvILGzHBeClloc7Q0quun5tggFd823Aw6_6Y_LwpFVjcmEcyLdjrXsz3jaeGwSkiFeg9S6QTDDEkv9IjrhDQfKJRQsQYdlOOvEWdB7bj6zH1r6gbv-t7exCDrEW1_9TapfMo7v8v9oMQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"></div>
+</div>
+<div class="relative z-10 space-y-2">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Acheter des Crédits</h2>
+<div class="flex items-center gap-3 bg-surface-container/80 backdrop-blur-md w-fit px-4 py-2 rounded-lg border border-white/10">
+<span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+<p class="font-label-lg text-label-lg text-secondary">Solde Actuel : <span class="text-primary-fixed-dim font-bold font-data-num-lg">12 Crédits</span></p>
+</div>
+</div>
+</section>
+<!-- Packs Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Pack Découverte -->
+<div class="glass-card rounded-xl p-8 flex flex-col justify-between group hover:border-primary/30 transition-all duration-300">
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-md text-label-md text-secondary tracking-widest uppercase">Entry Level</span>
+<span class="material-symbols-outlined text-secondary opacity-40">token</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2">Pack Découverte</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-6 leading-relaxed">Parfait pour tester nos installations premium ou pour une session occasionnelle.</p>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="font-data-num-lg text-[40px] text-primary-fixed-dim">10</span>
+<span class="font-label-lg text-label-lg text-secondary">crédits</span>
+</div>
+<ul class="space-y-4 mb-8">
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Validité 1 an</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Toutes activités</span>
+</li>
+</ul>
+</div>
+<div>
+<p class="font-data-num-lg text-headline-sm text-primary mb-4">25€</p>
+<button class="w-full py-4 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:bg-primary-fixed-dim active:scale-[0.98] transition-all glow-lime">ACHETER</button>
+</div>
+</div>
+<!-- Pack Performance (Highlighted) -->
+<div class="relative bg-surface-bright rounded-xl p-8 flex flex-col justify-between group border-2 border-primary-fixed-dim shadow-[0_0_30px_rgba(171,214,0,0.15)] transform md:-translate-y-4 transition-all duration-300">
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-fixed px-4 py-1 rounded-full">
+<span class="font-label-md text-label-md text-on-primary-fixed font-bold">MEILLEUR CHOIX</span>
+</div>
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-md text-label-md text-primary-fixed-dim tracking-widest uppercase">Recommended</span>
+<span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2">Pack Performance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-6 leading-relaxed">Le choix des athlètes réguliers qui optimisent leur progression hebdomadaire.</p>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="font-data-num-lg text-[48px] text-primary-fixed-dim">25</span>
+<span class="font-label-lg text-label-lg text-secondary">crédits</span>
+</div>
+<ul class="space-y-4 mb-8">
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Validité 1 an</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Accès Priority Pass</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Économie de 15%</span>
+</li>
+</ul>
+</div>
+<div>
+<p class="font-data-num-lg text-headline-sm text-primary mb-4">55€</p>
+<button class="w-full py-4 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:bg-primary-fixed-dim active:scale-[0.98] transition-all glow-lime">ACHETER</button>
+</div>
+</div>
+<!-- Elite Command -->
+<div class="glass-card rounded-xl p-8 flex flex-col justify-between group hover:border-primary/30 transition-all duration-300">
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-md text-label-md text-secondary tracking-widest uppercase">Power User</span>
+<span class="material-symbols-outlined text-secondary opacity-40">shield</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2">Elite Command</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-6 leading-relaxed">Conçu pour ceux qui vivent la performance. Le meilleur coût par crédit possible.</p>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="font-data-num-lg text-[40px] text-primary-fixed-dim">100</span>
+<span class="font-label-lg text-label-lg text-secondary">crédits</span>
+</div>
+<ul class="space-y-4 mb-8">
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Validité 1 an</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Coach privé inclus (1 session)</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Économie de 30%</span>
+</li>
+</ul>
+</div>
+<div>
+<p class="font-data-num-lg text-headline-sm text-primary mb-4">180€</p>
+<button class="w-full py-4 bg-primary-fixed text-on-primary-fixed font-bold rounded hover:bg-primary-fixed-dim active:scale-[0.98] transition-all glow-lime">ACHETER</button>
+</div>
+</div>
+</div>
+<!-- Secondary Options -->
+<section class="mt-20">
+<h4 class="font-headline-sm text-headline-sm text-primary mb-8 border-l-4 border-primary-fixed pl-4">Questions Fréquentes</h4>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="p-6 bg-surface-container rounded-lg border border-white/5">
+<h5 class="font-bold text-primary mb-2">Comment utiliser mes crédits ?</h5>
+<p class="text-on-surface-variant text-body-md">Utilisez-les pour réserver n'importe quel cours ou accès libre directement via l'onglet "Explorer".</p>
+</div>
+<div class="p-6 bg-surface-container rounded-lg border border-white/5">
+<h5 class="font-bold text-primary mb-2">Les crédits expirent-ils ?</h5>
+<p class="text-on-surface-variant text-body-md">Tous nos packs de crédits sont valables pendant 12 mois à compter de la date d'achat.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface/90 dark:bg-surface/90 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_20px_rgba(171,214,0,0.1)] rounded-t-xl md:hidden">
+<div class="flex justify-around items-center pt-2 pb-6 px-4 h-20">
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-md text-[10px] mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-md text-[10px] mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:absolute after:-top-1 after:w-1 after:h-1 after:bg-primary after:rounded-full after:animate-pulse" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-md text-[10px] mt-1">Pass</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-md text-[10px] mt-1">Community</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary opacity-60 hover:text-primary transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-[10px] mt-1">Profile</span>
+</a>
+</div>
+</nav>
+<!-- Desktop Navigation Side Anchors (Visual Only for this screen) -->
+<div class="hidden md:flex fixed left-0 top-16 bottom-0 w-20 flex-col items-center py-8 gap-8 border-r border-white/5 bg-surface-container/30">
+<span class="material-symbols-outlined text-secondary opacity-40 hover:text-primary cursor-pointer">dashboard</span>
+<span class="material-symbols-outlined text-secondary opacity-40 hover:text-primary cursor-pointer">fitness_center</span>
+<span class="material-symbols-outlined text-primary-fixed-dim cursor-pointer active-dot relative">payments</span>
+<span class="material-symbols-outlined text-secondary opacity-40 hover:text-primary cursor-pointer">history</span>
+<div class="mt-auto">
+<span class="material-symbols-outlined text-secondary opacity-40 hover:text-primary cursor-pointer">settings</span>
+</div>
+</div>
+<script>
+        // Micro-interaction for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const ripple = document.createElement('div');
+                ripple.className = 'absolute bg-white/20 rounded-full animate-ping';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                ripple.style.left = `${e.offsetX - 10}px`;
+                ripple.style.top = `${e.offsetY - 10}px`;
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+</body></html>

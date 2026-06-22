@@ -1,0 +1,250 @@
+import type { FastifyInstance } from 'fastify';
+import type { PrismaClient, User } from '@prisma/client';
+import { hashPassword, verifyPassword } from '../lib/passwords.js';
+import { generateRefreshToken, hashToken } from '../lib/tokens.js';
+import { addDays } from '../lib/dates.js';
+import type { EmailVerificationService } from './emailVerification.js';
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+const REFRESH_TOKEN_TTL_DAYS = 30;
+const ACCESS_TOKEN_TTL_MINUTES = 15;
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
+
+const failedAttempts = new Map<string, { count: number; lockedUntil?: Date }>();
+
+function getFailedAttemptKey(email: string): string {
+  return email.toLowerCase();
+}
+
+function checkBruteForce(email: string): void {
+  const key = getFailedAttemptKey(email);
+  const record = failedAttempts.get(key);
+
+  if (record?.lockedUntil && record.lockedUntil > new Date()) {
+    const seconds = Math.ceil((record.lockedUntil.getTime() - Date.now()) / 1000);
+    throw new Error(`Account temporarily locked. Try again in ${seconds} seconds.`);
+  }
+}
+
+function recordFailedAttempt(email: string): void {
+  const key = getFailedAttemptKey(email);
+  const record = failedAttempts.get(key) ?? { count: 0 };
+  record.count += 1;
+
+  if (record.count >= MAX_FAILED_ATTEMPTS) {
+    record.lockedUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+    record.count = 0;
+  }
+
+  failedAttempts.set(key, record);
+}
+
+function clearFailedAttempts(email: string): void {
+  failedAttempts.delete(getFailedAttemptKey(email));
+}
+
+export function createAuthService(
+  app: FastifyInstance,
+  prisma: PrismaClient,
+  emailVerificationService?: EmailVerificationService
+) {
+  async function generateAuthTokens(
+    user: User,
+    deviceInfo?: { userAgent?: string; ipAddress?: string }
+  ): Promise<AuthTokens> {
+    const accessToken = await app.jwt.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        role: user.role,
+      },
+      { expiresIn: `${ACCESS_TOKEN_TTL_MINUTES}m` }
+    );
+
+    const rawRefreshToken = generateRefreshToken();
+    const tokenHash = hashToken(rawRefreshToken);
+
+    await prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        tokenHash,
+        expiresAt: addDays(new Date(), REFRESH_TOKEN_TTL_DAYS),
+      },
+    });
+
+    if (deviceInfo) {
+      await prisma.device.create({
+        data: {
+          userId: user.id,
+          platform: 'unknown',
+          userAgent: deviceInfo.userAgent,
+          ipAddress: deviceInfo.ipAddress,
+        },
+      });
+    }
+
+    return {
+      accessToken,
+      refreshToken: rawRefreshToken,
+      expiresIn: ACCESS_TOKEN_TTL_MINUTES * 60,
+    };
+  }
+
+  async function register(input: RegisterInput): Promise<AuthTokens> {
+    const existingUser = await prisma.user.findUnique({
+      where: { email: input.email.toLowerCase() },
+    });
+
+    if (existingUser) {
+      throw new Error('Email already registered');
+    }
+
+    const passwordHash = await hashPassword(input.password);
+
+    const user = await prisma.user.create({
+      data: {
+        email: input.email.toLowerCase(),
+        password: passwordHash,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        wallet: {
+          create: {},
+        },
+      },
+    });
+
+    if (emailVerificationService) {
+      try {
+        await emailVerificationService.requestVerification(user.id, true);
+      } catch (err) {
+        app.log.warn({ err, userId: user.id }, 'Failed to send verification email');
+      }
+    }
+
+    return generateAuthTokens(user);
+  }
+
+  async function login(
+    input: LoginInput,
+    deviceInfo?: { userAgent?: string; ipAddress?: string }
+  ): Promise<AuthTokens> {
+    checkBruteForce(input.email);
+
+    const user = await prisma.user.findUnique({
+      where: { email: input.email.toLowerCase() },
+    });
+
+    if (!user || !user.password) {
+      recordFailedAttempt(input.email);
+      throw new Error('Invalid credentials');
+    }
+
+    const isValid = await verifyPassword(input.password, user.password);
+
+    if (!isValid) {
+      recordFailedAttempt(input.email);
+      throw new Error('Invalid credentials');
+    }
+
+    if (!user.isActive) {
+      throw new Error('Account deactivated');
+    }
+
+    clearFailedAttempts(input.email);
+
+    return generateAuthTokens(user, deviceInfo);
+  }
+
+  async function refresh(rawRefreshToken: string): Promise<AuthTokens> {
+    const tokenHash = hashToken(rawRefreshToken);
+
+    const storedToken = await prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!storedToken || storedToken.revokedAt || storedToken.expiresAt < new Date()) {
+      throw new Error('Invalid or expired refresh token');
+    }
+
+    const newRawRefreshToken = generateRefreshToken();
+    const newTokenHash = hashToken(newRawRefreshToken);
+
+    await prisma.$transaction([
+      prisma.refreshToken.update({
+        where: { id: storedToken.id },
+        data: {
+          revokedAt: new Date(),
+          replacedByToken: newTokenHash,
+        },
+      }),
+      prisma.refreshToken.create({
+        data: {
+          userId: storedToken.userId,
+          tokenHash: newTokenHash,
+          expiresAt: addDays(new Date(), REFRESH_TOKEN_TTL_DAYS),
+        },
+      }),
+    ]);
+
+    const accessToken = await app.jwt.sign(
+      {
+        sub: storedToken.user.id,
+        email: storedToken.user.email,
+        role: storedToken.user.role,
+      },
+      { expiresIn: `${ACCESS_TOKEN_TTL_MINUTES}m` }
+    );
+
+    return {
+      accessToken,
+      refreshToken: newRawRefreshToken,
+      expiresIn: ACCESS_TOKEN_TTL_MINUTES * 60,
+    };
+  }
+
+  async function logout(rawRefreshToken: string): Promise<void> {
+    const tokenHash = hashToken(rawRefreshToken);
+
+    await prisma.refreshToken.updateMany({
+      where: { tokenHash },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async function logoutAll(userId: string): Promise<void> {
+    await prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  return {
+    register,
+    login,
+    refresh,
+    logout,
+    logoutAll,
+    generateAuthTokens,
+  };
+}
+
+export type AuthService = ReturnType<typeof createAuthService>;

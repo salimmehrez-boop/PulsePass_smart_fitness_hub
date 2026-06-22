@@ -1,0 +1,151 @@
+import { api } from './api';
+import { saveTokens, clearTokens } from './secureStorage';
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+export async function register(input: RegisterInput): Promise<AuthTokens> {
+  const data = (await api.post('/auth/register', input)) as AuthTokens;
+  await saveTokens(data.accessToken, data.refreshToken);
+  return data;
+}
+
+export async function login(input: LoginInput): Promise<AuthTokens> {
+  const data = (await api.post('/auth/login', input)) as AuthTokens;
+  await saveTokens(data.accessToken, data.refreshToken);
+  return data;
+}
+
+export async function logout(): Promise<void> {
+  const refreshToken = null; // Optional: retrieve from secure storage if needed
+  if (refreshToken) {
+    await api.post('/auth/logout', { refreshToken }).catch(() => {});
+  }
+  await clearTokens();
+}
+
+export interface VerificationResponse {
+  success: boolean;
+  message: string;
+}
+
+export async function resendVerificationEmail(): Promise<VerificationResponse> {
+  return (await api.post('/auth/resend-verification')) as VerificationResponse;
+}
+
+export async function verifyEmailToken(token: string): Promise<VerificationResponse> {
+  return (await api.get(
+    `/auth/verify-email?token=${encodeURIComponent(token)}`
+  )) as VerificationResponse;
+}
+
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+}
+
+export async function forgotPassword(input: ForgotPasswordInput): Promise<VerificationResponse> {
+  return (await api.post('/auth/forgot-password', input)) as VerificationResponse;
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<VerificationResponse> {
+  return (await api.post('/auth/reset-password', input)) as VerificationResponse;
+}
+
+export type FitnessGoal = 'WEIGHT_LOSS' | 'MUSCLE_GAIN' | 'ENDURANCE' | 'FLEXIBILITY' | 'WELLNESS';
+
+export type ActivityType =
+  | 'YOGA'
+  | 'PADEL'
+  | 'SWIMMING'
+  | 'CROSSFIT'
+  | 'RUNNING'
+  | 'PILATES'
+  | 'MUSCULATION'
+  | 'BOXING'
+  | 'DANCE';
+
+export type FitnessLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'ATHLETE';
+export type Frequency = 'DAILY' | 'THREE_WEEK' | 'TWO_WEEK' | 'WEEKLY' | 'OCCASIONAL';
+
+export interface FitnessProfile {
+  goals: FitnessGoal[];
+  activities: ActivityType[];
+  level: FitnessLevel;
+  frequency: Frequency;
+  injuries: string[];
+}
+
+export type FitnessProfileInput = Partial<FitnessProfile>;
+
+export async function getFitnessProfile(): Promise<FitnessProfile> {
+  return (await api.get('/fitness-profile')) as FitnessProfile;
+}
+
+export async function updateFitnessProfile(input: FitnessProfileInput): Promise<FitnessProfile> {
+  return (await api.patch('/fitness-profile', input)) as FitnessProfile;
+}
+
+export interface Wallet {
+  balance: number;
+}
+
+export interface Transaction {
+  id: string;
+  type: string;
+  amount: number;
+  currency: string;
+  createdAt: string;
+}
+
+export interface CreditPackage {
+  id: string;
+  credits: number;
+  price: number;
+  currency: string;
+  bonusCredits: number;
+}
+
+export interface PurchaseIntent {
+  clientSecret: string;
+  packageId: string;
+}
+
+export async function getWallet(): Promise<Wallet> {
+  return (await api.get('/wallet')) as Wallet;
+}
+
+export async function getCreditPackages(): Promise<CreditPackage[]> {
+  return (await api.get('/wallet/packages')) as CreditPackage[];
+}
+
+export async function getTransactions(): Promise<Transaction[]> {
+  return (await api.get('/wallet/transactions')) as Transaction[];
+}
+
+export async function createPurchaseIntent(packageId: string): Promise<PurchaseIntent> {
+  return (await api.post('/wallet/purchase', { packageId })) as PurchaseIntent;
+}
+
+export async function simulatePurchase(packageId: string): Promise<Wallet> {
+  return (await api.post('/wallet/simulate', { packageId })) as Wallet;
+}

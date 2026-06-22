@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Calendrier de Réservation | FINANCIAL COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline": "#8e9379",
+                    "inverse-surface": "#d1e4ff",
+                    "primary-fixed-dim": "#abd600",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "surface-container": "#0d233a",
+                    "surface-dim": "#001428",
+                    "surface-variant": "#23364b",
+                    "secondary-fixed": "#d3e4fe",
+                    "surface-container-highest": "#23364b",
+                    "surface-bright": "#162b45",
+                    "surface-container-lowest": "#000f20",
+                    "data-blue": "#2d7ff9",
+                    "warning": "#ffbb00",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "on-surface-variant": "#c4c9ac",
+                    "error-container": "#93000a",
+                    "primary": "#ffffff",
+                    "primary-fixed": "#c3f400",
+                    "on-tertiary-container": "#006f7c",
+                    "on-primary-fixed": "#161e00",
+                    "primary-container": "#c3f400",
+                    "on-primary-container": "#556d00",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "surface": "#001428",
+                    "data-purple": "#bf5af2",
+                    "background": "#001428",
+                    "surface-tint": "#abd600",
+                    "error": "#ff3b3b",
+                    "surface-container-high": "#182b40",
+                    "success": "#00ff88",
+                    "on-primary": "#283500",
+                    "inverse-on-surface": "#1f3247",
+                    "tertiary": "#ffffff",
+                    "surface-container-low": "#071d31",
+                    "on-surface": "#d1e4ff",
+                    "tertiary-container": "#9cf0ff",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "tertiary-fixed": "#9cf0ff",
+                    "on-secondary-fixed": "#0b1c30",
+                    "on-error": "#690005",
+                    "secondary": "#b7c8e1",
+                    "inverse-primary": "#506600",
+                    "on-secondary-container": "#a9bad3",
+                    "on-background": "#d1e4ff",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary-fixed": "#001f24",
+                    "on-tertiary": "#00363d",
+                    "outline-variant": "#444933",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "on-secondary": "#213146",
+                    "secondary-container": "#3a4a5f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "container-gap": "24px",
+                    "margin-mobile": "16px",
+                    "data-grid-gap": "8px",
+                    "gutter": "16px",
+                    "unit": "4px",
+                    "margin-desktop": "32px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Montserrat"],
+                    "headline-sm": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "body-sm": ["Montserrat"],
+                    "display-lg": ["Montserrat"],
+                    "label-lg": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "body-md": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "data-num-lg": ["JetBrains Mono"],
+                    "body-lg": ["Montserrat"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "data-num-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #001428;
+            color: #d1e4ff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .timeline-grid {
+            background-image: linear-gradient(#162b45 1px, transparent 1px);
+            background-size: 100% 64px;
+        }
+        .glass-effect {
+            backdrop-filter: blur(8px);
+            background: rgba(13, 35, 58, 0.7);
+        }
+        .kinetic-glow {
+            box-shadow: 0 0 15px rgba(195, 244, 0, 0.3);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md overflow-x-hidden">
+<!-- Sidebar (Desktop NavigationDrawer) -->
+<aside class="hidden md:flex fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-surface-variant flex-col p-gutter z-50">
+<div class="mb-10">
+<h1 class="font-headline-sm text-headline-sm font-black text-primary-fixed">FINANCIAL COMMAND</h1>
+<p class="text-body-sm text-on-surface-variant mt-1">Partner ID: 8829</p>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg font-body-md" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 bg-primary-container text-on-primary-container rounded-lg font-bold kinetic-glow" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+                Calendrier
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg font-body-md" href="#">
+<span class="material-symbols-outlined">group</span>
+                Membres
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg font-body-md" href="#">
+<span class="material-symbols-outlined">payments</span>
+                Financials
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg font-body-md" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Paramètres
+            </a>
+</nav>
+<div class="mt-auto p-4 bg-surface-container-high rounded-xl border border-outline-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A close-up portrait of a professional athletic gym manager in a high-performance setting. He is wearing technical athletic gear, looking confident and authoritative. The lighting is dramatic and nocturnal with neon green highlights, fitting the Kinetic Command brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlYvrXcMaD6MegOIVfWfZRxUe63ExjqMQhTKaeFWDsENXO4MvrTIoUWA6jU4erBj8DNBwAgwTQXRjXCm3zXoqFhD4naEzxqv0OOedF1-BMDX9cblBke2E56bx7O43X0Aa775Yw0FD09gvChmUvGc-wyORGH2jXetAc4MF954gUUw5FdzE1iJGirqaEhB02dgsUkr-0yy3m1ob-HyHff2nQUyc52R2l4FuGtMQbRLStqgPJZrHoYNPH5sT2tH2IS_tvOVut5zzbJw"/>
+</div>
+<div class="overflow-hidden">
+<p class="font-bold text-on-surface truncate">Marc V.</p>
+<p class="text-xs text-on-surface-variant">Admin Level 4</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top App Bar (Mobile only) -->
+<header class="md:hidden sticky top-0 z-40 bg-surface dark:bg-surface flex justify-between items-center w-full px-4 h-20 border-b border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border-2 border-primary-fixed p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="A minimalist profile avatar of a gym manager, high contrast lighting, professional athletic aesthetic, dark blue and electric lime color scheme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL2FUZ0337iKMi_nzKY0MW48PBDGZRpRY8-zPsUtiIo5LdX68WstiEB5V6Kyrz5eOi8QM2Xq38p2Xq13Z4ye4co05lOw3RzaRssSNOckw-m8Fs2y_4ez9IIPCn054rxBujVjR-3tlb3J0Kx680wqx2zDG1CDDgXwr4c8Xxsa61lgU5_H4WA8NspdrEa6FyaWFc6SXs_2Kj4yhY0R41RO1_cV_XYGfWCtUSGwM6GgFlIZQWgQTtDJ29dUQeWc8kIAgtPImPHVidPw"/>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary-fixed tracking-tight">FINANCIAL COMMAND</span>
+</div>
+<button class="text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pb-20 md:pb-0 min-h-screen">
+<!-- Header Section: Date Picker & Title -->
+<section class="bg-surface-container-low border-b border-surface-variant p-4 md:p-8 space-y-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Lundi, 18 Novembre</h2>
+<p class="font-label-md text-label-md text-primary-fixed-dim uppercase tracking-widest mt-1">Planning de la journée</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-primary-fixed text-on-primary-fixed px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:scale-105 transition-transform kinetic-glow">
+<span class="material-symbols-outlined">add_circle</span>
+<span>AJOUTER UN COURS</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Week Selector -->
+<div class="flex gap-4 overflow-x-auto hide-scrollbar pb-2">
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Ven</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">15</span>
+</div>
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Sam</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">16</span>
+</div>
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Dim</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">17</span>
+</div>
+<!-- Active State -->
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-primary-fixed text-on-primary-fixed border border-primary-fixed cursor-default kinetic-glow">
+<span class="text-xs font-black uppercase">Lun</span>
+<span class="font-data-num-lg text-data-num-lg">18</span>
+</div>
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Mar</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">19</span>
+</div>
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Mer</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">20</span>
+</div>
+<div class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl bg-surface-container-highest border border-outline-variant cursor-pointer hover:border-primary-fixed transition-colors">
+<span class="text-xs text-on-surface-variant font-bold uppercase">Jeu</span>
+<span class="font-data-num-lg text-data-num-lg text-primary">21</span>
+</div>
+</div>
+</section>
+<!-- Timeline Section -->
+<section class="p-4 md:p-8">
+<div class="relative flex">
+<!-- Time Markers -->
+<div class="w-16 flex-shrink-0 pt-8 space-y-12">
+<div class="text-label-md font-label-md text-on-surface-variant">08:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">09:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">10:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">11:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">12:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">13:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">14:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">15:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">16:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">17:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">18:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">19:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">20:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">21:00</div>
+<div class="text-label-md font-label-md text-on-surface-variant">22:00</div>
+</div>
+<!-- Schedule Area -->
+<div class="flex-grow timeline-grid min-h-[1000px] relative ml-4 border-l border-outline-variant">
+<!-- Slot 1: CrossFit HIIT (Complet) -->
+<div class="absolute top-[64px] left-0 right-0 h-[64px] px-2">
+<div class="h-full w-full bg-surface-container rounded-lg border-l-4 border-error flex items-center justify-between px-4 group hover:bg-surface-bright transition-colors cursor-pointer">
+<div class="flex flex-col">
+<span class="text-label-md font-bold text-primary">09:00 - 10:00</span>
+<span class="font-headline-sm text-headline-sm text-primary">CrossFit HIIT</span>
+<span class="text-body-sm text-on-surface-variant">Coach: Marc V.</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<span class="font-label-md text-error">Complet</span>
+</div>
+<div class="bg-error-container text-on-error-container px-3 py-1 rounded-full font-label-md">12/12</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Slot 2: Yoga Flow (Libre) -->
+<div class="absolute top-[224px] left-0 right-0 h-[64px] px-2">
+<div class="h-full w-full bg-surface-container rounded-lg border-l-4 border-success flex items-center justify-between px-4 group hover:bg-surface-bright transition-colors cursor-pointer">
+<div class="flex flex-col">
+<span class="text-label-md font-bold text-primary">11:30 - 12:30</span>
+<span class="font-headline-sm text-headline-sm text-primary">Yoga Flow</span>
+<span class="text-body-sm text-on-surface-variant">Coach: Elena R.</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-success"></div>
+<span class="font-label-md text-success">8 places libres</span>
+</div>
+<div class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-md">4/12</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Slot 3: Open Gym (Capacité) -->
+<div class="absolute top-[576px] left-0 right-0 h-[128px] px-2">
+<div class="h-full w-full bg-surface-container-high rounded-lg border-l-4 border-data-blue flex items-center justify-between px-4 group hover:bg-surface-bright transition-colors cursor-pointer">
+<div class="flex flex-col">
+<span class="text-label-md font-bold text-primary">17:00 - 19:00</span>
+<span class="font-headline-sm text-headline-sm text-primary">Open Gym Session</span>
+<span class="text-body-sm text-on-surface-variant">Surveillance: Staff</span>
+<div class="mt-2 w-48 h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-data-blue" style="width: 60%;"></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-data-blue"></div>
+<span class="font-label-md text-data-blue">60% capacité</span>
+</div>
+<div class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-md">30/50</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Action Button (Mobile) -->
+<button class="md:hidden fixed right-6 bottom-24 w-16 h-16 bg-primary-fixed text-on-primary-fixed rounded-full flex items-center justify-center shadow-lg kinetic-glow z-50">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+<!-- Bottom Navigation Bar (Mobile only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-16 px-4 bg-surface-container-highest border-t border-outline-variant z-50 rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-label-md text-label-md">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed bg-surface-container-high rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="font-label-md text-label-md">Agenda</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-md text-label-md">Staff</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interaction for cards
+        document.querySelectorAll('.timeline-grid > div > div').forEach(card => {
+            card.addEventListener('mousedown', () => {
+                card.classList.add('scale-95');
+            });
+            card.addEventListener('mouseup', () => {
+                card.classList.remove('scale-95');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('scale-95');
+            });
+        });
+    </script>
+</body></html>
