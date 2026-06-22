@@ -115,7 +115,36 @@ export default function ProfileScreen() {
       )}
 
       <Button title="Recharger mes crédits" onPress={() => router.push('/purchase-credits')} />
-      <Button title="Modifier le profil" onPress={() => {}} variant="secondary" />
+      <Button
+        title="Historique wallet"
+        onPress={() => router.push('/wallet-history')}
+        variant="secondary"
+      />
+      <Button
+        title="Mes réservations"
+        onPress={() => router.push('/my-bookings')}
+        variant="secondary"
+      />
+      <Button
+        title="Buddies disponibles"
+        onPress={() => router.push('/buddy-sessions')}
+        variant="secondary"
+      />
+      <Button
+        title="Mes messages"
+        onPress={() => router.push('/messages')}
+        variant="secondary"
+      />
+      <Button
+        title="Modifier le profil"
+        onPress={() => router.push('/edit-profile')}
+        variant="secondary"
+      />
+      <Button
+        title="Profil fitness"
+        onPress={() => router.push('/edit-fitness')}
+        variant="secondary"
+      />
       <Button title="Se déconnecter" onPress={handleLogout} variant="ghost" />
     </ScrollView>
   );

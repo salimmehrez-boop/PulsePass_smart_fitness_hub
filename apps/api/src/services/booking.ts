@@ -46,6 +46,7 @@ export interface BookingInput {
 
 export interface BookingCheckInResponse {
   id: string;
+  userId: string;
   status: BookingStatus;
   checkedInAt: string;
 }
@@ -53,6 +54,7 @@ export interface BookingCheckInResponse {
 export interface BookingService {
   createBooking(userId: string, input: BookingInput): Promise<BookingResponse>;
   listBookings(userId: string): Promise<BookingListItem[]>;
+  cancelBooking(userId: string, bookingId: string): Promise<{ creditsRefunded: number }>;
   checkIn(qrToken: string): Promise<BookingCheckInResponse>;
 }
 
@@ -190,6 +192,67 @@ export function createBookingService(prisma: PrismaClient): BookingService {
       }));
     },
 
+    async cancelBooking(userId, bookingId) {
+      return prisma.$transaction(async tx => {
+        const booking = await tx.booking.findUnique({
+          where: { id: bookingId },
+          include: { slot: true },
+        });
+
+        if (!booking) {
+          throw new BookingError('Réservation introuvable.');
+        }
+
+        if (booking.userId !== userId) {
+          throw new BookingError('Cette réservation ne vous appartient pas.');
+        }
+
+        if (booking.status === 'CANCELLED') {
+          throw new BookingError('Cette réservation est déjà annulée.');
+        }
+
+        if (booking.status === 'CHECKED_IN') {
+          throw new BookingError('Impossible d\'annuler après le check-in.');
+        }
+
+        if (new Date(booking.slot.startAt) <= new Date()) {
+          throw new BookingError('Impossible d\'annuler un créneau déjà commencé.');
+        }
+
+        await tx.booking.update({
+          where: { id: bookingId },
+          data: { status: 'CANCELLED' },
+        });
+
+        const slotNextStatus = booking.slot.status === 'FULL' ? 'OPEN' : booking.slot.status;
+        await tx.timeSlot.update({
+          where: { id: booking.slotId },
+          data: {
+            currentBookings: { decrement: 1 },
+            status: slotNextStatus,
+          },
+        });
+
+        const wallet = await tx.wallet.findUnique({ where: { userId } });
+        if (wallet && booking.creditsDeducted > 0) {
+          await tx.wallet.update({
+            where: { id: wallet.id },
+            data: { balance: { increment: booking.creditsDeducted } },
+          });
+          await tx.transaction.create({
+            data: {
+              walletId: wallet.id,
+              type: 'REFUND',
+              amount: booking.creditsDeducted,
+              currency: 'EUR',
+            },
+          });
+        }
+
+        return { creditsRefunded: booking.creditsDeducted };
+      });
+    },
+
     async checkIn(qrToken) {
       const booking = await prisma.$transaction(async tx => {
         const existing = await tx.booking.findFirst({
@@ -227,6 +290,7 @@ export function createBookingService(prisma: PrismaClient): BookingService {
 
       return {
         id: booking.id,
+        userId: booking.userId,
         status: booking.status,
         checkedInAt: booking.checkedInAt!.toISOString(),
       };

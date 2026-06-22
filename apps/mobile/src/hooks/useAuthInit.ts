@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { useAuthStore } from '../stores/auth';
 import { getAccessToken } from '../lib/secureStorage';
 import { api } from '../lib/api';
+import { getExpoPushToken } from '../lib/notifications';
+import { savePushToken } from '../lib/auth';
 
 export function useAuthInit() {
   const { setAuthenticated, setLoading } = useAuthStore();
@@ -29,6 +32,14 @@ export function useAuthInit() {
         if (isMounted) {
           setAuthenticated(user);
         }
+
+        getExpoPushToken()
+          .then(token => {
+            if (token) {
+              savePushToken(token, Platform.OS).catch(() => {});
+            }
+          })
+          .catch(() => {});
       } catch {
         if (isMounted) {
           setAuthenticated(null);

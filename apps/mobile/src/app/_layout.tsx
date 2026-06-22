@@ -1,4 +1,5 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { kineticTokens } from '@pulsepass/ui';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -60,6 +61,13 @@ export default function RootLayout() {
             <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
             <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
             <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
+            <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
+            <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
+            <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
+            <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
+            <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
+            <Stack.Screen name="wallet-history" options={{ title: 'Mon wallet', headerShown: true, headerStyle: { backgroundColor: kineticTokens.colors.background }, headerTintColor: kineticTokens.colors['on-surface'] }} />
+            <Stack.Screen name="my-bookings" options={{ title: 'Mes réservations', headerShown: true, headerStyle: { backgroundColor: kineticTokens.colors.background }, headerTintColor: kineticTokens.colors['on-surface'] }} />
             <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>

@@ -210,12 +210,62 @@ function setTime(date: Date, hour: number, minute: number): Date {
   return result;
 }
 
+const BADGES = [
+  {
+    name: 'Premier Pas',
+    description: 'Effectue ton premier check-in dans une salle partenaire.',
+    creditReward: 10,
+    criteria: { type: 'CHECKIN_COUNT', value: 1 },
+  },
+  {
+    name: 'Régulier',
+    description: '5 check-ins complétés. La régularité paye !',
+    creditReward: 25,
+    criteria: { type: 'CHECKIN_COUNT', value: 5 },
+  },
+  {
+    name: 'Athlète Confirmé',
+    description: '10 check-ins. Tu es sur la bonne voie.',
+    creditReward: 50,
+    criteria: { type: 'CHECKIN_COUNT', value: 10 },
+  },
+  {
+    name: 'Elite',
+    description: '25 check-ins. Un vrai champion PulsePass.',
+    creditReward: 100,
+    criteria: { type: 'CHECKIN_COUNT', value: 25 },
+  },
+  {
+    name: 'Explorateur',
+    description: 'Essaie 3 activités différentes.',
+    creditReward: 30,
+    criteria: { type: 'ACTIVITY_VARIETY', value: 3 },
+  },
+  {
+    name: 'Polyvalent',
+    description: 'Maîtrise 5 types d\'activités distincts.',
+    creditReward: 60,
+    criteria: { type: 'ACTIVITY_VARIETY', value: 5 },
+  },
+  {
+    name: 'Semainier',
+    description: '2 semaines consécutives avec au moins une séance chaque semaine.',
+    creditReward: 40,
+    criteria: { type: 'WEEK_STREAK', value: 2 },
+  },
+];
+
 async function main() {
   console.log('Start seeding...');
 
   await prisma.booking.deleteMany();
   await prisma.timeSlot.deleteMany();
   await prisma.facility.deleteMany();
+
+  await prisma.userBadge.deleteMany();
+  await prisma.badge.deleteMany();
+  await prisma.badge.createMany({ data: BADGES });
+  console.log(`Seeded ${BADGES.length} badges.`);
 
   const partner = await prisma.user.upsert({
     where: { email: 'partner@pulsepass.app' },

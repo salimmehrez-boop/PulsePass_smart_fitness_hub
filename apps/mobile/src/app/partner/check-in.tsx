@@ -4,10 +4,16 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Typography, Button, Card, kineticTokens } from '@pulsepass/ui';
 import { api } from '../../lib/api';
 
+interface NewBadge {
+  name: string;
+  creditReward: number;
+}
+
 interface CheckInResponse {
   id: string;
   status: string;
   checkedInAt: string;
+  newBadges: NewBadge[];
 }
 
 export default function PartnerCheckInScreen() {
@@ -128,13 +134,30 @@ export default function PartnerCheckInScreen() {
       {result && (
         <Card style={styles.resultCard}>
           <Typography variant="title" color={kineticTokens.colors.success}>
-            Check-in validé
+            Check-in validé ✓
           </Typography>
-          <Typography variant="caption">Réservation : {result.id}</Typography>
-          <Typography variant="caption">Statut : {result.status}</Typography>
           <Typography variant="caption">
             Validé le {new Date(result.checkedInAt).toLocaleString('fr-FR')}
           </Typography>
+          {result.newBadges.length > 0 && (
+            <View style={styles.badgesBlock}>
+              <Typography variant="label" color={kineticTokens.colors.primary}>
+                🏅 {result.newBadges.length} badge
+                {result.newBadges.length > 1 ? 's' : ''} débloqué
+                {result.newBadges.length > 1 ? 's' : ''} pour ce client
+              </Typography>
+              {result.newBadges.map(badge => (
+                <Typography
+                  key={badge.name}
+                  variant="caption"
+                  color={kineticTokens.colors['on-surface-variant']}
+                >
+                  • {badge.name}
+                  {badge.creditReward > 0 ? ` (+${badge.creditReward} crédits)` : ''}
+                </Typography>
+              ))}
+            </View>
+          )}
           <Button title="Scanner le suivant" onPress={resetScan} variant="secondary" />
         </Card>
       )}
@@ -174,5 +197,11 @@ const styles = StyleSheet.create({
   },
   resultCard: {
     gap: kineticTokens.spacing.sm,
+  },
+  badgesBlock: {
+    gap: kineticTokens.spacing.xs,
+    paddingTop: kineticTokens.spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: kineticTokens.colors['surface-container-high'],
   },
 });

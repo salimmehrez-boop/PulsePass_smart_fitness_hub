@@ -269,3 +269,125 @@ export async function createBooking(input: BookingInput): Promise<Booking> {
 export async function getBookings(): Promise<Booking[]> {
   return (await api.get('/bookings')) as Booking[];
 }
+
+export async function cancelBooking(bookingId: string): Promise<{ creditsRefunded: number }> {
+  return (await api.patch(`/bookings/${bookingId}/cancel`, {})) as { creditsRefunded: number };
+}
+
+export type BadgeCriteriaType = 'CHECKIN_COUNT' | 'ACTIVITY_VARIETY' | 'WEEK_STREAK';
+
+export interface BadgeCriteria {
+  type: BadgeCriteriaType;
+  value: number;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  iconUrl: string | null;
+  creditReward: number;
+  criteria: BadgeCriteria;
+  earned: boolean;
+  earnedAt: string | null;
+}
+
+export async function getBadges(): Promise<Badge[]> {
+  return (await api.get('/badges')) as Badge[];
+}
+
+export async function savePushToken(token: string, platform: string): Promise<void> {
+  await api.post('/users/me/push-token', { token, platform });
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  preferredLanguage: string;
+  role: string;
+}
+
+export interface UpdateUserInput {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  preferredLanguage?: 'fr' | 'en' | 'ar';
+}
+
+export async function getProfile(): Promise<UserProfile> {
+  return (await api.get('/users/me')) as UserProfile;
+}
+
+export async function updateUser(input: UpdateUserInput): Promise<UserProfile> {
+  return (await api.patch('/users/me', input)) as UserProfile;
+}
+
+// ─── Buddy sessions ───────────────────────────────────────────────────────────
+
+export interface BuddySessionSlot {
+  id: string;
+  activityType: string;
+  startAt: string;
+  endAt: string;
+  facility: { id: string; name: string; address: string };
+}
+
+export interface BuddySession {
+  id: string;
+  bookingId: string;
+  status: string;
+  createdAt: string;
+  user: { id: string; firstName: string | null; lastName: string | null };
+  slot: BuddySessionSlot;
+}
+
+export async function getBuddySessions(): Promise<BuddySession[]> {
+  return (await api.get('/buddy-sessions')) as BuddySession[];
+}
+
+export async function openBuddySession(bookingId: string): Promise<void> {
+  await api.post('/buddy-sessions', { bookingId });
+}
+
+export async function closeBuddySession(bookingId: string): Promise<void> {
+  await api.delete(`/buddy-sessions/${bookingId}`);
+}
+
+export async function getBuddySessionStatus(bookingId: string): Promise<{ isOpen: boolean }> {
+  return (await api.get(`/buddy-sessions/${bookingId}/status`)) as { isOpen: boolean };
+}
+
+// ─── Messagerie ───────────────────────────────────────────────────────────────
+
+export interface Message {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  conversationId: string;
+  content: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface Conversation {
+  conversationId: string;
+  otherUser: { id: string; firstName: string | null; lastName: string | null };
+  lastMessage: Message;
+  unreadCount: number;
+}
+
+export async function getConversations(): Promise<Conversation[]> {
+  return (await api.get('/messages/conversations')) as Conversation[];
+}
+
+export async function getConversation(otherUserId: string): Promise<Message[]> {
+  return (await api.get(`/messages/conversations/${otherUserId}`)) as Message[];
+}
+
+export async function sendMessage(receiverId: string, content: string): Promise<Message> {
+  return (await api.post('/messages', { receiverId, content })) as Message;
+}

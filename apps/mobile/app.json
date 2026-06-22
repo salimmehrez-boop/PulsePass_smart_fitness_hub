@@ -36,6 +36,18 @@
       ],
       "expo-secure-store",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PulsePass a besoin de ta position pour trouver les salles proches de toi."
+        }
+      ],
+      [
+        "react-native-maps",
+        {
+          "googleMapsApiKey": "${GOOGLE_MAPS_API_KEY}"
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "PulsePass a besoin de la caméra pour scanner les QR codes de check-in.",

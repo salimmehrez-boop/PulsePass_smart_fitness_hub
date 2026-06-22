@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView, Switch } from 'react-native';
 import { Typography, Button, Card, kineticTokens } from '@pulsepass/ui';
-import { getSlot, createBooking, getWallet, type TimeSlot, type Booking } from '../../lib/auth';
+import {
+  getSlot,
+  createBooking,
+  getWallet,
+  openBuddySession,
+  type TimeSlot,
+  type Booking,
+} from '../../lib/auth';
 import { useWalletStore } from '../../stores/wallet';
 import { scheduleBookingReminder } from '../../lib/notifications';
 
@@ -28,6 +35,7 @@ export default function BookingScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
+  const [buddyOpen, setBuddyOpen] = useState(false);
   const { balance, setBalance } = useWalletStore();
 
   useEffect(() => {
@@ -59,6 +67,9 @@ export default function BookingScreen() {
       setBooking(newBooking);
       setBalance(balance - slot.creditCost);
       await scheduleBookingReminder(newBooking);
+      if (buddyOpen) {
+        openBuddySession(newBooking.id).catch(() => {});
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'La réservation a échoué.';
       setError(message);
@@ -164,6 +175,24 @@ export default function BookingScreen() {
         </Typography>
       </View>
 
+      <View style={styles.buddyRow}>
+        <View style={styles.buddyText}>
+          <Typography variant="body">Rechercher un buddy</Typography>
+          <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+            Visible par d'autres membres sur ce créneau
+          </Typography>
+        </View>
+        <Switch
+          value={buddyOpen}
+          onValueChange={setBuddyOpen}
+          trackColor={{
+            false: kineticTokens.colors['surface-container-high'],
+            true: kineticTokens.colors.primary,
+          }}
+          thumbColor={kineticTokens.colors['on-primary']}
+        />
+      </View>
+
       {!hasEnoughCredits && (
         <Typography variant="caption" color={kineticTokens.colors.error}>
           Crédits insuffisants. Rechargez votre wallet pour réserver.
@@ -218,6 +247,16 @@ const styles = StyleSheet.create({
   qrCard: {
     gap: kineticTokens.spacing.sm,
     alignItems: 'center',
+  },
+  buddyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: kineticTokens.spacing.md,
+  },
+  buddyText: {
+    flex: 1,
+    gap: kineticTokens.spacing.xs,
   },
   qrToken: {
     fontFamily: kineticTokens.typography.label.fontFamily,

@@ -9,6 +9,10 @@ import { fitnessProfilePlugin } from './plugins/fitnessProfile.js';
 import { walletPlugin } from './plugins/wallet.js';
 import { facilityPlugin } from './plugins/facility.js';
 import { bookingPlugin } from './plugins/booking.js';
+import { badgePlugin } from './plugins/badge.js';
+import { notificationPlugin } from './plugins/notification.js';
+import { buddyPlugin } from './plugins/buddy.js';
+import { messagePlugin } from './plugins/message.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
@@ -16,6 +20,10 @@ import { fitnessProfileRoutes } from './routes/fitnessProfile.js';
 import { walletRoutes } from './routes/wallet.js';
 import { facilityRoutes } from './routes/facility.js';
 import { bookingRoutes } from './routes/booking.js';
+import { badgeRoutes } from './routes/badge.js';
+import { buddyRoutes } from './routes/buddy.js';
+import { messageRoutes } from './routes/message.js';
+import { adminRoutes } from './routes/admin.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -53,6 +61,10 @@ export async function buildApp() {
   await app.register(walletPlugin);
   await app.register(facilityPlugin);
   await app.register(bookingPlugin);
+  await app.register(badgePlugin);
+  await app.register(notificationPlugin);
+  await app.register(buddyPlugin);
+  await app.register(messagePlugin);
 
   app.setErrorHandler((error, _request, reply) => {
     const err = error as Error & { statusCode?: number; code?: string };
@@ -70,6 +82,10 @@ export async function buildApp() {
   await app.register(walletRoutes, { prefix: '/wallet' });
   await app.register(facilityRoutes, { prefix: '/facilities' });
   await app.register(bookingRoutes, { prefix: '/bookings' });
+  await app.register(badgeRoutes, { prefix: '/badges' });
+  await app.register(buddyRoutes, { prefix: '/buddy-sessions' });
+  await app.register(messageRoutes, { prefix: '/messages' });
+  await app.register(adminRoutes, { prefix: '/admin' });
 
   return app;
 }

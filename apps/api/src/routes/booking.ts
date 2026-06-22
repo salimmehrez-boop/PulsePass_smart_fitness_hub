@@ -37,6 +37,21 @@ export async function bookingRoutes(app: FastifyInstance) {
     return reply.send(bookings);
   });
 
+  app.patch('/:id/cancel', { preHandler: [app.authenticate] }, async (request, reply) => {
+    const authUser = getAuthUser(request);
+    const { id } = request.params as { id: string };
+
+    try {
+      const result = await app.bookingService.cancelBooking(authUser.sub, id);
+      return reply.send(result);
+    } catch (error) {
+      if (error instanceof BookingError) {
+        return reply.status(400).send({ error: error.message });
+      }
+      throw error;
+    }
+  });
+
   app.post(
     '/check-in',
     { preHandler: [app.authenticate, app.authorize(['PARTNER', 'ADMIN'])] },
@@ -49,7 +64,11 @@ export async function bookingRoutes(app: FastifyInstance) {
 
       try {
         const checkedIn = await app.bookingService.checkIn(result.data.qrToken);
-        return reply.send(checkedIn);
+        const newBadges = await app.badgeService.evaluateBadges(checkedIn.userId);
+        app.notificationService
+          .sendBadgeNotifications(checkedIn.userId, newBadges)
+          .catch(() => {});
+        return reply.send({ ...checkedIn, newBadges });
       } catch (error) {
         if (error instanceof BookingError) {
           return reply.status(400).send({ error: error.message });

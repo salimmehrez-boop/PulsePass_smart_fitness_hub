@@ -1,37 +1,222 @@
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
+import { useAuthStore } from '../../stores/auth';
+import { useWalletStore } from '../../stores/wallet';
+import { getWallet, getBookings, getBadges, type Booking, type Badge } from '../../lib/auth';
+
+const ACTIVITY_LABELS: Record<string, string> = {
+  YOGA: 'Yoga',
+  PADEL: 'Padel',
+  SWIMMING: 'Natation',
+  CROSSFIT: 'CrossFit',
+  RUNNING: 'Running',
+  PILATES: 'Pilates',
+  MUSCULATION: 'Musculation',
+  BOXING: 'Boxe',
+  DANCE: 'Danse',
+};
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Bonjour';
+  if (h < 18) return 'Bon après-midi';
+  return 'Bonsoir';
+}
+
+function formatSlotTime(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  const dayLabel = isSameDay(d, today)
+    ? "Aujourd'hui"
+    : isSameDay(d, tomorrow)
+      ? 'Demain'
+      : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+
+  const timeLabel = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return `${dayLabel} à ${timeLabel}`;
+}
+
+function getCheckedInThisWeek(bookings: Booking[]): number {
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  startOfWeek.setHours(0, 0, 0, 0);
+  return bookings.filter(
+    b => b.status === 'CHECKED_IN' && b.checkedInAt && new Date(b.checkedInAt) >= startOfWeek
+  ).length;
+}
+
+function getNextBooking(bookings: Booking[]): Booking | null {
+  const now = new Date();
+  return (
+    bookings
+      .filter(b => b.status === 'CONFIRMED' && new Date(b.slot.startAt) > now)
+      .sort((a, b) => new Date(a.slot.startAt).getTime() - new Date(b.slot.startAt).getTime())[0] ??
+    null
+  );
+}
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const { balance, setBalance } = useWalletStore();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [badges, setBadges] = useState<Badge[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      getWallet().then(w => setBalance(w.balance)).catch(() => {}),
+      getBookings().then(setBookings).catch(() => {}),
+      getBadges().then(setBadges).catch(() => {}),
+    ]).finally(() => setLoading(false));
+  }, [setBalance]);
+
+  const firstName = user?.firstName ?? user?.email?.split('@')[0] ?? 'Sportif';
+  const nextBooking = getNextBooking(bookings);
+  const sessionsThisWeek = getCheckedInThisWeek(bookings);
+  const earnedBadges = badges.filter(b => b.earned);
+  const latestBadge = earnedBadges[0] ?? null;
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Typography variant="headline">Bonjour 👋</Typography>
-        <Typography variant="caption">Prêt pour ta prochaine séance ?</Typography>
+        <Typography variant="headline">
+          {greeting()}, {firstName} 👋
+        </Typography>
+        <Typography variant="caption">
+          {new Date().toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}
+        </Typography>
       </View>
 
-      <Card style={styles.heroCard}>
-        <Typography variant="label" color={kineticTokens.colors.primary}>
-          État de forme
-        </Typography>
-        <Typography variant="display" style={styles.score}>
-          78
-        </Typography>
-        <Typography variant="body">Séance légère conseillée aujourd'hui.</Typography>
-      </Card>
+      {/* Stats row */}
+      <View style={styles.statsRow}>
+        <Card style={styles.statCard}>
+          <Typography variant="display" style={styles.statValue}>
+            {balance}
+          </Typography>
+          <Typography variant="caption">Crédits</Typography>
+        </Card>
+        <Card style={styles.statCard}>
+          <Typography variant="display" style={styles.statValue}>
+            {sessionsThisWeek}
+          </Typography>
+          <Typography variant="caption">Séances / sem.</Typography>
+        </Card>
+        <Card style={styles.statCard}>
+          <Typography variant="display" style={styles.statValue}>
+            {earnedBadges.length}
+          </Typography>
+          <Typography variant="caption">Badges</Typography>
+        </Card>
+      </View>
 
+      {/* Next booking */}
+      {!loading && (
+        <View style={styles.section}>
+          <Typography variant="title">Prochaine séance</Typography>
+          {nextBooking ? (
+            <TouchableOpacity
+              onPress={() =>
+                router.push({
+                  pathname: '/booking/[id]',
+                  params: {
+                    id: nextBooking.slot.id,
+                    facilityId: nextBooking.slot.facility.id,
+                  },
+                })
+              }
+            >
+              <Card style={styles.nextBookingCard}>
+                <View style={styles.row}>
+                  <Typography variant="label" color={kineticTokens.colors.primary}>
+                    {ACTIVITY_LABELS[nextBooking.slot.activityType] ??
+                      nextBooking.slot.activityType}
+                  </Typography>
+                  <Typography variant="label" color={kineticTokens.colors['on-surface-variant']}>
+                    {nextBooking.creditsDeducted} CR
+                  </Typography>
+                </View>
+                <Typography variant="title">{nextBooking.slot.facility.name}</Typography>
+                <Typography variant="body" color={kineticTokens.colors['on-surface-variant']}>
+                  {formatSlotTime(nextBooking.slot.startAt)}
+                </Typography>
+                <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                  {nextBooking.slot.facility.address}
+                </Typography>
+                <Typography variant="label" color={kineticTokens.colors.tertiary}>
+                  Voir le QR →
+                </Typography>
+              </Card>
+            </TouchableOpacity>
+          ) : (
+            <Card style={styles.emptyCard}>
+              <Typography variant="body" color={kineticTokens.colors['on-surface-variant']}>
+                Aucune séance prévue.
+              </Typography>
+              <Typography variant="caption">
+                Explore les salles partenaires pour réserver ton prochain cours.
+              </Typography>
+            </Card>
+          )}
+        </View>
+      )}
+
+      {/* Last badge earned */}
+      {latestBadge && (
+        <View style={styles.section}>
+          <Typography variant="title">Dernier badge</Typography>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/badges')}>
+            <Card style={styles.badgeCard}>
+              <View style={styles.row}>
+                <Typography variant="headline" style={styles.badgeEmoji}>
+                  🏅
+                </Typography>
+                <View style={styles.badgeText}>
+                  <Typography variant="label" color={kineticTokens.colors.primary}>
+                    {latestBadge.name}
+                  </Typography>
+                  <Typography variant="caption">{latestBadge.description}</Typography>
+                </View>
+              </View>
+              {earnedBadges.length < badges.length && (
+                <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                  {badges.length - earnedBadges.length} badge
+                  {badges.length - earnedBadges.length > 1 ? 's' : ''} à débloquer →
+                </Typography>
+              )}
+            </Card>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Quick actions */}
       <View style={styles.section}>
-        <Typography variant="title">Suggestions</Typography>
-        <Card style={styles.suggestionCard}>
-          <Typography variant="body">Yoga Flow — 14h30</Typography>
-          <Typography variant="caption">Studio Zen • 1.2 km</Typography>
-        </Card>
-        <Card style={styles.suggestionCard}>
-          <Typography variant="body">Padel — 16h00</Typography>
-          <Typography variant="caption">Padel Club • 2.5 km</Typography>
-        </Card>
+        <Button
+          title="Trouver une salle"
+          onPress={() => router.push('/(tabs)/explore')}
+          variant="primary"
+        />
+        <Button
+          title="Recharger mes crédits"
+          onPress={() => router.push('/purchase-credits')}
+          variant="secondary"
+        />
       </View>
-
-      <Button title="Trouver une salle" onPress={() => {}} variant="primary" />
     </ScrollView>
   );
 }
@@ -50,17 +235,41 @@ const styles = StyleSheet.create({
     marginTop: kineticTokens.spacing.xl,
     gap: kineticTokens.spacing.xs,
   },
-  heroCard: {
-    backgroundColor: kineticTokens.colors['surface-container'],
+  statsRow: {
+    flexDirection: 'row',
     gap: kineticTokens.spacing.sm,
   },
-  score: {
+  statCard: {
+    flex: 1,
+    alignItems: 'center',
+    gap: kineticTokens.spacing.xs,
+  },
+  statValue: {
     color: kineticTokens.colors.primary,
   },
   section: {
     gap: kineticTokens.spacing.md,
   },
-  suggestionCard: {
+  nextBookingCard: {
+    gap: kineticTokens.spacing.sm,
+  },
+  emptyCard: {
     gap: kineticTokens.spacing.xs,
+  },
+  badgeCard: {
+    gap: kineticTokens.spacing.sm,
+  },
+  badgeEmoji: {
+    fontSize: 32,
+    lineHeight: 40,
+  },
+  badgeText: {
+    flex: 1,
+    gap: kineticTokens.spacing.xs,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: kineticTokens.spacing.md,
   },
 });
