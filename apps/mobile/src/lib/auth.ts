@@ -149,3 +149,123 @@ export async function createPurchaseIntent(packageId: string): Promise<PurchaseI
 export async function simulatePurchase(packageId: string): Promise<Wallet> {
   return (await api.post('/wallet/simulate', { packageId })) as Wallet;
 }
+
+export type FacilityActivityType =
+  | 'YOGA'
+  | 'PADEL'
+  | 'SWIMMING'
+  | 'CROSSFIT'
+  | 'RUNNING'
+  | 'PILATES'
+  | 'MUSCULATION'
+  | 'BOXING'
+  | 'DANCE';
+
+export interface Facility {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string;
+  latitude: number;
+  longitude: number;
+  photos: string[];
+  amenities: string[];
+  activities: FacilityActivityType[];
+  distanceKm: number | null;
+  minCredits: number | null;
+  rating: number;
+  reviewCount: number;
+}
+
+export interface FacilityDetail extends Facility {
+  openingHours: Record<string, unknown>;
+}
+
+export interface TimeSlot {
+  id: string;
+  facilityId: string;
+  activityType: FacilityActivityType;
+  startAt: string;
+  endAt: string;
+  capacity: number;
+  currentBookings: number;
+  creditCost: number;
+  status: 'OPEN' | 'FULL' | 'CANCELLED';
+}
+
+export interface FacilityFilters {
+  activity?: FacilityActivityType;
+  lat?: number;
+  lng?: number;
+  maxDistanceKm?: number;
+  minRating?: number;
+  maxCredits?: number;
+  limit?: number;
+  offset?: number;
+}
+
+export interface TimeSlotFilters {
+  activity?: FacilityActivityType;
+  dateFrom?: string;
+  dateTo?: string;
+  status?: 'OPEN' | 'FULL' | 'CANCELLED';
+}
+
+export async function getFacilities(filters: FacilityFilters = {}): Promise<Facility[]> {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined) {
+      params.append(key, String(value));
+    }
+  });
+  return (await api.get(`/facilities?${params.toString()}`)) as Facility[];
+}
+
+export async function getFacility(id: string): Promise<FacilityDetail> {
+  return (await api.get(`/facilities/${id}`)) as FacilityDetail;
+}
+
+export async function getFacilitySlots(
+  id: string,
+  filters: TimeSlotFilters = {}
+): Promise<TimeSlot[]> {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined) {
+      params.append(key, String(value));
+    }
+  });
+  return (await api.get(`/facilities/${id}/slots?${params.toString()}`)) as TimeSlot[];
+}
+
+export async function getSlot(facilityId: string, slotId: string): Promise<TimeSlot> {
+  return (await api.get(`/facilities/${facilityId}/slots/${slotId}`)) as TimeSlot;
+}
+
+export interface Booking {
+  id: string;
+  status: string;
+  creditsDeducted: number;
+  qrToken: string;
+  createdAt: string;
+  checkedInAt?: string | null;
+  slot: TimeSlot & {
+    facility: {
+      id: string;
+      name: string;
+      address: string;
+    };
+  };
+}
+
+export interface BookingInput {
+  slotId: string;
+}
+
+export async function createBooking(input: BookingInput): Promise<Booking> {
+  return (await api.post('/bookings', input)) as Booking;
+}
+
+export async function getBookings(): Promise<Booking[]> {
+  return (await api.get('/bookings')) as Booking[];
+}

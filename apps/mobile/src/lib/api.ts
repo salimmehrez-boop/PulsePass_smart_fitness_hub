@@ -65,7 +65,16 @@ async function makeRequest(
   }
 
   if (!response.ok) {
-    const error: ApiError = new Error(`API error: ${response.status}`);
+    let message = `API error: ${response.status}`;
+    try {
+      const body = (await response.json()) as { error?: string };
+      if (typeof body.error === 'string') {
+        message = body.error;
+      }
+    } catch {
+      // Ignore parsing errors and keep the default message.
+    }
+    const error: ApiError = new Error(message);
     error.status = response.status;
     throw error;
   }

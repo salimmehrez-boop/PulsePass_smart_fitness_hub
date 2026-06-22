@@ -541,4 +541,58 @@ describe('Auth routes', () => {
     expect(transactions.length).toBe(1);
     expect(transactions[0].type).toBe('PURCHASE');
   });
+
+  it('lists facilities with distance filter', async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/facilities?lat=48.8566&lng=2.3522&maxDistanceKm=50&limit=5',
+    });
+
+    expect(response.statusCode).toBe(200);
+    const facilities = response.json();
+    expect(Array.isArray(facilities)).toBe(true);
+    expect(facilities.length).toBeGreaterThan(0);
+    expect(facilities[0]).toHaveProperty('distanceKm');
+    expect(facilities[0]).toHaveProperty('rating');
+    expect(facilities[0]).toHaveProperty('activities');
+  });
+
+  it('filters facilities by activity', async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/facilities?activity=YOGA',
+    });
+
+    expect(response.statusCode).toBe(200);
+    const facilities = response.json();
+    expect(facilities.every((f: { activities: string[] }) => f.activities.includes('YOGA'))).toBe(
+      true
+    );
+  });
+
+  it('returns facility detail and slots', async () => {
+    const facility = await app.prisma.facility.findFirst();
+    expect(facility).toBeTruthy();
+
+    const detailResponse = await app.inject({
+      method: 'GET',
+      url: `/facilities/${facility!.id}`,
+    });
+
+    expect(detailResponse.statusCode).toBe(200);
+    const detail = detailResponse.json();
+    expect(detail.id).toBe(facility!.id);
+
+    const slotsResponse = await app.inject({
+      method: 'GET',
+      url: `/facilities/${facility!.id}/slots`,
+    });
+
+    expect(slotsResponse.statusCode).toBe(200);
+    const slots = slotsResponse.json();
+    expect(Array.isArray(slots)).toBe(true);
+    expect(slots.length).toBeGreaterThan(0);
+    expect(slots[0]).toHaveProperty('startAt');
+    expect(slots[0]).toHaveProperty('creditCost');
+  });
 });

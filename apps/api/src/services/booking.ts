@@ -1,0 +1,242 @@
+import type { PrismaClient, BookingStatus, TimeSlotStatus } from '@prisma/client';
+import crypto from 'crypto';
+
+export interface BookingResponse {
+  id: string;
+  status: BookingStatus;
+  creditsDeducted: number;
+  qrToken: string;
+  createdAt: string;
+  slot: {
+    id: string;
+    activityType: string;
+    startAt: string;
+    endAt: string;
+    facility: {
+      id: string;
+      name: string;
+      address: string;
+    };
+  };
+}
+
+export interface BookingListItem {
+  id: string;
+  status: BookingStatus;
+  creditsDeducted: number;
+  qrToken: string;
+  checkedInAt: string | null;
+  createdAt: string;
+  slot: {
+    id: string;
+    activityType: string;
+    startAt: string;
+    endAt: string;
+    facility: {
+      id: string;
+      name: string;
+      address: string;
+    };
+  };
+}
+
+export interface BookingInput {
+  slotId: string;
+}
+
+export interface BookingCheckInResponse {
+  id: string;
+  status: BookingStatus;
+  checkedInAt: string;
+}
+
+export interface BookingService {
+  createBooking(userId: string, input: BookingInput): Promise<BookingResponse>;
+  listBookings(userId: string): Promise<BookingListItem[]>;
+  checkIn(qrToken: string): Promise<BookingCheckInResponse>;
+}
+
+export function createBookingService(prisma: PrismaClient): BookingService {
+  return {
+    async createBooking(userId, input) {
+      const booking = await prisma.$transaction(async tx => {
+        const slot = await tx.timeSlot.findUnique({
+          where: { id: input.slotId },
+          include: { facility: true },
+        });
+
+        if (!slot) {
+          throw new BookingError('Créneau introuvable.');
+        }
+
+        if (slot.status === 'CANCELLED') {
+          throw new BookingError('Ce créneau est annulé.');
+        }
+
+        if (slot.currentBookings >= slot.capacity) {
+          throw new BookingError('Ce créneau est complet.');
+        }
+
+        const wallet = await tx.wallet.findUnique({
+          where: { userId },
+        });
+
+        if (!wallet || wallet.balance < slot.creditCost) {
+          throw new BookingError('Crédits insuffisants.');
+        }
+
+        const nextStatus: TimeSlotStatus =
+          slot.currentBookings + 1 >= slot.capacity ? 'FULL' : 'OPEN';
+
+        const updatedSlot = await tx.timeSlot.update({
+          where: { id: slot.id },
+          data: {
+            currentBookings: { increment: 1 },
+            status: nextStatus,
+          },
+        });
+
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: { balance: { decrement: slot.creditCost } },
+        });
+
+        await tx.transaction.create({
+          data: {
+            walletId: wallet.id,
+            type: 'DEBIT',
+            amount: slot.creditCost,
+            currency: 'EUR',
+          },
+        });
+
+        const qrToken = crypto.randomBytes(32).toString('hex');
+
+        const newBooking = await tx.booking.create({
+          data: {
+            userId,
+            slotId: slot.id,
+            status: 'CONFIRMED',
+            creditsDeducted: slot.creditCost,
+            qrToken,
+          },
+          include: {
+            slot: {
+              include: {
+                facility: {
+                  select: {
+                    id: true,
+                    name: true,
+                    address: true,
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        return { booking: newBooking, updatedSlot };
+      });
+
+      return {
+        id: booking.booking.id,
+        status: booking.booking.status,
+        creditsDeducted: booking.booking.creditsDeducted,
+        qrToken: booking.booking.qrToken ?? '',
+        createdAt: booking.booking.createdAt.toISOString(),
+        slot: {
+          id: booking.booking.slot.id,
+          activityType: booking.booking.slot.activityType,
+          startAt: booking.booking.slot.startAt.toISOString(),
+          endAt: booking.booking.slot.endAt.toISOString(),
+          facility: booking.booking.slot.facility,
+        },
+      };
+    },
+
+    async listBookings(userId) {
+      const bookings = await prisma.booking.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          slot: {
+            include: {
+              facility: {
+                select: {
+                  id: true,
+                  name: true,
+                  address: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      return bookings.map(b => ({
+        id: b.id,
+        status: b.status,
+        creditsDeducted: b.creditsDeducted,
+        qrToken: b.qrToken ?? '',
+        checkedInAt: b.checkedInAt?.toISOString() ?? null,
+        createdAt: b.createdAt.toISOString(),
+        slot: {
+          id: b.slot.id,
+          activityType: b.slot.activityType,
+          startAt: b.slot.startAt.toISOString(),
+          endAt: b.slot.endAt.toISOString(),
+          facility: b.slot.facility,
+        },
+      }));
+    },
+
+    async checkIn(qrToken) {
+      const booking = await prisma.$transaction(async tx => {
+        const existing = await tx.booking.findFirst({
+          where: { qrToken },
+          include: { slot: true },
+        });
+
+        if (!existing) {
+          throw new BookingError('Réservation introuvable.');
+        }
+
+        if (existing.status === 'CANCELLED') {
+          throw new BookingError('Cette réservation est annulée.');
+        }
+
+        if (existing.status === 'CHECKED_IN') {
+          throw new BookingError('Cette réservation est déjà validée.');
+        }
+
+        if (existing.slot.status === 'CANCELLED') {
+          throw new BookingError('Le créneau est annulé.');
+        }
+
+        const now = new Date();
+        const updated = await tx.booking.update({
+          where: { id: existing.id },
+          data: {
+            status: 'CHECKED_IN',
+            checkedInAt: now,
+          },
+        });
+
+        return updated;
+      });
+
+      return {
+        id: booking.id,
+        status: booking.status,
+        checkedInAt: booking.checkedInAt!.toISOString(),
+      };
+    },
+  };
+}
+
+export class BookingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BookingError';
+  }
+}

@@ -2,19 +2,41 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
 import { useAuthStore } from '../../stores/auth';
-import { logout, getWallet } from '../../lib/auth';
+import { logout, getWallet, getBookings } from '../../lib/auth';
 import { useWalletStore } from '../../stores/wallet';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import type { Booking } from '../../lib/auth';
+
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return date.toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function formatTime(iso: string): string {
+  const date = new Date(iso);
+  return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout: logoutStore } = useAuthStore();
   const { balance, setBalance } = useWalletStore();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [isLoadingBookings, setIsLoadingBookings] = useState(true);
 
   useEffect(() => {
     getWallet()
       .then(wallet => setBalance(wallet.balance))
       .catch(() => {});
+
+    getBookings()
+      .then(data => setBookings(data))
+      .catch(() => {})
+      .finally(() => setIsLoadingBookings(false));
   }, [setBalance]);
 
   async function handleLogout() {
@@ -35,7 +57,7 @@ export default function ProfileScreen() {
       <View style={styles.statsRow}>
         <Card style={styles.statCard}>
           <Typography variant="display" style={styles.statValue}>
-            12
+            {bookings.length}
           </Typography>
           <Typography variant="caption">Séances</Typography>
         </Card>
@@ -46,6 +68,51 @@ export default function ProfileScreen() {
           <Typography variant="caption">Crédits</Typography>
         </Card>
       </View>
+
+      <Typography variant="title">Réservations</Typography>
+
+      {isLoadingBookings ? (
+        <Typography variant="caption">Chargement...</Typography>
+      ) : bookings.length === 0 ? (
+        <Typography variant="caption">Aucune réservation pour le moment.</Typography>
+      ) : (
+        bookings.map(booking => (
+          <Card key={booking.id} style={styles.bookingCard}>
+            <View style={styles.bookingHeader}>
+              <Typography variant="body">{booking.slot.facility.name}</Typography>
+              <Typography
+                variant="label"
+                color={
+                  booking.status === 'CHECKED_IN'
+                    ? kineticTokens.colors.success
+                    : kineticTokens.colors.primary
+                }
+              >
+                {booking.status}
+              </Typography>
+            </View>
+            <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+              {booking.slot.activityType} • {formatDate(booking.slot.startAt)}{' '}
+              {formatTime(booking.slot.startAt)}
+            </Typography>
+            <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+              {booking.creditsDeducted} crédits
+            </Typography>
+            {booking.status === 'CONFIRMED' && (
+              <Button
+                title="Voir le QR"
+                variant="secondary"
+                onPress={() =>
+                  router.push({
+                    pathname: '/booking/[id]',
+                    params: { id: booking.slot.id, facilityId: booking.slot.facility.id },
+                  })
+                }
+              />
+            )}
+          </Card>
+        ))
+      )}
 
       <Button title="Recharger mes crédits" onPress={() => router.push('/purchase-credits')} />
       <Button title="Modifier le profil" onPress={() => {}} variant="secondary" />
@@ -78,5 +145,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: kineticTokens.colors.primary,
+  },
+  bookingCard: {
+    gap: kineticTokens.spacing.sm,
+  },
+  bookingHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 });

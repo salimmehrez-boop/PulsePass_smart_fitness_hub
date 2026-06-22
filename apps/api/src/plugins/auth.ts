@@ -17,6 +17,9 @@ declare module 'fastify' {
     emailVerificationService: EmailVerificationService;
     passwordResetService: PasswordResetService;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    authorize: (
+      allowedRoles: string[]
+    ) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -29,6 +32,26 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
       reply.status(401).send({ error: 'Unauthorized' });
     }
   });
+
+  app.decorate(
+    'authorize',
+    (allowedRoles: string[]) => async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const decoded = await request.jwtVerify<{
+          sub: string;
+          email: string;
+          role: string;
+        }>();
+        request.user = decoded;
+
+        if (!allowedRoles.includes(decoded.role)) {
+          return reply.status(403).send({ error: 'Forbidden' });
+        }
+      } catch {
+        reply.status(401).send({ error: 'Unauthorized' });
+      }
+    }
+  );
 
   const emailService = createEmailService();
   const appUrl = process.env.APP_URL ?? 'http://localhost:3000';

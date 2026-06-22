@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAuthStore } from '../stores/auth';
 import { useAuthInit } from '../hooks/useAuthInit';
+import { requestNotificationPermissions } from '../lib/notifications';
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,10 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    requestNotificationPermissions().catch(() => {});
+  }, []);
+
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -52,6 +57,9 @@ export default function RootLayout() {
             <Stack.Screen name="purchase-credits" options={{ title: 'Recharger' }} />
             <Stack.Screen name="checkout" options={{ title: 'Paiement' }} />
             <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
+            <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
+            <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
+            <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
             <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
