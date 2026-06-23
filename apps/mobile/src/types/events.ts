@@ -10,9 +10,20 @@ export type RegistrationStatus =
   | 'CANCELLED';
 
 export type EventActivityType =
-  | 'YOGA' | 'PADEL' | 'SWIMMING' | 'CROSSFIT' | 'RUNNING' | 'PILATES'
-  | 'MUSCULATION' | 'BOXING' | 'DANCE' | 'TRIATHLON' | 'CYCLING'
-  | 'HIKING' | 'TENNIS' | 'FOOTBALL';
+  | 'YOGA'
+  | 'PADEL'
+  | 'SWIMMING'
+  | 'CROSSFIT'
+  | 'RUNNING'
+  | 'PILATES'
+  | 'MUSCULATION'
+  | 'BOXING'
+  | 'DANCE'
+  | 'TRIATHLON'
+  | 'CYCLING'
+  | 'HIKING'
+  | 'TENNIS'
+  | 'FOOTBALL';
 
 export interface EventOrganizer {
   id: string;

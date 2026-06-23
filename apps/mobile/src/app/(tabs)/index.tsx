@@ -5,6 +5,7 @@ import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
 import { useAuthStore } from '../../stores/auth';
 import { useWalletStore } from '../../stores/wallet';
 import { getWallet, getBookings, getBadges, type Booking, type Badge } from '../../lib/auth';
+import { AppHeader } from '../../components/AppHeader';
 
 const ACTIVITY_LABELS: Record<string, string> = {
   YOGA: 'Yoga',
@@ -95,7 +96,9 @@ export default function HomeScreen() {
   const latestBadge = earnedBadges[0] ?? null;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={styles.screen}>
+      <AppHeader title="PULSEPASS" />
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Typography variant="headline">
           {greeting()}, {firstName} 👋
@@ -224,13 +227,17 @@ export default function HomeScreen() {
         />
       </View>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: kineticTokens.colors.background,
+  },
+  container: {
+    flex: 1,
   },
   content: {
     padding: kineticTokens.spacing.lg,
@@ -238,7 +245,6 @@ const styles = StyleSheet.create({
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
   header: {
-    marginTop: kineticTokens.spacing.xl,
     gap: kineticTokens.spacing.xs,
   },
   statsRow: {

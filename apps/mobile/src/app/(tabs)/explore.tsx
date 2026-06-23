@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { AppHeader } from '../../components/AppHeader';
 import * as Location from 'expo-location';
 import { MapView, Marker, Callout, type Region, type MapViewRef } from '../../components/MapView';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
@@ -140,11 +141,9 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      <AppHeader title="EXPLORER" />
+      {/* View toggle */}
       <View style={styles.header}>
-        <Typography variant="headline">Explorer</Typography>
-
-        {/* Vue toggle */}
         <View style={styles.viewToggle}>
           <TouchableOpacity
             style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
@@ -303,11 +302,10 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingHorizontal: kineticTokens.spacing.lg,
-    paddingTop: kineticTokens.spacing.lg,
-    paddingBottom: kineticTokens.spacing.sm,
+    paddingHorizontal: kineticTokens.spacing.sm,
+    paddingVertical: kineticTokens.spacing.xs,
   },
   viewToggle: {
     flexDirection: 'row',

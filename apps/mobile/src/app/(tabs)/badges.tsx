@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
 import { useEffect, useState } from 'react';
+import { AppHeader } from '../../components/AppHeader';
 import { getBadges, type Badge, type BadgeCriteriaType } from '../../lib/auth';
 
 const CRITERIA_ICONS: Record<BadgeCriteriaType, string> = {
@@ -118,8 +119,9 @@ export default function BadgesScreen() {
   const locked = badges.filter(b => !b.earned);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Typography variant="headline">Badges</Typography>
+    <View style={styles.screen}>
+      <AppHeader title="BADGES" />
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
       {loading ? (
         <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
@@ -163,13 +165,17 @@ export default function BadgesScreen() {
         </>
       )}
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: kineticTokens.colors.background,
+  },
+  container: {
+    flex: 1,
   },
   content: {
     padding: kineticTokens.spacing.lg,

@@ -1,6 +1,7 @@
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
+import { AppHeader } from '../../components/AppHeader';
 import { useAuthStore } from '../../stores/auth';
 import { logout, getWallet, getBookings } from '../../lib/auth';
 import { useWalletStore } from '../../stores/wallet';
@@ -46,8 +47,9 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Typography variant="headline">Profil</Typography>
+    <View style={styles.screen}>
+      <AppHeader title="PROFIL" />
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
       <Card style={styles.profileCard}>
         <Typography variant="title">{user?.firstName ?? user?.email ?? 'Utilisateur'}</Typography>
@@ -155,13 +157,17 @@ export default function ProfileScreen() {
       )}
       <Button title="Se déconnecter" onPress={handleLogout} variant="ghost" />
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: kineticTokens.colors.background,
+  },
+  container: {
+    flex: 1,
   },
   content: {
     padding: kineticTokens.spacing.lg,

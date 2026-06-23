@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,867 +7,453 @@ import {
   ActivityIndicator,
   RefreshControl,
   TextInput,
-  Modal,
-  ScrollView,
   Platform,
+  Text,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Location from 'expo-location';
-import { Typography, kineticTokens } from '@pulsepass/ui';
 import { MaterialIcons } from '@expo/vector-icons';
+import { AppHeader } from '../../components/AppHeader';
 import {
   type Event,
   type EventCategory,
-  type EventLevel,
-  type EventActivityType,
-  type EventSortBy,
   CATEGORY_LABELS,
   LEVEL_LABELS,
-  ACTIVITY_LABELS,
 } from '../../types/events';
 import { useEventsFeed } from '../../hooks/useEventsFeed';
 
-// ─── Types ─────────────────────────────────────────────────────────────────
+const BG = '#131313';
+const SURFACE = '#201f1f';
+const STROKE = '#333333';
+const LIME = '#ccff00';
+const ON_SURFACE = '#e5e2e1';
+const ON_SURFACE_VAR = '#c4c9ac';
+const BLUE = '#0072EE';
+const RED = '#FF6B42';
+const GREEN = '#297E2D';
 
-interface ActiveFilters {
-  category: EventCategory | null;
-  level: EventLevel | null;
-  activityType: EventActivityType | null;
-  search: string;
-  maxPrice: number | null;
-  startFrom: string | null;
-  startTo: string | null;
-  sortBy: EventSortBy;
-  radiusKm: number | null;
-  lat: number | null;
-  lng: number | null;
+function categoryAccent(category: EventCategory): string {
+  if (category === 'OFFICIAL_COMPETITION') return LIME;
+  return BLUE;
 }
 
-const DEFAULT_FILTERS: ActiveFilters = {
-  category: null,
-  level: null,
-  activityType: null,
-  search: '',
-  maxPrice: null,
-  startFrom: null,
-  startTo: null,
-  sortBy: 'date',
-  radiusKm: null,
-  lat: null,
-  lng: null,
-};
-
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-function categoryColor(category: EventCategory) {
-  return category === 'OFFICIAL_COMPETITION'
-    ? kineticTokens.colors['primary-container']
-    : '#0072EE';
+function levelColor(level: string): string {
+  if (level === 'EXPERT') return RED;
+  if (level === 'INTERMEDIATE') return '#4a8eff';
+  return GREEN;
 }
 
-function levelColor(level: EventLevel) {
-  if (level === 'EXPERT') return '#FF6B42';
-  if (level === 'INTERMEDIATE') return '#0072EE';
-  return '#297E2D';
-}
-
-function formatPrice(price: number) {
+function formatPrice(price: number): string {
   if (price === 0) return 'GRATUIT';
-  return `${(price / 100).toFixed(2)} €`;
+  return `${(price / 100).toFixed(0)} MAD`;
 }
 
-function formatDate(iso: string) {
+function formatPriceSub(price: number): string {
+  if (price === 0) return 'MEMBRE';
+  return '/ PERS.';
+}
+
+function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  }).toUpperCase();
 }
 
-// ─── EventCard ──────────────────────────────────────────────────────────────
-
-function EventCard({
-  event,
-  onPress,
-}: {
-  event: Event & { distanceKm?: number };
-  onPress: () => void;
-}) {
-  const isFull = event.placesLeft === 0 || event.status === 'FULL';
-
-  return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
-      <View style={styles.cardImage}>
-        <MaterialIcons name="image" size={28} color={kineticTokens.colors['on-surface-variant']} />
-        {(event as { distanceKm?: number }).distanceKm !== undefined && (
-          <View style={styles.distanceBadge}>
-            <Typography variant="label" style={styles.distanceBadgeText}>
-              {(event as { distanceKm?: number }).distanceKm} km
-            </Typography>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.cardBody}>
-        <View style={styles.cardBadges}>
-          <View style={[styles.pill, { backgroundColor: categoryColor(event.category) }]}>
-            <Typography variant="label" style={styles.pillText}>
-              {CATEGORY_LABELS[event.category].toUpperCase()}
-            </Typography>
-          </View>
-          <View style={[styles.pill, { backgroundColor: levelColor(event.level) }]}>
-            <Typography variant="label" style={styles.pillText}>
-              {LEVEL_LABELS[event.level].toUpperCase()}
-            </Typography>
-          </View>
-        </View>
-
-        <Typography variant="title" style={styles.cardTitle} numberOfLines={2}>
-          {event.title}
-        </Typography>
-
-        <View style={styles.metaRow}>
-          <MaterialIcons
-            name="calendar-today"
-            size={12}
-            color={kineticTokens.colors['on-surface-variant']}
-          />
-          <Typography variant="body" style={styles.metaText}>
-            {formatDate(event.startAt)}
-          </Typography>
-        </View>
-        <View style={styles.metaRow}>
-          <MaterialIcons
-            name="location-on"
-            size={12}
-            color={kineticTokens.colors['on-surface-variant']}
-          />
-          <Typography variant="body" style={styles.metaText} numberOfLines={1}>
-            {event.address}
-          </Typography>
-        </View>
-
-        <View style={styles.cardFooter}>
-          <Typography
-            variant="label"
-            style={[styles.price, event.price === 0 && { color: '#297E2D' }]}
-          >
-            {formatPrice(event.price)}
-          </Typography>
-          {isFull ? (
-            <View style={[styles.placesChip, { backgroundColor: '#93000a' }]}>
-              <Typography variant="label" style={styles.pillText}>
-                COMPLET
-              </Typography>
-            </View>
-          ) : (
-            <View style={styles.placesChip}>
-              <Typography variant="label" style={styles.pillText}>
-                {event.placesLeft} PLACE{event.placesLeft > 1 ? 'S' : ''} RESTANTE
-                {event.placesLeft > 1 ? 'S' : ''}
-              </Typography>
-            </View>
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-}
-
-// ─── FilterChip ─────────────────────────────────────────────────────────────
-
-function FilterChip({
-  label,
-  active,
-  onPress,
-  color,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  color?: string;
-}) {
-  return (
-    <TouchableOpacity
-      style={[
-        styles.chip,
-        active && {
-          backgroundColor: color ?? kineticTokens.colors['primary-container'],
-          borderColor: color ?? kineticTokens.colors['primary-container'],
-        },
-      ]}
-      onPress={onPress}
-    >
-      <Typography variant="label" style={[styles.chipText, active && { color: '#000' }]}>
-        {label}
-      </Typography>
-    </TouchableOpacity>
-  );
-}
-
-// ─── AdvancedFiltersModal ────────────────────────────────────────────────────
-
-const ACTIVITY_OPTIONS: { value: EventActivityType; label: string }[] = Object.entries(
-  ACTIVITY_LABELS
-).map(([value, label]) => ({ value: value as EventActivityType, label }));
-
-const RADIUS_OPTIONS = [5, 10, 25, 50];
-
-const SORT_OPTIONS: { value: EventSortBy; label: string }[] = [
-  { value: 'date', label: 'Date (prochains)' },
-  { value: 'price', label: 'Prix (croissant)' },
-  { value: 'popularity', label: 'Popularité' },
-];
-
-function AdvancedFiltersModal({
-  visible,
-  filters,
-  onApply,
-  onClose,
-}: {
-  visible: boolean;
-  filters: ActiveFilters;
-  onApply: (f: ActiveFilters) => void;
-  onClose: () => void;
-}) {
-  const [draft, setDraft] = useState<ActiveFilters>(filters);
-
-  useEffect(() => {
-    if (visible) setDraft(filters);
-  }, [visible, filters]);
-
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
-            <MaterialIcons name="close" size={24} color={kineticTokens.colors['on-surface']} />
-          </TouchableOpacity>
-          <Typography variant="title" style={styles.modalTitle}>
-            Filtres avancés
-          </Typography>
-          <TouchableOpacity onPress={() => setDraft(DEFAULT_FILTERS)}>
-            <Typography variant="label" style={styles.resetLink}>
-              Réinitialiser
-            </Typography>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView contentContainerStyle={styles.modalContent}>
-          {/* Sort */}
-          <Typography variant="label" style={styles.modalSectionLabel}>
-            TRIER PAR
-          </Typography>
-          <View style={styles.chipRow}>
-            {SORT_OPTIONS.map(o => (
-              <FilterChip
-                key={o.value}
-                label={o.label}
-                active={draft.sortBy === o.value}
-                onPress={() => setDraft(d => ({ ...d, sortBy: o.value }))}
-              />
-            ))}
-          </View>
-
-          {/* Activity type */}
-          <Typography variant="label" style={styles.modalSectionLabel}>
-            TYPE D'ACTIVITÉ
-          </Typography>
-          <View style={styles.chipRow}>
-            {ACTIVITY_OPTIONS.map(o => (
-              <FilterChip
-                key={o.value}
-                label={o.label}
-                active={draft.activityType === o.value}
-                onPress={() =>
-                  setDraft(d => ({
-                    ...d,
-                    activityType: d.activityType === o.value ? null : o.value,
-                  }))
-                }
-              />
-            ))}
-          </View>
-
-          {/* Level */}
-          <Typography variant="label" style={styles.modalSectionLabel}>
-            NIVEAU
-          </Typography>
-          <View style={styles.chipRow}>
-            {(['BEGINNER', 'INTERMEDIATE', 'EXPERT'] as EventLevel[]).map(l => (
-              <FilterChip
-                key={l}
-                label={LEVEL_LABELS[l]}
-                active={draft.level === l}
-                color={levelColor(l)}
-                onPress={() => setDraft(d => ({ ...d, level: d.level === l ? null : l }))}
-              />
-            ))}
-          </View>
-
-          {/* Radius */}
-          <Typography variant="label" style={styles.modalSectionLabel}>
-            DISTANCE MAX
-          </Typography>
-          <View style={styles.chipRow}>
-            <FilterChip
-              label="Illimité"
-              active={draft.radiusKm === null}
-              onPress={() => setDraft(d => ({ ...d, radiusKm: null }))}
-            />
-            {RADIUS_OPTIONS.map(r => (
-              <FilterChip
-                key={r}
-                label={`${r} km`}
-                active={draft.radiusKm === r}
-                onPress={() => setDraft(d => ({ ...d, radiusKm: r }))}
-              />
-            ))}
-          </View>
-
-          {/* Max price */}
-          <Typography variant="label" style={styles.modalSectionLabel}>
-            PRIX MAX (€)
-          </Typography>
-          <View style={styles.chipRow}>
-            <FilterChip
-              label="Gratuit"
-              active={draft.maxPrice === 0}
-              onPress={() => setDraft(d => ({ ...d, maxPrice: d.maxPrice === 0 ? null : 0 }))}
-            />
-            {[20, 50, 100].map(p => (
-              <FilterChip
-                key={p}
-                label={`< ${p} €`}
-                active={draft.maxPrice === p * 100}
-                onPress={() =>
-                  setDraft(d => ({ ...d, maxPrice: d.maxPrice === p * 100 ? null : p * 100 }))
-                }
-              />
-            ))}
-          </View>
-        </ScrollView>
-
-        <View style={styles.modalFooter}>
-          <TouchableOpacity
-            style={styles.applyBtn}
-            onPress={() => {
-              onApply(draft);
-              onClose();
-            }}
-          >
-            <Typography variant="label" style={styles.applyBtnText}>
-              APPLIQUER LES FILTRES
-            </Typography>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// ─── Main Screen ─────────────────────────────────────────────────────────────
-
-export default function EventsScreen() {
-  const router = useRouter();
-  const [filters, setFilters] = useState<ActiveFilters>(DEFAULT_FILTERS);
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [locating, setLocating] = useState(false);
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [searchInput, setSearchInput] = useState('');
-
-  // Debounce search input
-  useEffect(() => {
-    if (searchTimer.current) clearTimeout(searchTimer.current);
-    searchTimer.current = setTimeout(() => {
-      setFilters(f => ({ ...f, search: searchInput }));
-    }, 400);
-    return () => {
-      if (searchTimer.current) clearTimeout(searchTimer.current);
-    };
-  }, [searchInput]);
-
-  const feedFilters = {
-    category: filters.category ?? undefined,
-    level: filters.level ?? undefined,
-    activityType: filters.activityType ?? undefined,
-    search: filters.search || undefined,
-    maxPrice: filters.maxPrice ?? undefined,
-    startFrom: filters.startFrom ?? undefined,
-    startTo: filters.startTo ?? undefined,
-    sortBy: filters.sortBy,
-    radiusKm: filters.radiusKm ?? undefined,
-    lat: filters.lat ?? undefined,
-    lng: filters.lng ?? undefined,
+function CardImage({ category }: { category: EventCategory }) {
+  const colors: Record<EventCategory, [string, string]> = {
+    OFFICIAL_COMPETITION: ['#1a2600', '#2d4400'],
+    SOCIAL_LEISURE: ['#001a3a', '#002e68'],
   };
-
-  const { items, loading, refreshing, loadingMore, error, load, refresh, loadMore } =
-    useEventsFeed(feedFilters);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const requestLocation = useCallback(async () => {
-    if (filters.lat !== null) {
-      // Toggle off
-      setFilters(f => ({ ...f, lat: null, lng: null, radiusKm: null }));
-      return;
-    }
-    setLocating(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setFilters(f => ({
-        ...f,
-        lat: loc.coords.latitude,
-        lng: loc.coords.longitude,
-        radiusKm: f.radiusKm ?? 10,
-      }));
-    } finally {
-      setLocating(false);
-    }
-  }, [filters.lat]);
-
-  const activeFilterCount = [
-    filters.category,
-    filters.level,
-    filters.activityType,
-    filters.maxPrice !== null,
-    filters.radiusKm !== null,
-    filters.startFrom,
-    filters.sortBy !== 'date',
-  ].filter(Boolean).length;
+  const [c1, c2] = colors[category] ?? ['#1a1a1a', '#2a2a2a'];
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Typography variant="headline" style={styles.headerTitle}>
-          Événements
-        </Typography>
-      </View>
-
-      {/* Sub-tabs */}
-      <View style={styles.subTabBar}>
-        <TouchableOpacity style={[styles.subTab, styles.subTabActive]}>
-          <Typography variant="label" style={styles.subTabTextActive}>
-            ÉVÉNEMENTS
-          </Typography>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.subTab} onPress={() => router.push('/tournaments' as never)}>
-          <Typography variant="label" style={styles.subTabText}>
-            LIGUES
-          </Typography>
-        </TouchableOpacity>
-      </View>
-
-      {/* Search bar */}
-      <View style={styles.searchRow}>
-        <View style={styles.searchBox}>
-          <MaterialIcons
-            name="search"
-            size={20}
-            color={kineticTokens.colors['on-surface-variant']}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Rechercher un événement, un lieu..."
-            placeholderTextColor={kineticTokens.colors['on-surface-variant']}
-            value={searchInput}
-            onChangeText={setSearchInput}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-          />
-          {searchInput.length > 0 && Platform.OS === 'android' && (
-            <TouchableOpacity onPress={() => setSearchInput('')}>
-              <MaterialIcons
-                name="clear"
-                size={18}
-                color={kineticTokens.colors['on-surface-variant']}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-        <TouchableOpacity
-          style={[styles.filterBtn, activeFilterCount > 0 && styles.filterBtnActive]}
-          onPress={() => setShowAdvanced(true)}
-        >
-          <MaterialIcons
-            name="tune"
-            size={20}
-            color={activeFilterCount > 0 ? '#000' : kineticTokens.colors['on-surface']}
-          />
-          {activeFilterCount > 0 && (
-            <View style={styles.filterBadge}>
-              <Typography variant="label" style={styles.filterBadgeText}>
-                {activeFilterCount}
-              </Typography>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Quick filter chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipsRow}
-      >
-        <FilterChip
-          label="Tous"
-          active={filters.category === null}
-          onPress={() => setFilters(f => ({ ...f, category: null }))}
-        />
-        <FilterChip
-          label="Compétition"
-          active={filters.category === 'OFFICIAL_COMPETITION'}
-          color={kineticTokens.colors['primary-container']}
-          onPress={() =>
-            setFilters(f => ({
-              ...f,
-              category: f.category === 'OFFICIAL_COMPETITION' ? null : 'OFFICIAL_COMPETITION',
-            }))
-          }
-        />
-        <FilterChip
-          label="Social"
-          active={filters.category === 'SOCIAL_LEISURE'}
-          color="#0072EE"
-          onPress={() =>
-            setFilters(f => ({
-              ...f,
-              category: f.category === 'SOCIAL_LEISURE' ? null : 'SOCIAL_LEISURE',
-            }))
-          }
-        />
-        <FilterChip
-          label="Gratuit"
-          active={filters.maxPrice === 0}
-          onPress={() => setFilters(f => ({ ...f, maxPrice: f.maxPrice === 0 ? null : 0 }))}
-        />
-        <TouchableOpacity
-          style={[styles.chip, filters.lat !== null && styles.chipLocationActive]}
-          onPress={requestLocation}
-          disabled={locating}
-        >
-          {locating ? (
-            <ActivityIndicator size={12} color="#000" />
-          ) : (
-            <MaterialIcons
-              name="my-location"
-              size={14}
-              color={filters.lat !== null ? '#000' : kineticTokens.colors['on-surface-variant']}
-            />
-          )}
-          <Typography
-            variant="label"
-            style={[styles.chipText, filters.lat !== null && { color: '#000' }]}
-          >
-            {filters.lat !== null ? `Près de moi (${filters.radiusKm} km)` : 'Près de moi'}
-          </Typography>
-        </TouchableOpacity>
-      </ScrollView>
-
-      {/* List */}
-      {loading ? (
-        <ActivityIndicator
-          style={styles.loader}
-          color={kineticTokens.colors['primary-container']}
-          size="large"
-        />
-      ) : (
-        <FlatList
-          data={items as (Event & { distanceKm?: number })[]}
-          keyExtractor={item => item.id}
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refresh}
-              tintColor={kineticTokens.colors['primary-container']}
-            />
-          }
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.3}
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator
-                style={{ marginVertical: 16 }}
-                color={kineticTokens.colors['primary-container']}
-              />
-            ) : null
-          }
-          renderItem={({ item }) => (
-            <EventCard event={item} onPress={() => router.push(`/events/${item.id}` as never)} />
-          )}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              {error ? (
-                <>
-                  <MaterialIcons
-                    name="wifi-off"
-                    size={48}
-                    color={kineticTokens.colors['on-surface-variant']}
-                  />
-                  <Typography variant="body" style={styles.emptyText}>
-                    {error}
-                  </Typography>
-                  <TouchableOpacity style={styles.retryBtn} onPress={load}>
-                    <Typography variant="label" style={styles.retryText}>
-                      Réessayer
-                    </Typography>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <MaterialIcons
-                    name="event-busy"
-                    size={48}
-                    color={kineticTokens.colors['on-surface-variant']}
-                  />
-                  <Typography variant="body" style={styles.emptyText}>
-                    Aucun événement trouvé
-                  </Typography>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setFilters(DEFAULT_FILTERS);
-                      setSearchInput('');
-                    }}
-                  >
-                    <Typography variant="label" style={styles.resetLink}>
-                      Réinitialiser les filtres
-                    </Typography>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-          }
-        />
-      )}
-
-      {/* Advanced filters modal */}
-      <AdvancedFiltersModal
-        visible={showAdvanced}
-        filters={filters}
-        onApply={setFilters}
-        onClose={() => setShowAdvanced(false)}
-      />
+    <View style={[imgStyles.container, { backgroundColor: c2 }]}>
+      <View style={[imgStyles.gradient, { backgroundColor: c1 }]} />
+      <MaterialIcons name="image" size={36} color="#333" style={imgStyles.icon} />
+      <View style={imgStyles.overlay} />
     </View>
   );
 }
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
+const imgStyles = StyleSheet.create({
+  container: { width: '100%', height: 200, position: 'relative', justifyContent: 'center', alignItems: 'center' },
+  gradient: { ...StyleSheet.absoluteFillObject, opacity: 0.6 },
+  icon: { position: 'absolute' },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'transparent',
+  },
+});
+
+function EventCard({ event, onPress }: { event: Event; onPress: () => void }) {
+  const isFull = event.placesLeft === 0 || event.status === 'FULL';
+  const accent = categoryAccent(event.category);
+  const fillPct = event.capacity > 0
+    ? Math.round(((event.capacity - event.placesLeft) / event.capacity) * 100)
+    : 0;
+  const barColor = isFull ? RED : fillPct >= 90 ? RED : accent;
+
+  const placesLabel = isFull
+    ? 'COMPLET'
+    : event.placesLeft <= 5
+    ? `${event.placesLeft} PLACE${event.placesLeft > 1 ? 'S' : ''} RESTANTE${event.placesLeft > 1 ? 'S' : ''}`
+    : `${event.placesLeft} / ${event.capacity}`;
+
+  const placesColor = isFull ? RED : event.placesLeft <= 5 ? RED : accent;
+
+  return (
+    <TouchableOpacity style={cardStyles.root} onPress={onPress} activeOpacity={0.9}>
+      {/* Image area */}
+      <View style={cardStyles.imageWrap}>
+        <CardImage category={event.category} />
+        {/* Gradient bottom */}
+        <View style={cardStyles.imageGradient} />
+        {/* Badges */}
+        <View style={cardStyles.badges}>
+          <View style={[cardStyles.badge, { backgroundColor: accent }]}>
+            <Text style={[cardStyles.badgeText, { color: accent === LIME ? '#000' : '#fff' }]}>
+              {CATEGORY_LABELS[event.category].toUpperCase()}
+            </Text>
+          </View>
+          <View style={[cardStyles.badge, { backgroundColor: levelColor(event.level) }]}>
+            <Text style={cardStyles.badgeText}>{LEVEL_LABELS[event.level].toUpperCase()}</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Content — overlaps image */}
+      <View style={cardStyles.content}>
+        {/* Title + price */}
+        <View style={cardStyles.titleRow}>
+          <Text style={cardStyles.title} numberOfLines={2}>{event.title.toUpperCase()}</Text>
+          <View style={cardStyles.priceBlock}>
+            <Text style={[cardStyles.price, { color: isFull ? RED : accent }]}>
+              {formatPrice(event.price)}
+            </Text>
+            <Text style={cardStyles.priceSub}>{formatPriceSub(event.price)}</Text>
+          </View>
+        </View>
+
+        {/* Date */}
+        <View style={cardStyles.infoRow}>
+          <MaterialIcons name="calendar-today" size={14} color={ON_SURFACE_VAR} />
+          <Text style={cardStyles.infoText}>{formatDate(event.startAt)}</Text>
+        </View>
+
+        {/* Location */}
+        <View style={cardStyles.infoRow}>
+          <MaterialIcons name="location-on" size={14} color={ON_SURFACE_VAR} />
+          <Text style={cardStyles.infoText} numberOfLines={1}>{event.address}</Text>
+        </View>
+
+        {/* Capacity bar */}
+        <View style={cardStyles.capacityRow}>
+          <Text style={cardStyles.capacityLabel}>CAPACITÉ {event.capacity} PERS.</Text>
+          <Text style={[cardStyles.capacityRight, { color: placesColor }]}>{placesLabel}</Text>
+        </View>
+        <View style={cardStyles.barBg}>
+          <View style={[cardStyles.barFill, { width: `${fillPct}%`, backgroundColor: barColor }]} />
+        </View>
+
+        {/* CTA buttons */}
+        <View style={cardStyles.actions}>
+          <TouchableOpacity
+            style={[cardStyles.cta, { backgroundColor: isFull ? 'transparent' : accent, borderColor: accent, borderWidth: isFull ? 1 : 0 }]}
+            onPress={onPress}
+          >
+            <Text style={[cardStyles.ctaText, { color: isFull ? accent : (accent === LIME ? '#000' : '#fff') }]}>
+              {isFull ? 'LISTE D\'ATTENTE' : 'RÉSERVER'}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={cardStyles.iconBtn} onPress={onPress}>
+            <MaterialIcons name="share" size={20} color={ON_SURFACE} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const cardStyles = StyleSheet.create({
+  root: {
+    backgroundColor: SURFACE,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: STROKE,
+    overflow: 'hidden',
+  },
+  imageWrap: { position: 'relative' },
+  imageGradient: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 80,
+    backgroundColor: 'rgba(32,31,31,0.95)',
+  },
+  badges: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    gap: 6,
+    flexDirection: 'column',
+  },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9999,
+    alignSelf: 'flex-start',
+  },
+  badgeText: { color: '#fff', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+
+  content: {
+    padding: 16,
+    gap: 8,
+    marginTop: -2,
+  },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
+  title: {
+    flex: 1,
+    color: ON_SURFACE,
+    fontSize: 18,
+    fontWeight: '800',
+    lineHeight: 24,
+    letterSpacing: -0.3,
+  },
+  priceBlock: { alignItems: 'flex-end', minWidth: 70 },
+  price: { fontSize: 20, fontWeight: '800', lineHeight: 24 },
+  priceSub: { color: ON_SURFACE_VAR, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
+
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  infoText: { color: ON_SURFACE_VAR, fontSize: 12, flex: 1 },
+
+  capacityRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
+  capacityLabel: { color: ON_SURFACE_VAR, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
+  capacityRight: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
+  barBg: { height: 3, backgroundColor: '#2a2a2a', borderRadius: 9999, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 9999 },
+
+  actions: { flexDirection: 'row', gap: 10, marginTop: 8, alignItems: 'center' },
+  cta: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ctaText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
+  iconBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: STROKE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+const TABS: { label: string; value: EventCategory | null }[] = [
+  { label: 'TOUS', value: null },
+  { label: 'COMPÉTITIONS', value: 'OFFICIAL_COMPETITION' },
+  { label: 'SOCIAL & LOISIR', value: 'SOCIAL_LEISURE' },
+];
+
+export default function EventsScreen() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<EventCategory | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => setDebouncedSearch(searchInput), 400);
+    return () => { if (searchTimer.current) clearTimeout(searchTimer.current); };
+  }, [searchInput]);
+
+  const feedFilters = useMemo(() => ({
+    category: activeTab ?? undefined,
+    search: debouncedSearch || undefined,
+    sortBy: 'date' as const,
+  }), [activeTab, debouncedSearch]);
+
+  const { items, loading, refreshing, loadingMore, load, refresh, loadMore } = useEventsFeed(feedFilters);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handlePress = useCallback((id: string) => {
+    router.push(`/events/${id}` as any);
+  }, [router]);
+
+  return (
+    <View style={styles.root}>
+      <AppHeader />
+
+      {/* Sub-tab bar (ÉVÉNEMENTS / LIGUES) */}
+      <View style={styles.subTabBar}>
+        <TouchableOpacity style={[styles.subTab, styles.subTabActive]}>
+          <Text style={styles.subTabTextActive}>ÉVÉNEMENTS</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.subTab} onPress={() => router.push('/tournaments' as any)}>
+          <Text style={styles.subTabText}>LIGUES</Text>
+        </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={items}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={LIME}
+            colors={[LIME]}
+          />
+        }
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.3}
+        ListHeaderComponent={
+          <>
+            {/* Search */}
+            <View style={styles.searchWrap}>
+              <MaterialIcons name="search" size={18} color={ON_SURFACE_VAR} style={styles.searchIcon} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Rechercher événements, lieux..."
+                placeholderTextColor={ON_SURFACE_VAR}
+                value={searchInput}
+                onChangeText={setSearchInput}
+                returnKeyType="search"
+              />
+              {searchInput.length > 0 && (
+                <TouchableOpacity onPress={() => setSearchInput('')}>
+                  <MaterialIcons name="clear" size={16} color={ON_SURFACE_VAR} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Category tabs */}
+            <View style={styles.tabs}>
+              {TABS.map(tab => {
+                const isActive = activeTab === tab.value;
+                return (
+                  <TouchableOpacity
+                    key={tab.label}
+                    style={[styles.tab, isActive && styles.tabActive]}
+                    onPress={() => setActiveTab(tab.value)}
+                  >
+                    <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
+                      {tab.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {loading && (
+              <ActivityIndicator color={LIME} style={{ marginTop: 40 }} />
+            )}
+          </>
+        }
+        ListFooterComponent={
+          loadingMore ? <ActivityIndicator color={LIME} style={{ marginVertical: 16 }} /> : null
+        }
+        ListEmptyComponent={
+          !loading ? (
+            <View style={styles.empty}>
+              <MaterialIcons name="event-busy" size={48} color={STROKE} />
+              <Text style={styles.emptyText}>Aucun événement trouvé</Text>
+            </View>
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <EventCard event={item} onPress={() => handlePress(item.id)} />
+        )}
+        ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+      />
+
+      {/* FAB */}
+      <TouchableOpacity style={styles.fab} onPress={() => router.push('/tournaments/create' as any)}>
+        <MaterialIcons name="add" size={28} color="#000" />
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: kineticTokens.colors.background },
-
-  header: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 8 },
-  headerTitle: { color: kineticTokens.colors['on-surface'], fontSize: 24, fontWeight: '700' },
+  root: { flex: 1, backgroundColor: BG },
 
   subTabBar: {
     flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: STROKE,
     paddingHorizontal: 16,
-    marginBottom: 4,
-    gap: 4,
   },
-  subTab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-  },
-  subTabActive: {
-    backgroundColor: kineticTokens.colors['primary-container'],
-    borderColor: kineticTokens.colors['primary-container'],
-  },
-  subTabText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 11, letterSpacing: 0.5 },
-  subTabTextActive: { color: '#000', fontSize: 11, letterSpacing: 0.5 },
+  subTab: { paddingVertical: 10, paddingHorizontal: 4, marginRight: 20 },
+  subTabActive: { borderBottomWidth: 2, borderBottomColor: LIME },
+  subTabTextActive: { color: LIME, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
+  subTabText: { color: ON_SURFACE_VAR, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
 
-  searchRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
-  searchBox: {
-    flex: 1,
+  list: { padding: 16, paddingBottom: 100 },
+
+  searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: kineticTokens.colors['surface-container'],
-    borderRadius: 8,
+    backgroundColor: SURFACE,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
+    borderColor: STROKE,
     paddingHorizontal: 12,
-    gap: 8,
-    height: 44,
+    paddingVertical: Platform.OS === 'ios' ? 12 : 0,
+    marginBottom: 16,
   },
+  searchIcon: { marginRight: 8 },
   searchInput: {
     flex: 1,
-    color: kineticTokens.colors['on-surface'],
+    color: ON_SURFACE,
     fontSize: 14,
-    fontFamily: 'Montserrat',
+    height: Platform.OS === 'android' ? 44 : undefined,
   },
-  filterBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-    backgroundColor: kineticTokens.colors['surface-container'],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterBtnActive: {
-    backgroundColor: kineticTokens.colors['primary-container'],
-    borderColor: kineticTokens.colors['primary-container'],
-  },
-  filterBadge: {
-    position: 'absolute',
-    top: 2,
-    right: 2,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#FF6B42',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterBadgeText: { color: '#fff', fontSize: 8, fontWeight: '800' },
 
-  chipsRow: { paddingHorizontal: 16, paddingBottom: 10, gap: 8, flexDirection: 'row' },
-  chip: {
+  tabs: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    gap: 8,
+    marginBottom: 20,
+  },
+  tab: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 9999,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-    backgroundColor: 'transparent',
+    borderColor: STROKE,
   },
-  chipLocationActive: {
-    backgroundColor: '#0072EE',
-    borderColor: '#0072EE',
-  },
-  chipText: {
-    color: kineticTokens.colors['on-surface-variant'],
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
+  tabActive: { backgroundColor: LIME, borderColor: LIME },
+  tabText: { color: ON_SURFACE_VAR, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  tabTextActive: { color: '#000', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
 
-  list: { padding: 16, gap: 16 },
-  loader: { flex: 1, marginTop: 64 },
+  empty: { alignItems: 'center', gap: 12, paddingTop: 60 },
+  emptyText: { color: ON_SURFACE_VAR, fontSize: 14 },
 
-  card: {
-    backgroundColor: kineticTokens.colors['surface-container'],
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-    overflow: 'hidden',
-  },
-  cardImage: {
-    height: 130,
-    backgroundColor: kineticTokens.colors['surface-container-high'],
+  fab: {
+    position: 'absolute',
+    bottom: 90,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: LIME,
     alignItems: 'center',
     justifyContent: 'center',
+    elevation: 6,
+    shadowColor: LIME,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
   },
-  distanceBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  distanceBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-
-  cardBody: { padding: 14, gap: 7 },
-  cardBadges: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9999 },
-  pillText: { color: '#000', fontSize: 9, fontWeight: '700', letterSpacing: 0.8 },
-  cardTitle: {
-    color: kineticTokens.colors['on-surface'],
-    fontSize: 15,
-    fontWeight: '700',
-    lineHeight: 21,
-  },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12, flex: 1 },
-  cardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  price: { color: kineticTokens.colors['on-surface'], fontSize: 13, fontWeight: '700' },
-  placesChip: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 4,
-    backgroundColor: kineticTokens.colors['surface-container-high'],
-  },
-
-  empty: { alignItems: 'center', paddingTop: 64, gap: 12 },
-  emptyText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 14 },
-  resetLink: {
-    color: kineticTokens.colors['primary-container'],
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  retryBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-  },
-  retryText: {
-    color: kineticTokens.colors['on-surface'],
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-
-  // Modal
-  modalContainer: { flex: 1, backgroundColor: kineticTokens.colors.background },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 20,
-    paddingTop: 24,
-    borderBottomWidth: 1,
-    borderBottomColor: kineticTokens.colors['surface-container-high'],
-  },
-  modalTitle: { color: kineticTokens.colors['on-surface'], fontSize: 18, fontWeight: '700' },
-  modalContent: { padding: 20, gap: 12 },
-  modalSectionLabel: {
-    color: kineticTokens.colors['on-surface-variant'],
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
-    marginTop: 8,
-  },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  modalFooter: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: kineticTokens.colors['surface-container-high'],
-  },
-  applyBtn: {
-    backgroundColor: kineticTokens.colors['primary-container'],
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  applyBtnText: { color: '#000', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
 });

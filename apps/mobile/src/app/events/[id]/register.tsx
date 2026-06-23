@@ -15,7 +15,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { api } from '../../../lib/api';
 import { useAuthStore } from '../../../stores/auth';
-import type { EventDetail } from './types';
+import type { EventDetail } from '../../../types/eventDetail';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -57,11 +57,11 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
 }
 
 const progStyles = StyleSheet.create({
-  container: { flexDirection: 'row', gap: 4, paddingHorizontal: 20, paddingTop: 12 },
-  segment: { flex: 1, height: 3, borderRadius: 2 },
-  done: { backgroundColor: kineticTokens.colors['primary-container'] },
-  active: { backgroundColor: kineticTokens.colors['primary-container'], opacity: 0.6 },
-  pending: { backgroundColor: kineticTokens.colors['surface-container-high'] },
+  container: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4 },
+  segment: { flex: 1, height: 4, borderRadius: 2, marginRight: 3 },
+  done: { backgroundColor: '#ccff00' },
+  active: { backgroundColor: 'rgba(204,255,0,0.4)' },
+  pending: { backgroundColor: '#333333' },
 });
 
 // ─── Step 0 — Récapitulatif ──────────────────────────────────────────────────
@@ -71,6 +71,9 @@ function StepSummary({ event, onNext }: { event: EventDetail; onNext: () => void
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>
+      <Typography variant="headline" style={stepStyles.stepTitle}>
+        Récapitulatif
+      </Typography>
       <View style={stepStyles.eventCard}>
         <View style={stepStyles.eventHeader}>
           <Typography variant="title" style={stepStyles.eventTitle}>
@@ -132,7 +135,7 @@ function StepSummary({ event, onNext }: { event: EventDetail; onNext: () => void
         </Typography>
       </View>
 
-      <TouchableOpacity style={stepStyles.nextBtn} onPress={onNext}>
+      <TouchableOpacity style={[stepStyles.nextBtn, { flex: undefined }]} onPress={onNext}>
         <Typography variant="label" style={stepStyles.nextBtnText}>
           {isFull ? "REJOINDRE LA LISTE D'ATTENTE" : 'CONTINUER'}
         </Typography>
@@ -690,10 +693,10 @@ export default function RegisterScreen() {
           style={styles.headerBack}
           onPress={() => (step === 0 ? router.back() : back())}
         >
-          <MaterialIcons name="close" size={22} color={kineticTokens.colors['on-surface']} />
+          <MaterialIcons name="arrow-back" size={20} color="#e5e2e1" />
         </TouchableOpacity>
         <Typography variant="label" style={styles.headerTitle}>
-          {visibleSteps[currentVisibleIndex()] ?? 'Inscription'}
+          {`ÉTAPE ${currentVisibleIndex() + 1}: ${(visibleSteps[currentVisibleIndex()] ?? 'INSCRIPTION').toUpperCase()}`}
         </Typography>
         <Typography variant="body" style={styles.headerStep}>
           {currentVisibleIndex() + 1} / {totalVisible}
@@ -731,37 +734,47 @@ export default function RegisterScreen() {
 // ─── Shared styles ────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: kineticTokens.colors.background },
+  container: { flex: 1, backgroundColor: '#131313' },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: kineticTokens.colors.background,
+    backgroundColor: '#131313',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'ios' ? 56 : 16,
-    paddingBottom: 8,
+    paddingTop: Platform.OS === 'ios' ? 56 : 48,
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: kineticTokens.colors['surface-container-high'],
+    borderBottomColor: '#333333',
+    backgroundColor: '#131313',
   },
-  headerBack: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  headerBack: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#201f1f',
+    borderWidth: 1,
+    borderColor: '#333333',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTitle: {
-    color: kineticTokens.colors['on-surface'],
-    fontSize: 13,
-    fontWeight: '700',
+    color: '#ccff00',
+    fontSize: 11,
+    fontWeight: '800',
     letterSpacing: 1,
   },
-  headerStep: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12 },
+  headerStep: { color: '#c4c9ac', fontSize: 12 },
 });
 
 const stepStyles = StyleSheet.create({
   content: { padding: 20, gap: 16, paddingBottom: 40 },
-  stepTitle: { color: kineticTokens.colors['on-surface'], fontSize: 18, fontWeight: '700' },
-  stepSubtitle: { color: kineticTokens.colors['on-surface-variant'], fontSize: 14, lineHeight: 20 },
+  stepTitle: { color: '#e5e2e1', fontSize: 28, fontWeight: '800', lineHeight: 34 },
+  stepSubtitle: { color: '#c4c9ac', fontSize: 13, lineHeight: 19 },
 
   eventCard: {
     backgroundColor: kineticTokens.colors['surface-container'],
@@ -824,14 +837,14 @@ const stepStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: kineticTokens.colors['surface-container'],
+    backgroundColor: '#201f1f',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-    paddingVertical: 16,
+    borderColor: '#333333',
+    paddingVertical: 18,
   },
   backBtnText: {
-    color: kineticTokens.colors['on-surface'],
+    color: '#e5e2e1',
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -841,13 +854,13 @@ const stepStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: kineticTokens.colors['primary-container'],
+    gap: 8,
+    backgroundColor: '#ccff00',
     borderRadius: 8,
-    paddingVertical: 16,
+    paddingVertical: 18,
   },
   nextBtnDisabled: { opacity: 0.4 },
-  nextBtnText: { color: '#000', fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
+  nextBtnText: { color: '#000', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
 
   fieldGroup: { gap: 6 },
   fieldLabel: {
@@ -857,14 +870,14 @@ const stepStyles = StyleSheet.create({
     letterSpacing: 1,
   },
   input: {
-    backgroundColor: kineticTokens.colors['surface-container'],
+    backgroundColor: '#201f1f',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['surface-container-high'],
-    color: kineticTokens.colors['on-surface'],
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
+    borderColor: '#333333',
+    color: '#e5e2e1',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
   },
 
   docCard: {
