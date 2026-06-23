@@ -30,6 +30,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="events"
+        options={{
+          title: 'Événements',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="event-available" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="badges"
         options={{
           title: 'Badges',

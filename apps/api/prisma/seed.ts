@@ -20,145 +20,195 @@ function randomOffset(maxKm: number): { lat: number; lng: number } {
   };
 }
 
-const FACILITIES = [
+import type { EquipmentType, AmenityType, EventCategory, EventLevel, ActivityType as PrismaActivityType } from '@prisma/client';
+
+const FACILITIES: {
+  name: string;
+  description: string;
+  address: string;
+  equipment: EquipmentType[];
+  amenities: AmenityType[];
+  superficie: number;
+  basePrice: number;
+}[] = [
   {
     name: 'Iron Pulse Paris',
     description: 'Salle premium de musculation et CrossFit au cœur de Paris.',
     address: '12 Rue de la Paix, 75002 Paris',
-    amenities: ['Poids libres', 'Machines', 'Douches', 'Casiers'],
+    equipment: ['FREE_WEIGHTS', 'MACHINES', 'CROSSFIT'],
+    amenities: ['SHOWERS', 'LOCKERS'],
+    superficie: 800,
     basePrice: 300,
   },
   {
     name: 'Zen Studio Montmartre',
     description: 'Studio dédié au yoga, pilates et au bien-être.',
     address: '45 Rue Lepic, 75018 Paris',
-    amenities: ['Tapis', 'Bol tibétain', 'Sauna', 'Thé'],
+    equipment: ['MAT_AREA', 'PILATES'],
+    amenities: ['SAUNA', 'SHOWERS', 'TOWEL_SERVICE'],
+    superficie: 350,
     basePrice: 250,
   },
   {
     name: 'Aqua Dome Bastille',
     description: 'Centre aquatique avec piscine olympique et cours de natation.',
     address: '8 Boulevard Bourdon, 75004 Paris',
-    amenities: ['Piscine', 'Bassin', 'Vestiaires', 'Parking'],
+    equipment: ['SWIMMING_LANE', 'CARDIO'],
+    amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING'],
+    superficie: 2500,
     basePrice: 350,
   },
   {
     name: 'Padel Club XV',
     description: '4 terrains de padel couverts dans le 15ème arrondissement.',
     address: '102 Rue de la Convention, 75015 Paris',
-    amenities: ['Terrains couverts', 'Boutique', 'Snack', 'Parking'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOP', 'BAR', 'PARKING', 'SHOWERS'],
+    superficie: 1200,
     basePrice: 400,
   },
   {
     name: 'Run Base Nation',
     description: 'Espace running et boxe pour les sportifs exigeants.',
     address: '2 Place de la Nation, 75011 Paris',
-    amenities: ['Ring', 'Tapis de course', 'Douches', 'Casiers'],
+    equipment: ['BOXING', 'CARDIO'],
+    amenities: ['SHOWERS', 'LOCKERS'],
+    superficie: 600,
     basePrice: 280,
   },
   {
     name: 'Dance Factory République',
     description: 'Studio de danse moderne, hip-hop et contemporain.',
     address: '15 Boulevard Voltaire, 75011 Paris',
-    amenities: ['Miroirs', 'Barres', 'Son pro', 'Vestiaires'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOWERS'],
+    superficie: 400,
     basePrice: 260,
   },
   {
     name: 'CrossFit Le Marais',
     description: 'Box CrossFit avec coaching personnalisé et communauté active.',
     address: '28 Rue de Bretagne, 75003 Paris',
-    amenities: ['Rack', 'Rameurs', 'Kettlebells', 'Douches'],
+    equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
+    amenities: ['SHOWERS', 'LOCKERS'],
+    superficie: 700,
     basePrice: 320,
   },
   {
     name: 'Oasis Piscine Saint-Germain',
     description: 'Piscine chauffée et cours aquagym dans le 6ème.',
     address: '6 Rue de Seine, 75006 Paris',
-    amenities: ['Piscine', 'Bain bouillonnant', 'Vestiaires', 'Sauna'],
+    equipment: ['SWIMMING_LANE'],
+    amenities: ['POOL', 'JACUZZI', 'SAUNA', 'SHOWERS'],
+    superficie: 1800,
     basePrice: 380,
   },
   {
     name: 'Sunset Yoga Buttes-Chaumont',
     description: 'Cours de yoga en plein air et en studio près du parc.',
     address: '1 Rue Botzaris, 75019 Paris',
-    amenities: ['Tapis', 'Parc', 'Thé', 'Vestiaires'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOWERS', 'BAR'],
+    superficie: 300,
     basePrice: 220,
   },
   {
     name: 'Elite Boxing Defense',
     description: 'Salle de boxe française et anglaise avec coachs diplômés.',
     address: '33 Avenue de Clichy, 75017 Paris',
-    amenities: ['Ring', 'Sacs', 'Douches', 'Casiers'],
+    equipment: ['BOXING', 'MAT_AREA'],
+    amenities: ['SHOWERS', 'LOCKERS'],
+    superficie: 550,
     basePrice: 290,
   },
   {
     name: 'Muscle District Bercy',
     description: 'Grande salle de musculation ouverte 24/7.',
     address: '51 Rue de Bercy, 75012 Paris',
-    amenities: ['Machines', 'Poids libres', 'Sauna', 'Parking'],
+    equipment: ['MACHINES', 'FREE_WEIGHTS', 'CARDIO'],
+    amenities: ['SAUNA', 'LOCKERS', 'PARKING'],
+    superficie: 1500,
     basePrice: 270,
   },
   {
     name: 'Nirvana Pilates Etoile',
     description: 'Studio haut de gamme de Pilates reformer.',
     address: '10 Avenue de Wagram, 75008 Paris',
-    amenities: ['Reformers', 'Petit matériel', 'Douches', 'Casiers'],
+    equipment: ['PILATES', 'MAT_AREA'],
+    amenities: ['SHOWERS', 'LOCKERS', 'TOWEL_SERVICE'],
+    superficie: 280,
     basePrice: 340,
   },
   {
     name: 'Terre de Padel Neuilly',
     description: 'Terrains de padel en extérieur et en intérieur.',
     address: '25 Avenue Charles de Gaulle, 92200 Neuilly-sur-Seine',
-    amenities: ['Terrains', 'Boutique', 'Parking', 'Snack'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOP', 'BAR', 'PARKING', 'SHOWERS'],
+    superficie: 1600,
     basePrice: 420,
   },
   {
     name: 'Vitalité Aquatique Passy',
     description: 'Centre aquatique familial avec cours pour tous niveaux.',
     address: '78 Rue de Passy, 75016 Paris',
-    amenities: ['Piscine', 'Toboggans', 'Vestiaires', 'Parking'],
+    equipment: ['SWIMMING_LANE'],
+    amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING', 'CHILDCARE'],
+    superficie: 3000,
     basePrice: 360,
   },
   {
     name: 'Momentum Fitness Belleville',
     description: 'Salle de fitness et cours collectifs dans une ambiance urbaine.',
     address: '5 Rue de Belleville, 75020 Paris',
-    amenities: ['Machines', 'Espace cours', 'Douches', 'Casiers'],
+    equipment: ['MACHINES', 'CARDIO', 'MAT_AREA'],
+    amenities: ['SHOWERS', 'LOCKERS', 'WIFI'],
+    superficie: 900,
     basePrice: 240,
   },
   {
     name: 'Harmonie Yoga Luxembourg',
     description: 'Cours de yoga et méditation près du jardin du Luxembourg.',
     address: '21 Rue Vavin, 75006 Paris',
-    amenities: ['Tapis', 'Coussins', 'Thé', 'Vestiaires'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOWERS', 'BAR', 'TOWEL_SERVICE'],
+    superficie: 250,
     basePrice: 300,
   },
   {
     name: 'Strike CrossFit Gobelins',
     description: 'Box CrossFit avec séances en petits groupes.',
     address: '60 Avenue des Gobelins, 75013 Paris',
-    amenities: ['Rack', 'Haltères', 'Rope', 'Douches'],
+    equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
+    amenities: ['SHOWERS'],
+    superficie: 650,
     basePrice: 310,
   },
   {
     name: 'Pulse Dance Canal',
     description: 'Studio de danse au bord du canal Saint-Martin.',
     address: '40 Quai de Jemmapes, 75010 Paris',
-    amenities: ['Miroirs', 'Son', 'Vestiaires', 'Bar'],
+    equipment: ['MAT_AREA'],
+    amenities: ['SHOWERS', 'BAR'],
+    superficie: 320,
     basePrice: 250,
   },
   {
     name: 'Iron Will Boxing Oberkampf',
     description: 'Boxe, kickboxing et MMA dans une ambiance underground.',
     address: '12 Rue Saint-Maur, 75011 Paris',
-    amenities: ['Ring', 'Sacs', 'Tapis', 'Douches'],
+    equipment: ['BOXING', 'MAT_AREA', 'FREE_WEIGHTS'],
+    amenities: ['SHOWERS', 'LOCKERS'],
+    superficie: 480,
     basePrice: 300,
   },
   {
     name: 'Respire Padel La Défense',
     description: 'Complexe de padel moderne aux pieds des tours.',
     address: '5 Le Parvis, 92000 La Défense',
-    amenities: ['Terrains', 'Parking', 'Restaurant', 'Boutique'],
+    equipment: ['MAT_AREA', 'CARDIO'],
+    amenities: ['PARKING', 'RESTAURANT', 'SHOP', 'SHOWERS', 'HAMMAM'],
+    superficie: 2200,
     basePrice: 450,
   },
 ];
@@ -314,7 +364,9 @@ async function main() {
         latitude: coords.lat,
         longitude: coords.lng,
         photos: [`https://picsum.photos/seed/${encodeURIComponent(data.name)}/400/300`],
+        equipment: data.equipment,
         amenities: data.amenities,
+        superficie: data.superficie,
         openingHours: {
           monday: '06:00-23:00',
           tuesday: '06:00-23:00',
@@ -390,6 +442,130 @@ async function main() {
 
     console.log('Seeded 1 demo booking.');
   }
+
+  await seedEvents(partner.id);
+}
+
+const EVENTS: {
+  title: string;
+  description: string;
+  category: EventCategory;
+  level: EventLevel;
+  activityType: PrismaActivityType;
+  address: string;
+  capacity: number;
+  price: number;
+  requiresMedical: boolean;
+  daysFromNow: number;
+  durationHours: number;
+}[] = [
+  {
+    title: 'Nocturnal City Run — Paris Centre',
+    description:
+      "Courez Paris de nuit dans une ambiance électrique. 10 km chronométrés à travers les plus beaux monuments de la capitale. Départ place de la République à 21h, arrivée place de la Bastille. Dossard, t-shirt officiel et ravitaillement inclus dans les frais d'inscription.",
+    category: 'OFFICIAL_COMPETITION',
+    level: 'INTERMEDIATE',
+    activityType: 'RUNNING',
+    address: 'Place de la République, 75011 Paris',
+    capacity: 500,
+    price: 4500,
+    requiresMedical: true,
+    daysFromNow: 14,
+    durationHours: 3,
+  },
+  {
+    title: 'Ligue Amateur Padel — Tournoi d\'Automne',
+    description:
+      'Rejoignez l\'élite régionale pour le tournoi phare de la saison. 64 équipes sur 3 jours de compétition intense. Phase de poules vendredi-samedi, tableau final à élimination directe dimanche. Dotation totale : 2 500€. Format double hommes / mixte.',
+    category: 'OFFICIAL_COMPETITION',
+    level: 'INTERMEDIATE',
+    activityType: 'PADEL',
+    address: 'Padel Arena Paris, 75015 Paris',
+    capacity: 128,
+    price: 4500,
+    requiresMedical: false,
+    daysFromNow: 21,
+    durationHours: 72,
+  },
+  {
+    title: 'Misty Peak Expedition — Randonnée Collective',
+    description:
+      'Sortie sociale en groupe dans la forêt de Fontainebleau. 18 km de sentiers balisés, dénivelé positif 450m. Accessible aux débutants motivés. Guide expérimenté inclus, point de ravitaillement au km 9. Transport organisé depuis Paris Gare de Lyon.',
+    category: 'SOCIAL_LEISURE',
+    level: 'BEGINNER',
+    activityType: 'HIKING',
+    address: 'Forêt de Fontainebleau, 77300 Fontainebleau',
+    capacity: 40,
+    price: 0,
+    requiresMedical: false,
+    daysFromNow: 7,
+    durationHours: 8,
+  },
+  {
+    title: 'CrossFit Open Box — Compétition Inter-Salles',
+    description:
+      'Défi inter-salles CrossFit ouvert à tous les athlètes de la région parisienne. 5 WODs sur la journée, scoring live sur tableau d\'affichage. Catégories Rx et Scaled. Ambiance compétitive mais bienveillante. Café et nutrition sportive offerts.',
+    category: 'OFFICIAL_COMPETITION',
+    level: 'EXPERT',
+    activityType: 'CROSSFIT',
+    address: 'CrossFit Le Marais, 28 Rue de Bretagne, 75003 Paris',
+    capacity: 80,
+    price: 2000,
+    requiresMedical: true,
+    daysFromNow: 30,
+    durationHours: 10,
+  },
+  {
+    title: 'Yoga au Lever du Soleil — Buttes-Chaumont',
+    description:
+      'Séance collective de yoga Hatha en plein air au bord du lac des Buttes-Chaumont. Idéal pour démarrer la semaine avec sérénité. Tapis fournis. Café et thé offerts à la fin. Inscription requise pour limiter le groupe à 30 personnes.',
+    category: 'SOCIAL_LEISURE',
+    level: 'BEGINNER',
+    activityType: 'YOGA',
+    address: 'Parc des Buttes-Chaumont, 75019 Paris',
+    capacity: 30,
+    price: 0,
+    requiresMedical: false,
+    daysFromNow: 3,
+    durationHours: 2,
+  },
+];
+
+async function seedEvents(organizerId: string) {
+  await prisma.eventRegistration.deleteMany();
+  await prisma.eventWallPost.deleteMany();
+  await prisma.carpoolOffer.deleteMany();
+  await prisma.event.deleteMany();
+
+  const now = new Date();
+
+  for (const data of EVENTS) {
+    const startAt = new Date(now.getTime() + data.daysFromNow * 24 * 60 * 60 * 1000);
+    startAt.setHours(9, 0, 0, 0);
+    const endAt = new Date(startAt.getTime() + data.durationHours * 60 * 60 * 1000);
+
+    await prisma.event.create({
+      data: {
+        organizerId,
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        level: data.level,
+        activityType: data.activityType,
+        startAt,
+        endAt,
+        address: data.address,
+        latitude: PARIS_CENTER.lat + (Math.random() - 0.5) * 0.1,
+        longitude: PARIS_CENTER.lng + (Math.random() - 0.5) * 0.1,
+        capacity: data.capacity,
+        price: data.price,
+        requiresMedical: data.requiresMedical,
+        status: 'PUBLISHED',
+      },
+    });
+  }
+
+  console.log(`Seeded ${EVENTS.length} events.`);
 }
 
 main()

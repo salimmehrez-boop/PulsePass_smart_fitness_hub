@@ -31,6 +31,39 @@ enum ActivityType {
   MUSCULATION
   BOXING
   DANCE
+  TRIATHLON
+  CYCLING
+  HIKING
+  TENNIS
+  FOOTBALL
+}
+
+enum EventCategory {
+  OFFICIAL_COMPETITION
+  SOCIAL_LEISURE
+}
+
+enum EventLevel {
+  BEGINNER
+  INTERMEDIATE
+  EXPERT
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  FULL
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  PENDING_DOCUMENTS
+  PENDING_PAYMENT
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
 }
 
 enum FitnessLevel {
@@ -110,6 +143,37 @@ enum BrandMemberRole {
   STAFF
 }
 
+enum EquipmentType {
+  CARDIO         // Tapis, vélos, elliptiques
+  FREE_WEIGHTS   // Poids libres — haltères, barres, kettlebells
+  MACHINES       // Machines guidées de musculation
+  CROSSFIT       // Rack, rameurs, anneaux, corde
+  BOXING         // Ring, sacs de frappe
+  MAT_AREA       // Tatami, espace sol, étirements
+  CYCLING        // Vélos spinning / cycling indoor
+  PILATES        // Reformers Pilates
+  CLIMBING       // Mur d'escalade
+  SWIMMING_LANE  // Couloirs de natation
+}
+
+enum AmenityType {
+  SAUNA
+  HAMMAM         // Bain maure / hammam
+  JACUZZI
+  SPA
+  POOL           // Piscine de loisir / détente
+  SHOWERS        // Douches et vestiaires
+  LOCKERS        // Casiers sécurisés
+  PARKING
+  WIFI
+  BAR            // Bar à jus / snack / nutrition
+  RESTAURANT
+  SHOP           // Boutique sportive
+  CHILDCARE      // Garderie enfants
+  TOWEL_SERVICE  // Location / prêt de serviettes
+  PHYSIO         // Kinésithérapeute sur place
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -147,6 +211,11 @@ model User {
   reportsGiven    UserReport[]  @relation("ReporterRelation")
   reportsReceived UserReport[]  @relation("ReportedRelation")
   brandMemberships BrandMember[]
+  organizedEvents  Event[]
+  eventRegistrations EventRegistration[]
+  eventWallPosts   EventWallPost[]
+  eventWallReplies EventWallReply[]
+  carpoolOffers    CarpoolOffer[]
 
   @@index([email])
   @@index([role])
@@ -287,16 +356,18 @@ model BrandMember {
 model Facility {
   id          String   @id @default(uuid())
   partnerId   String
-  brandId     String?
-  name        String
-  description String?
-  address     String
-  latitude    Float
-  longitude   Float
-  photos      String[]
-  amenities   String[]
-  openingHours Json    @default("{}")
-  geofencingRadius Int @default(30)
+  brandId          String?
+  name             String
+  description      String?
+  address          String
+  latitude         Float
+  longitude        Float
+  photos           String[]
+  equipment        EquipmentType[]
+  amenities        AmenityType[]
+  superficie       Int?
+  openingHours     Json    @default("{}")
+  geofencingRadius Int     @default(30)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -473,4 +544,110 @@ model UserReport {
   @@index([reporterId])
   @@index([reportedId])
   @@map("user_reports")
+}
+
+model Event {
+  id               String        @id @default(uuid())
+  organizerId      String
+  title            String
+  description      String
+  category         EventCategory
+  level            EventLevel
+  activityType     ActivityType
+  startAt          DateTime
+  endAt            DateTime
+  address          String
+  latitude         Float
+  longitude        Float
+  routeGeoJson     Json?
+  coverPhotoUrl    String?
+  capacity         Int
+  registeredCount  Int           @default(0)
+  price            Int           @default(0)
+  requiresMedical  Boolean       @default(false)
+  customFormFields Json          @default("[]")
+  status           EventStatus   @default(DRAFT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  organizer     User                @relation(fields: [organizerId], references: [id])
+  registrations EventRegistration[]
+  wallPosts     EventWallPost[]
+  carpoolOffers CarpoolOffer[]
+
+  @@index([startAt])
+  @@index([category])
+  @@index([status])
+  @@map("events")
+}
+
+model EventRegistration {
+  id              String             @id @default(uuid())
+  eventId         String
+  userId          String
+  status          RegistrationStatus @default(PENDING_PAYMENT)
+  formAnswers     Json               @default("{}")
+  medicalDocUrl   String?
+  bibNumber       String?            @unique
+  waveGroup       String?
+  stripePaymentId String?
+  walletPassId    String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+  @@index([eventId])
+  @@index([userId])
+  @@map("event_registrations")
+}
+
+model EventWallPost {
+  id        String   @id @default(uuid())
+  eventId   String
+  authorId  String
+  content   String
+  photoUrls String[]
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  event   Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author  User            @relation(fields: [authorId], references: [id])
+  replies EventWallReply[]
+
+  @@index([eventId])
+  @@map("event_wall_posts")
+}
+
+model EventWallReply {
+  id        String   @id @default(uuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+
+  post   EventWallPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [authorId], references: [id])
+
+  @@index([postId])
+  @@map("event_wall_replies")
+}
+
+model CarpoolOffer {
+  id            String   @id @default(uuid())
+  eventId       String
+  driverId      String
+  departureCity String
+  departureAt   DateTime
+  seats         Int
+  acceptsBike   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  driver User  @relation(fields: [driverId], references: [id])
+
+  @@index([eventId])
+  @@map("carpool_offers")
 }

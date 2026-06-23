@@ -19,6 +19,7 @@ import { buddyPlugin } from './plugins/buddy.js';
 import { messagePlugin } from './plugins/message.js';
 import { partnerPlugin } from './plugins/partner.js';
 import { brandPlugin } from './plugins/brand.js';
+import { eventPlugin } from './plugins/event.js';
 import { chatPlugin } from './plugins/chat.js';
 import { moderationPlugin } from './plugins/moderation.js';
 import { queuePlugin } from './plugins/queue.js';
@@ -36,6 +37,7 @@ import { buddyRoutes } from './routes/buddy.js';
 import { messageRoutes } from './routes/message.js';
 import { partnerRoutes } from './routes/partner.js';
 import { brandRoutes } from './routes/brand.js';
+import { eventRoutes } from './routes/event.js';
 import { adminRoutes } from './routes/admin.js';
 import { moderationRoutes } from './routes/moderation.js';
 
@@ -106,6 +108,7 @@ export async function buildApp() {
   await app.register(messagePlugin);
   await app.register(partnerPlugin);
   await app.register(brandPlugin);
+  await app.register(eventPlugin);
   await app.register(moderationPlugin);
   await app.register(queuePlugin);
   await app.register(chatPlugin);
@@ -134,6 +137,7 @@ export async function buildApp() {
   await app.register(partnerRoutes, { prefix: '/partner' });
   await app.register(brandRoutes, { prefix: '/brands' });
   await app.register(adminRoutes, { prefix: '/admin' });
+  await app.register(eventRoutes, { prefix: '/events' });
   await app.register(moderationRoutes, { prefix: '/users' });
 
   return app;
