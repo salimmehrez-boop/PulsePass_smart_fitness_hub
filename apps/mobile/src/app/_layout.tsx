@@ -1,5 +1,4 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
-import { StripeProvider } from '@stripe/stripe-react-native';
 import { kineticTokens } from '@pulsepass/ui';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -12,7 +11,10 @@ import { useHealthSync } from '../hooks/useHealthSync';
 import { requestNotificationPermissions } from '../lib/notifications';
 import { setupGeofenceNotificationCategory, startGeofencing } from '../lib/geofencing';
 import { OfflineBanner } from '../components/OfflineBanner';
-import { registerBackgroundHealthSync, unregisterBackgroundHealthSync } from '../lib/backgroundSync';
+import {
+  registerBackgroundHealthSync,
+  unregisterBackgroundHealthSync,
+} from '../lib/backgroundSync';
 
 const queryClient = new QueryClient();
 
@@ -80,75 +82,91 @@ export default function RootLayout() {
   }, [router]);
 
   return (
-    <StripeProvider publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''}>
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthGuard>
           <OfflineBanner />
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="login" options={{ title: 'Connexion' }} />
-            <Stack.Screen name="register" options={{ title: 'Inscription' }} />
-            <Stack.Screen name="forgot-password" options={{ title: 'Mot de passe oublié' }} />
-            <Stack.Screen name="reset-password" options={{ title: 'Nouveau mot de passe' }} />
-            <Stack.Screen name="verify-email" options={{ title: 'Vérification email' }} />
-            <Stack.Screen name="onboarding-goals" options={{ title: 'Objectifs' }} />
-            <Stack.Screen name="onboarding-activities" options={{ title: 'Activités' }} />
-            <Stack.Screen name="onboarding-level" options={{ title: 'Niveau' }} />
-            <Stack.Screen name="onboarding-frequency" options={{ title: 'Fréquence' }} />
-            <Stack.Screen name="purchase-credits" options={{ title: 'Recharger' }} />
-            <Stack.Screen name="checkout" options={{ title: 'Paiement' }} />
-            <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
-            <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
-            <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
-            <Stack.Screen name="access-pass/[id]" options={{ title: "Pass d'accès" }} />
-            <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
-            <Stack.Screen name="partner/dashboard" options={{ title: 'Dashboard partenaire' }} />
-            <Stack.Screen name="partner/slots" options={{ title: 'Créneaux partenaire' }} />
-            <Stack.Screen name="partner/check-ins" options={{ title: 'Check-ins partenaire' }} />
-            <Stack.Screen name="partner/payouts" options={{ title: 'Versements partenaire' }} />
-            <Stack.Screen name="partner/facilities" options={{ title: 'Paramètres salles' }} />
-            <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
-            <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
-            <Stack.Screen
-              name="wearables"
-              options={{
-                title: 'Appareils connectés',
-                headerShown: true,
-                headerStyle: { backgroundColor: kineticTokens.colors.background },
-                headerTintColor: kineticTokens.colors['on-surface'],
-              }}
-            />
-            <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
-            <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
-            <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
-            <Stack.Screen
-              name="wallet-history"
-              options={{
-                title: 'Mon wallet',
-                headerShown: true,
-                headerStyle: { backgroundColor: kineticTokens.colors.background },
-                headerTintColor: kineticTokens.colors['on-surface'],
-              }}
-            />
-            <Stack.Screen
-              name="my-bookings"
-              options={{
-                title: 'Mes réservations',
-                headerShown: true,
-                headerStyle: { backgroundColor: kineticTokens.colors.background },
-                headerTintColor: kineticTokens.colors['on-surface'],
-              }}
-            />
-            <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="events/[id]/index" options={{ title: 'Événement', headerShown: false }} />
-            <Stack.Screen name="events/[id]/register" options={{ title: 'Inscription', headerShown: false }} />
-            <Stack.Screen name="events/[id]/pass" options={{ title: 'Mon Pass', headerShown: false }} />
-          </Stack>
-        </AuthGuard>
-        <StatusBar style="light" />
-      </QueryClientProvider>
-    </SafeAreaProvider>
-    </StripeProvider>
+              <Stack.Screen name="login" options={{ title: 'Connexion' }} />
+              <Stack.Screen name="register" options={{ title: 'Inscription' }} />
+              <Stack.Screen name="forgot-password" options={{ title: 'Mot de passe oublié' }} />
+              <Stack.Screen name="reset-password" options={{ title: 'Nouveau mot de passe' }} />
+              <Stack.Screen name="verify-email" options={{ title: 'Vérification email' }} />
+              <Stack.Screen name="onboarding-goals" options={{ title: 'Objectifs' }} />
+              <Stack.Screen name="onboarding-activities" options={{ title: 'Activités' }} />
+              <Stack.Screen name="onboarding-level" options={{ title: 'Niveau' }} />
+              <Stack.Screen name="onboarding-frequency" options={{ title: 'Fréquence' }} />
+              <Stack.Screen name="purchase-credits" options={{ title: 'Recharger' }} />
+              <Stack.Screen name="checkout" options={{ title: 'Paiement' }} />
+              <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
+              <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
+              <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
+              <Stack.Screen name="access-pass/[id]" options={{ title: "Pass d'accès" }} />
+              <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
+              <Stack.Screen name="partner/dashboard" options={{ title: 'Dashboard partenaire' }} />
+              <Stack.Screen name="partner/slots" options={{ title: 'Créneaux partenaire' }} />
+              <Stack.Screen name="partner/check-ins" options={{ title: 'Check-ins partenaire' }} />
+              <Stack.Screen name="partner/payouts" options={{ title: 'Versements partenaire' }} />
+              <Stack.Screen name="partner/facilities" options={{ title: 'Paramètres salles' }} />
+              <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
+              <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
+              <Stack.Screen
+                name="wearables"
+                options={{
+                  title: 'Appareils connectés',
+                  headerShown: true,
+                  headerStyle: { backgroundColor: kineticTokens.colors.background },
+                  headerTintColor: kineticTokens.colors['on-surface'],
+                }}
+              />
+              <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
+              <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
+              <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
+              <Stack.Screen
+                name="wallet-history"
+                options={{
+                  title: 'Mon wallet',
+                  headerShown: true,
+                  headerStyle: { backgroundColor: kineticTokens.colors.background },
+                  headerTintColor: kineticTokens.colors['on-surface'],
+                }}
+              />
+              <Stack.Screen
+                name="my-bookings"
+                options={{
+                  title: 'Mes réservations',
+                  headerShown: true,
+                  headerStyle: { backgroundColor: kineticTokens.colors.background },
+                  headerTintColor: kineticTokens.colors['on-surface'],
+                }}
+              />
+              <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="events/[id]/index"
+                options={{ title: 'Événement', headerShown: false }}
+              />
+              <Stack.Screen
+                name="events/[id]/register"
+                options={{ title: 'Inscription', headerShown: false }}
+              />
+              <Stack.Screen
+                name="events/[id]/pass"
+                options={{ title: 'Mon Pass', headerShown: false }}
+              />
+              <Stack.Screen
+                name="events/[id]/wall"
+                options={{ title: 'Mur communautaire', headerShown: false }}
+              />
+              <Stack.Screen
+                name="events/[id]/carpool"
+                options={{ title: 'Covoiturage', headerShown: false }}
+              />
+              <Stack.Screen name="strava" options={{ title: 'Strava', headerShown: false }} />
+            </Stack>
+          </AuthGuard>
+          <StatusBar style="light" />
+        </QueryClientProvider>
+      </SafeAreaProvider>
   );
 }

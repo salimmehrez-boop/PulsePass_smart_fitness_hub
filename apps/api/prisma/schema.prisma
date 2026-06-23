@@ -355,7 +355,7 @@ model Transaction {
   type                  TransactionType
   amount                Int
   currency              String          @default("EUR")
-  stripePaymentIntentId String?
+  cmiOrderId            String?
   bookingId             String?
   createdAt             DateTime        @default(now())
 
@@ -633,7 +633,7 @@ model EventRegistration {
   medicalDocUrl   String?
   bibNumber       String?            @unique
   waveGroup       String?
-  stripePaymentId String?
+  cmiOrderId String?
   walletPassId    String?
   checkedInAt     DateTime?
   createdAt       DateTime           @default(now())

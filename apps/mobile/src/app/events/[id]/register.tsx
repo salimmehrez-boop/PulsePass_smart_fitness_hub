@@ -12,7 +12,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Typography, kineticTokens } from '@pulsepass/ui';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useStripe, CardField } from '@stripe/stripe-react-native';
+import { WebView } from 'react-native-webview';
 import { api } from '../../../lib/api';
 import { useAuthStore } from '../../../stores/auth';
 import type { EventDetail } from './types';
@@ -32,7 +32,7 @@ interface RegistrationResult {
     status: 'PENDING_DOCUMENTS' | 'PENDING_PAYMENT' | 'CONFIRMED' | 'WAITLISTED' | 'CANCELLED';
     eventId: string;
   };
-  clientSecret: string | null;
+  paymentUrl: string | null;
 }
 
 const STEPS = ['Récapitulatif', 'Formulaire', 'Documents', 'Paiement'] as const;
@@ -48,11 +48,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
           key={i}
           style={[
             progStyles.segment,
-            i < current
-              ? progStyles.done
-              : i === current
-                ? progStyles.active
-                : progStyles.pending,
+            i < current ? progStyles.done : i === current ? progStyles.active : progStyles.pending,
           ]}
         />
       ))}
@@ -77,22 +73,39 @@ function StepSummary({ event, onNext }: { event: EventDetail; onNext: () => void
     <ScrollView contentContainerStyle={stepStyles.content}>
       <View style={stepStyles.eventCard}>
         <View style={stepStyles.eventHeader}>
-          <Typography variant="title" style={stepStyles.eventTitle}>{event.title}</Typography>
+          <Typography variant="title" style={stepStyles.eventTitle}>
+            {event.title}
+          </Typography>
           {isFull && (
             <View style={stepStyles.waitlistPill}>
-              <Typography variant="label" style={stepStyles.waitlistText}>LISTE D'ATTENTE</Typography>
+              <Typography variant="label" style={stepStyles.waitlistText}>
+                LISTE D'ATTENTE
+              </Typography>
             </View>
           )}
         </View>
 
-        <InfoRow icon="calendar-today" text={new Date(event.startAt).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
+        <InfoRow
+          icon="calendar-today"
+          text={new Date(event.startAt).toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        />
         <InfoRow icon="location-on" text={event.address} />
 
         <View style={stepStyles.divider} />
 
         <View style={stepStyles.priceRow}>
-          <Typography variant="body" style={stepStyles.priceLabel}>Frais d'inscription</Typography>
-          <Typography variant="title" style={event.price === 0 ? stepStyles.priceValueFree : stepStyles.priceValue}>
+          <Typography variant="body" style={stepStyles.priceLabel}>
+            Frais d'inscription
+          </Typography>
+          <Typography
+            variant="title"
+            style={event.price === 0 ? stepStyles.priceValueFree : stepStyles.priceValue}
+          >
             {event.price === 0 ? 'GRATUIT' : `${(event.price / 100).toFixed(2)} €`}
           </Typography>
         </View>
@@ -108,15 +121,20 @@ function StepSummary({ event, onNext }: { event: EventDetail; onNext: () => void
       </View>
 
       <View style={stepStyles.termsBox}>
-        <MaterialIcons name="info-outline" size={14} color={kineticTokens.colors['on-surface-variant']} />
+        <MaterialIcons
+          name="info-outline"
+          size={14}
+          color={kineticTokens.colors['on-surface-variant']}
+        />
         <Typography variant="body" style={stepStyles.termsText}>
-          En vous inscrivant, vous acceptez le règlement de l'événement et les conditions générales de PulsePass.
+          En vous inscrivant, vous acceptez le règlement de l'événement et les conditions générales
+          de PulsePass.
         </Typography>
       </View>
 
       <TouchableOpacity style={stepStyles.nextBtn} onPress={onNext}>
         <Typography variant="label" style={stepStyles.nextBtnText}>
-          {isFull ? 'REJOINDRE LA LISTE D\'ATTENTE' : 'CONTINUER'}
+          {isFull ? "REJOINDRE LA LISTE D'ATTENTE" : 'CONTINUER'}
         </Typography>
         <MaterialIcons name="arrow-forward" size={16} color="#000" />
       </TouchableOpacity>
@@ -127,8 +145,14 @@ function StepSummary({ event, onNext }: { event: EventDetail; onNext: () => void
 function InfoRow({ icon, text }: { icon: string; text: string }) {
   return (
     <View style={stepStyles.infoRow}>
-      <MaterialIcons name={icon as never} size={16} color={kineticTokens.colors['primary-container']} />
-      <Typography variant="body" style={stepStyles.infoText}>{text}</Typography>
+      <MaterialIcons
+        name={icon as never}
+        size={16}
+        color={kineticTokens.colors['primary-container']}
+      />
+      <Typography variant="body" style={stepStyles.infoText}>
+        {text}
+      </Typography>
     </View>
   );
 }
@@ -157,7 +181,9 @@ function StepForm({
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>
-      <Typography variant="title" style={stepStyles.stepTitle}>Informations complémentaires</Typography>
+      <Typography variant="title" style={stepStyles.stepTitle}>
+        Informations complémentaires
+      </Typography>
       <Typography variant="body" style={stepStyles.stepSubtitle}>
         L'organisateur a besoin de ces informations pour votre inscription.
       </Typography>
@@ -165,7 +191,8 @@ function StepForm({
       {fields.map(field => (
         <View key={field.key} style={stepStyles.fieldGroup}>
           <Typography variant="label" style={stepStyles.fieldLabel}>
-            {field.label.toUpperCase()}{field.required ? ' *' : ''}
+            {field.label.toUpperCase()}
+            {field.required ? ' *' : ''}
           </Typography>
           <TextInput
             style={stepStyles.input}
@@ -181,14 +208,18 @@ function StepForm({
       <View style={stepStyles.navRow}>
         <TouchableOpacity style={stepStyles.backBtn} onPress={onBack}>
           <MaterialIcons name="arrow-back" size={16} color={kineticTokens.colors['on-surface']} />
-          <Typography variant="label" style={stepStyles.backBtnText}>RETOUR</Typography>
+          <Typography variant="label" style={stepStyles.backBtnText}>
+            RETOUR
+          </Typography>
         </TouchableOpacity>
         <TouchableOpacity
           style={[stepStyles.nextBtn, !canContinue && stepStyles.nextBtnDisabled]}
           onPress={onNext}
           disabled={!canContinue}
         >
-          <Typography variant="label" style={stepStyles.nextBtnText}>CONTINUER</Typography>
+          <Typography variant="label" style={stepStyles.nextBtnText}>
+            CONTINUER
+          </Typography>
           <MaterialIcons name="arrow-forward" size={16} color="#000" />
         </TouchableOpacity>
       </View>
@@ -218,15 +249,23 @@ function StepDocuments({
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>
-      <Typography variant="title" style={stepStyles.stepTitle}>Certificat médical</Typography>
+      <Typography variant="title" style={stepStyles.stepTitle}>
+        Certificat médical
+      </Typography>
       <Typography variant="body" style={stepStyles.stepSubtitle}>
-        Cet événement requiert un certificat médical de non contre-indication à la pratique sportive de compétition, daté de moins de 3 mois.
+        Cet événement requiert un certificat médical de non contre-indication à la pratique sportive
+        de compétition, daté de moins de 3 mois.
       </Typography>
 
       <View style={stepStyles.docCard}>
-        <MaterialIcons name="description" size={40} color={kineticTokens.colors['primary-container']} />
+        <MaterialIcons
+          name="description"
+          size={40}
+          color={kineticTokens.colors['primary-container']}
+        />
         <Typography variant="body" style={stepStyles.docText}>
-          Apportez votre certificat médical original le jour de l'événement lors du retrait de votre dossard.
+          Apportez votre certificat médical original le jour de l'événement lors du retrait de votre
+          dossard.
         </Typography>
         <Typography variant="label" style={stepStyles.docSub}>
           L'upload numérique sera disponible dans une prochaine version.
@@ -245,14 +284,18 @@ function StepDocuments({
       <View style={stepStyles.navRow}>
         <TouchableOpacity style={stepStyles.backBtn} onPress={onBack}>
           <MaterialIcons name="arrow-back" size={16} color={kineticTokens.colors['on-surface']} />
-          <Typography variant="label" style={stepStyles.backBtnText}>RETOUR</Typography>
+          <Typography variant="label" style={stepStyles.backBtnText}>
+            RETOUR
+          </Typography>
         </TouchableOpacity>
         <TouchableOpacity
           style={[stepStyles.nextBtn, !confirmed && stepStyles.nextBtnDisabled]}
           onPress={onNext}
           disabled={!confirmed}
         >
-          <Typography variant="label" style={stepStyles.nextBtnText}>CONTINUER</Typography>
+          <Typography variant="label" style={stepStyles.nextBtnText}>
+            CONTINUER
+          </Typography>
           <MaterialIcons name="arrow-forward" size={16} color="#000" />
         </TouchableOpacity>
       </View>
@@ -273,35 +316,24 @@ function StepPayment({
   onBack: () => void;
   onSuccess: (result: RegistrationResult) => void;
 }) {
-  const { confirmPayment } = useStripe();
   const [submitting, setSubmitting] = useState(false);
-  const [cardComplete, setCardComplete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
+  const [pendingResult, setPendingResult] = useState<RegistrationResult | null>(null);
 
   const handleSubmit = useCallback(async () => {
     setSubmitting(true);
     setError(null);
     try {
-      // 1. Create registration
-      const result = (await api.post(`/events/${event.id}/register`, { formAnswers })) as RegistrationResult;
+      const result = (await api.post(`/events/${event.id}/register`, {
+        formAnswers,
+      })) as RegistrationResult;
 
-      // 2. If paid and clientSecret available, confirm with Stripe
-      if (result.registration.status === 'PENDING_PAYMENT' && result.clientSecret) {
-        const { error: stripeError } = await confirmPayment(result.clientSecret, {
-          paymentMethodType: 'Card',
-        });
-        if (stripeError) {
-          setError(stripeError.message ?? 'Erreur de paiement.');
-          // Cancel / keep as PENDING_PAYMENT in backend for retry
-          setSubmitting(false);
-          return;
-        }
-
-        // 3. Confirm payment on backend
-        await api.post(
-          `/events/${event.id}/registrations/${result.registration.id}/confirm-payment`,
-          { stripePaymentIntentId: result.clientSecret.split('_secret_')[0] }
-        );
+      if (result.registration.status === 'PENDING_PAYMENT' && result.paymentUrl) {
+        setPendingResult(result);
+        setPaymentUrl(result.paymentUrl);
+        setSubmitting(false);
+        return;
       }
 
       onSuccess(result);
@@ -310,9 +342,44 @@ function StepPayment({
       setError(msg);
       setSubmitting(false);
     }
-  }, [event.id, formAnswers, confirmPayment, onSuccess]);
+  }, [event.id, formAnswers, onSuccess]);
 
   const isFree = event.price === 0;
+
+  // CMI WebView payment flow
+  if (paymentUrl && pendingResult) {
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={stepStyles.webviewHeader}>
+          <TouchableOpacity
+            onPress={() => {
+              setPaymentUrl(null);
+              setPendingResult(null);
+              setError('Paiement annulé.');
+            }}
+          >
+            <MaterialIcons name="close" size={22} color={kineticTokens.colors['on-surface']} />
+          </TouchableOpacity>
+          <Typography variant="label" style={stepStyles.webviewTitle}>
+            PAIEMENT SÉCURISÉ CMI
+          </Typography>
+          <View style={{ width: 22 }} />
+        </View>
+        <WebView
+          source={{ uri: paymentUrl }}
+          onNavigationStateChange={navState => {
+            if (navState.url.includes('/cmi/ok')) {
+              onSuccess(pendingResult);
+            } else if (navState.url.includes('/cmi/fail')) {
+              setError('Paiement refusé. Veuillez réessayer.');
+              setPaymentUrl(null);
+              setPendingResult(null);
+            }
+          }}
+        />
+      </View>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>
@@ -322,60 +389,63 @@ function StepPayment({
 
       <View style={stepStyles.summaryCard}>
         <View style={stepStyles.summaryRow}>
-          <Typography variant="body" style={stepStyles.summaryLabel}>Événement</Typography>
-          <Typography variant="label" style={stepStyles.summaryValue} numberOfLines={1}>{event.title}</Typography>
+          <Typography variant="body" style={stepStyles.summaryLabel}>
+            Événement
+          </Typography>
+          <Typography variant="label" style={stepStyles.summaryValue} numberOfLines={1}>
+            {event.title}
+          </Typography>
         </View>
         <View style={stepStyles.summaryRow}>
-          <Typography variant="body" style={stepStyles.summaryLabel}>Frais</Typography>
-          <Typography variant="label" style={[stepStyles.summaryValue, isFree && { color: '#297E2D' }]}>
-            {isFree ? 'GRATUIT' : `${(event.price / 100).toFixed(2)} €`}
+          <Typography variant="body" style={stepStyles.summaryLabel}>
+            Frais
+          </Typography>
+          <Typography
+            variant="label"
+            style={[stepStyles.summaryValue, isFree && { color: '#297E2D' }]}
+          >
+            {isFree ? 'GRATUIT' : `${(event.price / 100).toFixed(2)} MAD`}
           </Typography>
         </View>
       </View>
 
       {!isFree && (
-        <View style={stepStyles.cardFieldWrapper}>
-          <Typography variant="label" style={stepStyles.fieldLabel}>CARTE DE PAIEMENT</Typography>
-          <CardField
-            postalCodeEnabled={false}
-            style={stepStyles.cardField}
-            cardStyle={{
-              backgroundColor: kineticTokens.colors['surface-container'],
-              textColor: kineticTokens.colors['on-surface'],
-              placeholderColor: kineticTokens.colors['on-surface-variant'],
-              borderColor: kineticTokens.colors['surface-container-high'],
-              borderRadius: 8,
-              borderWidth: 1,
-              fontSize: 16,
-            }}
-            onCardChange={details => setCardComplete(details.complete)}
-          />
+        <View style={stepStyles.cmiInfoBox}>
+          <MaterialIcons name="lock" size={16} color={kineticTokens.colors['primary-container']} />
+          <Typography variant="body" style={stepStyles.cmiInfoText}>
+            Vous serez redirigé vers la plateforme de paiement sécurisé CMI (carte bancaire
+            marocaine).
+          </Typography>
         </View>
       )}
 
       {error && (
         <View style={stepStyles.errorBox}>
           <MaterialIcons name="error-outline" size={16} color={kineticTokens.colors.error} />
-          <Typography variant="body" style={stepStyles.errorText}>{error}</Typography>
+          <Typography variant="body" style={stepStyles.errorText}>
+            {error}
+          </Typography>
         </View>
       )}
 
       <View style={stepStyles.navRow}>
         <TouchableOpacity style={stepStyles.backBtn} onPress={onBack} disabled={submitting}>
           <MaterialIcons name="arrow-back" size={16} color={kineticTokens.colors['on-surface']} />
-          <Typography variant="label" style={stepStyles.backBtnText}>RETOUR</Typography>
+          <Typography variant="label" style={stepStyles.backBtnText}>
+            RETOUR
+          </Typography>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[stepStyles.nextBtn, (!isFree && !cardComplete) && stepStyles.nextBtnDisabled]}
+          style={stepStyles.nextBtn}
           onPress={handleSubmit}
-          disabled={submitting || (!isFree && !cardComplete)}
+          disabled={submitting}
         >
           {submitting ? (
             <ActivityIndicator size="small" color="#000" />
           ) : (
             <>
               <Typography variant="label" style={stepStyles.nextBtnText}>
-                {isFree ? 'CONFIRMER' : 'PAYER'}
+                {isFree ? 'CONFIRMER' : 'PAYER AVEC CMI'}
               </Typography>
               <MaterialIcons name="check" size={16} color="#000" />
             </>
@@ -413,7 +483,11 @@ function SuccessScreen({
       </View>
 
       <Typography variant="headline" style={successStyles.title}>
-        {isWaitlisted ? 'Sur liste d\'attente' : isPendingDocs ? 'Inscription en attente' : 'Inscription confirmée !'}
+        {isWaitlisted
+          ? "Sur liste d'attente"
+          : isPendingDocs
+            ? 'Inscription en attente'
+            : 'Inscription confirmée !'}
       </Typography>
 
       <Typography variant="body" style={successStyles.subtitle}>
@@ -430,22 +504,44 @@ function SuccessScreen({
           onPress={() => router.replace(`/events/${eventId}/pass` as never)}
         >
           <MaterialIcons name="qr-code" size={18} color="#000" />
-          <Typography variant="label" style={successStyles.passBtnText}>VOIR MON PASS</Typography>
+          <Typography variant="label" style={successStyles.passBtnText}>
+            VOIR MON PASS
+          </Typography>
         </TouchableOpacity>
       )}
 
       <TouchableOpacity style={successStyles.btn} onPress={onClose}>
-        <Typography variant="label" style={successStyles.btnText}>RETOUR À L'ÉVÉNEMENT</Typography>
+        <Typography variant="label" style={successStyles.btnText}>
+          RETOUR À L'ÉVÉNEMENT
+        </Typography>
       </TouchableOpacity>
     </View>
   );
 }
 
 const successStyles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 20, backgroundColor: kineticTokens.colors.background },
-  iconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: kineticTokens.colors['surface-container'], alignItems: 'center', justifyContent: 'center' },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+    gap: 20,
+    backgroundColor: kineticTokens.colors.background,
+  },
+  iconWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: kineticTokens.colors['surface-container'],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: { color: kineticTokens.colors['on-surface'], textAlign: 'center', fontSize: 22 },
-  subtitle: { color: kineticTokens.colors['on-surface-variant'], textAlign: 'center', lineHeight: 22 },
+  subtitle: {
+    color: kineticTokens.colors['on-surface-variant'],
+    textAlign: 'center',
+    lineHeight: 22,
+  },
   passBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -458,8 +554,20 @@ const successStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   passBtnText: { color: '#000', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
-  btn: { marginTop: 4, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 8, borderWidth: 1, borderColor: kineticTokens.colors['surface-container-high'] },
-  btnText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
+  btn: {
+    marginTop: 4,
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: kineticTokens.colors['surface-container-high'],
+  },
+  btnText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
 });
 
 // ─── Main Screen ─────────────────────────────────────────────────────────────
@@ -477,16 +585,22 @@ export default function RegisterScreen() {
   const [result, setResult] = useState<RegistrationResult | null>(null);
 
   useEffect(() => {
-    if (!isAuthenticated) { router.replace('/login'); return; }
+    if (!isAuthenticated) {
+      router.replace('/login');
+      return;
+    }
     if (!id) return;
     (api.get(`/events/${id}`) as Promise<EventDetail>)
       .then(setEvent)
-      .catch(() => Alert.alert('Erreur', 'Impossible de charger l\'événement.'))
+      .catch(() => Alert.alert('Erreur', "Impossible de charger l'événement."))
       .finally(() => setLoading(false));
   }, [id, isAuthenticated, router]);
 
-  const customFields: CustomField[] = Array.isArray((event as EventDetail & { customFormFields?: unknown })?.customFormFields)
-    ? ((event as EventDetail & { customFormFields?: unknown[] })?.customFormFields ?? []) as CustomField[]
+  const customFields: CustomField[] = Array.isArray(
+    (event as EventDetail & { customFormFields?: unknown })?.customFormFields
+  )
+    ? (((event as EventDetail & { customFormFields?: unknown[] })?.customFormFields ??
+        []) as CustomField[])
     : [];
 
   const visibleSteps = STEPS.filter((_, i) => {
@@ -502,11 +616,20 @@ export default function RegisterScreen() {
 
   const next = useCallback(() => {
     if (step === 0) {
-      if (customFields.length > 0) { setStep(1); return; }
-      if (event?.requiresMedical) { setStep(2); return; }
+      if (customFields.length > 0) {
+        setStep(1);
+        return;
+      }
+      if (event?.requiresMedical) {
+        setStep(2);
+        return;
+      }
       setStep(3);
     } else if (step === 1) {
-      if (event?.requiresMedical) { setStep(2); return; }
+      if (event?.requiresMedical) {
+        setStep(2);
+        return;
+      }
       setStep(3);
     } else if (step === 2) {
       setStep(3);
@@ -515,11 +638,20 @@ export default function RegisterScreen() {
 
   const back = useCallback(() => {
     if (step === 3) {
-      if (event?.requiresMedical) { setStep(2); return; }
-      if (customFields.length > 0) { setStep(1); return; }
+      if (event?.requiresMedical) {
+        setStep(2);
+        return;
+      }
+      if (customFields.length > 0) {
+        setStep(1);
+        return;
+      }
       setStep(0);
     } else if (step === 2) {
-      if (customFields.length > 0) { setStep(1); return; }
+      if (customFields.length > 0) {
+        setStep(1);
+        return;
+      }
       setStep(0);
     } else if (step === 1) {
       setStep(0);
@@ -539,7 +671,9 @@ export default function RegisterScreen() {
   if (!event) {
     return (
       <View style={styles.centered}>
-        <Typography variant="body" style={{ color: kineticTokens.colors['on-surface-variant'] }}>Événement introuvable.</Typography>
+        <Typography variant="body" style={{ color: kineticTokens.colors['on-surface-variant'] }}>
+          Événement introuvable.
+        </Typography>
       </View>
     );
   }
@@ -552,7 +686,10 @@ export default function RegisterScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerBack} onPress={() => (step === 0 ? router.back() : back())}>
+        <TouchableOpacity
+          style={styles.headerBack}
+          onPress={() => (step === 0 ? router.back() : back())}
+        >
           <MaterialIcons name="close" size={22} color={kineticTokens.colors['on-surface']} />
         </TouchableOpacity>
         <Typography variant="label" style={styles.headerTitle}>
@@ -585,12 +722,7 @@ export default function RegisterScreen() {
         />
       )}
       {step === 3 && (
-        <StepPayment
-          event={event}
-          formAnswers={formAnswers}
-          onBack={back}
-          onSuccess={setResult}
-        />
+        <StepPayment event={event} formAnswers={formAnswers} onBack={back} onSuccess={setResult} />
       )}
     </View>
   );
@@ -600,7 +732,12 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: kineticTokens.colors.background },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: kineticTokens.colors.background },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: kineticTokens.colors.background,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -612,7 +749,12 @@ const styles = StyleSheet.create({
     borderBottomColor: kineticTokens.colors['surface-container-high'],
   },
   headerBack: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: kineticTokens.colors['on-surface'], fontSize: 13, fontWeight: '700', letterSpacing: 1 },
+  headerTitle: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
   headerStep: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12 },
 });
 
@@ -629,9 +771,24 @@ const stepStyles = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
-  eventHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
-  eventTitle: { flex: 1, color: kineticTokens.colors['on-surface'], fontSize: 16, fontWeight: '700' },
-  waitlistPill: { backgroundColor: '#0072EE', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9999 },
+  eventHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  eventTitle: {
+    flex: 1,
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  waitlistPill: {
+    backgroundColor: '#0072EE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
   waitlistText: { color: '#fff', fontSize: 8, fontWeight: '800', letterSpacing: 0.5 },
   infoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   infoText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 13, flex: 1 },
@@ -653,7 +810,12 @@ const stepStyles = StyleSheet.create({
   alertText: { color: '#FF6B42', fontSize: 12, fontWeight: '700', flex: 1 },
 
   termsBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  termsText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12, flex: 1, lineHeight: 18 },
+  termsText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 12,
+    flex: 1,
+    lineHeight: 18,
+  },
 
   navRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
   backBtn: {
@@ -668,7 +830,12 @@ const stepStyles = StyleSheet.create({
     borderColor: kineticTokens.colors['surface-container-high'],
     paddingVertical: 16,
   },
-  backBtnText: { color: kineticTokens.colors['on-surface'], fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  backBtnText: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
   nextBtn: {
     flex: 2,
     flexDirection: 'row',
@@ -683,7 +850,12 @@ const stepStyles = StyleSheet.create({
   nextBtnText: { color: '#000', fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
 
   fieldGroup: { gap: 6 },
-  fieldLabel: { color: kineticTokens.colors['on-surface-variant'], fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  fieldLabel: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
   input: {
     backgroundColor: kineticTokens.colors['surface-container'],
     borderRadius: 8,
@@ -704,8 +876,17 @@ const stepStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  docText: { color: kineticTokens.colors['on-surface-variant'], textAlign: 'center', lineHeight: 22 },
-  docSub: { color: kineticTokens.colors['on-surface-variant'], fontSize: 10, textAlign: 'center', letterSpacing: 0.5 },
+  docText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  docSub: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 10,
+    textAlign: 'center',
+    letterSpacing: 0.5,
+  },
 
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   checkbox: {
@@ -718,7 +899,10 @@ const stepStyles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 1,
   },
-  checkboxChecked: { backgroundColor: kineticTokens.colors['primary-container'], borderColor: kineticTokens.colors['primary-container'] },
+  checkboxChecked: {
+    backgroundColor: kineticTokens.colors['primary-container'],
+    borderColor: kineticTokens.colors['primary-container'],
+  },
   checkText: { flex: 1, color: kineticTokens.colors['on-surface'], fontSize: 14, lineHeight: 20 },
 
   summaryCard: {
@@ -731,10 +915,47 @@ const stepStyles = StyleSheet.create({
   },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   summaryLabel: { color: kineticTokens.colors['on-surface-variant'], fontSize: 14 },
-  summaryValue: { color: kineticTokens.colors['on-surface'], fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
+  summaryValue: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
 
-  cardFieldWrapper: { gap: 8 },
-  cardField: { height: 52, marginTop: 4 },
+  cmiInfoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: 'rgba(0,114,238,0.08)',
+    borderRadius: 6,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(0,114,238,0.2)',
+  },
+  cmiInfoText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 13,
+    flex: 1,
+    lineHeight: 18,
+  },
+
+  webviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === 'ios' ? 56 : 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: kineticTokens.colors['surface-container-high'],
+    backgroundColor: kineticTokens.colors.background,
+  },
+  webviewTitle: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
 
   errorBox: {
     flexDirection: 'row',

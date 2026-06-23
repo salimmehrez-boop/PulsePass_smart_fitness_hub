@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, ScrollView, View, Platform } from 'react-native';
 import { Button, Typography, Card, kineticTokens } from '@pulsepass/ui';
+import { WebView } from 'react-native-webview';
 import {
   createPurchaseIntent,
   simulatePurchase,
@@ -10,11 +11,6 @@ import {
 } from '../../lib/auth';
 import { useWalletStore } from '../../stores/wallet';
 
-let StripePaymentSheet: typeof import('@stripe/stripe-react-native') | null = null;
-if (Platform.OS !== 'web') {
-  StripePaymentSheet = require('@stripe/stripe-react-native');
-}
-
 export default function CheckoutScreen() {
   const router = useRouter();
   const { packageId } = useLocalSearchParams<{ packageId: string }>();
@@ -22,7 +18,7 @@ export default function CheckoutScreen() {
   const [pkg, setPkg] = useState<CreditPackage | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!packageId) {
@@ -42,25 +38,22 @@ export default function CheckoutScreen() {
       .catch(() => setError('Impossible de charger le forfait.'));
   }, [packageId]);
 
-  async function preparePayment() {
+  async function handlePay() {
     if (!packageId) return;
     setError(null);
     setIsLoading(true);
 
     try {
-      const intent = await createPurchaseIntent(packageId);
-      setClientSecret(intent.clientSecret);
-
-      if (Platform.OS !== 'web' && StripePaymentSheet) {
-        const { error: initError } = await StripePaymentSheet.initPaymentSheet({
-          paymentIntentClientSecret: intent.clientSecret,
-          merchantDisplayName: 'PulsePass',
-        });
-
-        if (initError) {
-          setError(initError.message);
-        }
+      if (process.env.NODE_ENV !== 'production') {
+        // Dev simulation — no CMI redirect needed
+        const wallet = await simulatePurchase(packageId);
+        setBalance(wallet.balance);
+        router.replace('/purchase-success');
+        return;
       }
+
+      const intent = await createPurchaseIntent(packageId);
+      setPaymentUrl(intent.paymentUrl);
     } catch {
       setError('Impossible de préparer le paiement.');
     } finally {
@@ -68,34 +61,44 @@ export default function CheckoutScreen() {
     }
   }
 
-  async function handlePay() {
-    if (!packageId) return;
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      if (Platform.OS === 'web' || !clientSecret || !StripePaymentSheet) {
-        const wallet = await simulatePurchase(packageId);
-        setBalance(wallet.balance);
-        router.replace('/purchase-success');
-        return;
-      }
-
-      const { error: paymentError } = await StripePaymentSheet.presentPaymentSheet();
-
-      if (paymentError) {
-        setError(paymentError.message);
-        setIsLoading(false);
-        return;
-      }
-
-      const wallet = await simulatePurchase(packageId);
-      setBalance(wallet.balance);
-      router.replace('/purchase-success');
-    } catch {
-      setError('Le paiement a échoué.');
-      setIsLoading(false);
-    }
+  // CMI WebView payment page
+  if (paymentUrl) {
+    return (
+      <View style={{ flex: 1, backgroundColor: kineticTokens.colors.background }}>
+        <View style={styles.webviewHeader}>
+          <Button
+            title="Annuler"
+            onPress={() => {
+              setPaymentUrl(null);
+              setError('Paiement annulé.');
+            }}
+            variant="ghost"
+          />
+          <Typography variant="label" style={styles.webviewTitle}>
+            PAIEMENT CMI
+          </Typography>
+          <View style={{ width: 80 }} />
+        </View>
+        <WebView
+          source={{ uri: paymentUrl }}
+          onNavigationStateChange={async navState => {
+            if (navState.url.includes('/cmi/ok')) {
+              // CMI callback already updated the DB; refresh wallet balance via simulate
+              try {
+                const wallet = await simulatePurchase(packageId ?? '');
+                setBalance(wallet.balance);
+              } catch {
+                // balance will sync on next app open
+              }
+              router.replace('/purchase-success');
+            } else if (navState.url.includes('/cmi/fail')) {
+              setPaymentUrl(null);
+              setError('Paiement refusé. Veuillez réessayer.');
+            }
+          }}
+        />
+      </View>
+    );
   }
 
   if (!pkg) {
@@ -126,17 +129,13 @@ export default function CheckoutScreen() {
         </Typography>
       </Card>
 
-      {!clientSecret && (
-        <Button title="Préparer le paiement" onPress={preparePayment} loading={isLoading} />
-      )}
-
-      {clientSecret && <Button title="Payer" onPress={handlePay} loading={isLoading} />}
-
       {error && (
         <Typography variant="caption" color={kineticTokens.colors.error}>
           {error}
         </Typography>
       )}
+
+      <Button title="Payer avec CMI" onPress={handlePay} loading={isLoading} />
 
       <Button title="Annuler" onPress={() => router.back()} variant="ghost" />
     </ScrollView>
@@ -156,5 +155,21 @@ const styles = StyleSheet.create({
   },
   summary: {
     gap: kineticTokens.spacing.sm,
+  },
+  webviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === 'ios' ? 56 : 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: kineticTokens.colors['surface-container-high'],
+  },
+  webviewTitle: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
   },
 });

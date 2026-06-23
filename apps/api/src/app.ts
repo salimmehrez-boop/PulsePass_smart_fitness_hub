@@ -37,6 +37,7 @@ import { carpoolPlugin } from './plugins/carpool.js';
 import { stravaPlugin } from './plugins/strava.js';
 import { tournamentPlugin } from './plugins/tournament.js';
 import { trainingPackPlugin } from './plugins/trainingPack.js';
+import { cmiPlugin } from './plugins/cmi.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { oauthRoutes } from './routes/oauth.js';
@@ -61,6 +62,7 @@ import { carpoolRoutes } from './routes/carpool.js';
 import { stravaRoutes } from './routes/strava.js';
 import { tournamentRoutes } from './routes/tournament.js';
 import { trainingPackRoutes } from './routes/trainingPack.js';
+import { cmiRoutes } from './routes/cmi.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -121,6 +123,7 @@ export async function buildApp() {
 
   await app.register(prismaPlugin);
   await app.register(authPlugin);
+  await app.register(cmiPlugin);
   await app.register(fitnessProfilePlugin);
   await app.register(wearablePlugin);
   await app.register(walletPlugin);
@@ -177,6 +180,7 @@ export async function buildApp() {
   await app.register(stravaRoutes, { prefix: '/strava' });
   await app.register(tournamentRoutes, { prefix: '/tournaments' });
   await app.register(trainingPackRoutes, { prefix: '/events' });
+  await app.register(cmiRoutes, { prefix: '/cmi' });
 
   return app;
 }

@@ -9,8 +9,5 @@ declare module 'fastify' {
 }
 
 export const registrationPlugin = fp(async (app: FastifyInstance) => {
-  app.decorate(
-    'registrationService',
-    createRegistrationService(app.prisma, app.stripe, app.io)
-  );
-});
+  app.decorate('registrationService', createRegistrationService(app.prisma, app.cmiService, app.io));
+}, { dependencies: ['prismaPlugin', 'cmiPlugin'] });

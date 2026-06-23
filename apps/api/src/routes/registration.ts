@@ -23,13 +23,7 @@ const registerSchema = z.object({
 
 const updateSchema = z.object({
   status: z
-    .enum([
-      'PENDING_DOCUMENTS',
-      'PENDING_PAYMENT',
-      'CONFIRMED',
-      'WAITLISTED',
-      'CANCELLED',
-    ])
+    .enum(['PENDING_DOCUMENTS', 'PENDING_PAYMENT', 'CONFIRMED', 'WAITLISTED', 'CANCELLED'])
     .optional(),
   bibNumber: z.string().max(20).optional(),
   waveGroup: z.string().max(50).optional(),
@@ -37,7 +31,7 @@ const updateSchema = z.object({
 });
 
 const confirmPaymentSchema = z.object({
-  stripePaymentIntentId: z.string().min(1),
+  cmiOrderId: z.string().min(1),
 });
 
 export async function registrationRoutes(app: FastifyInstance) {
@@ -111,11 +105,11 @@ export async function registrationRoutes(app: FastifyInstance) {
   // POST /events/:eventId/registrations/:regId/confirm-payment
   app.post('/:eventId/registrations/:regId/confirm-payment', auth, async (req, reply) => {
     const { regId } = req.params as { eventId: string; regId: string };
-    const { stripePaymentIntentId } = confirmPaymentSchema.parse(req.body);
+    const { cmiOrderId } = confirmPaymentSchema.parse(req.body);
     const userId = (req.user as { sub: string }).sub;
 
     try {
-      const reg = await svc.confirmPayment(userId, regId, stripePaymentIntentId);
+      const reg = await svc.confirmPayment(userId, regId, cmiOrderId);
       return reply.status(200).send(reg);
     } catch (e) {
       return handleRegistrationError(e, reply);

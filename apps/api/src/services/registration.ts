@@ -1,6 +1,7 @@
+import crypto from 'crypto';
 import { type PrismaClient, type RegistrationStatus } from '@prisma/client';
 import type { Server as SocketServer } from 'socket.io';
-import type Stripe from 'stripe';
+import type { CmiService } from './cmi.js';
 import { emitPlacesUpdate } from './event.js';
 
 export class RegistrationError extends Error {
@@ -33,7 +34,7 @@ function formatRegistration(reg: {
   medicalDocUrl: string | null;
   bibNumber: string | null;
   waveGroup: string | null;
-  stripePaymentId: string | null;
+  cmiOrderId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }) {
@@ -46,7 +47,7 @@ function formatRegistration(reg: {
     medicalDocUrl: reg.medicalDocUrl,
     bibNumber: reg.bibNumber,
     waveGroup: reg.waveGroup,
-    stripePaymentId: reg.stripePaymentId,
+    cmiOrderId: reg.cmiOrderId,
     createdAt: reg.createdAt,
     updatedAt: reg.updatedAt,
   };
@@ -54,7 +55,7 @@ function formatRegistration(reg: {
 
 export function createRegistrationService(
   prisma: PrismaClient,
-  stripe: Stripe | null,
+  cmi: CmiService,
   io: SocketServer | null
 ) {
   async function register(userId: string, eventId: string, input: RegisterInput) {
@@ -90,35 +91,26 @@ export function createRegistrationService(
           formAnswers: (input.formAnswers ?? {}) as object,
         },
       });
-      return { registration: formatRegistration(reg), clientSecret: null };
+      return { registration: formatRegistration(reg), paymentUrl: null };
     }
 
     // Determine initial status
     let initialStatus: RegistrationStatus;
-    let clientSecret: string | null = null;
-    let stripePaymentId: string | null = null;
+    let paymentUrl: string | null = null;
+    let cmiOrderId: string | null = null;
 
     if (event.requiresMedical) {
       initialStatus = 'PENDING_DOCUMENTS';
     } else if (event.price > 0) {
       initialStatus = 'PENDING_PAYMENT';
-      if (stripe) {
-        const pi = await stripe.paymentIntents.create({
-          amount: event.price,
-          currency: 'eur',
-          automatic_payment_methods: { enabled: true },
-          metadata: { eventId, userId },
-        });
-        clientSecret = pi.client_secret;
-        stripePaymentId = pi.id;
-      }
+      cmiOrderId = crypto.randomUUID();
+      paymentUrl = cmi.getPaymentUrl(cmiOrderId);
     } else {
       initialStatus = 'CONFIRMED';
     }
 
     const willBeFull = event.registeredCount + 1 >= event.capacity;
 
-    // Create registration + update event atomically when confirmed
     const reg = await prisma.$transaction(async tx => {
       const created = await tx.eventRegistration.create({
         data: {
@@ -126,7 +118,7 @@ export function createRegistrationService(
           userId,
           status: initialStatus,
           formAnswers: (input.formAnswers ?? {}) as object,
-          stripePaymentId,
+          cmiOrderId,
         },
       });
 
@@ -143,7 +135,6 @@ export function createRegistrationService(
       return created;
     });
 
-    // Emit real-time update after confirming
     if (initialStatus === 'CONFIRMED' && io) {
       emitPlacesUpdate(io, {
         id: eventId,
@@ -153,7 +144,7 @@ export function createRegistrationService(
       });
     }
 
-    return { registration: formatRegistration(reg), clientSecret };
+    return { registration: formatRegistration(reg), paymentUrl };
   }
 
   async function getMyRegistration(userId: string, eventId: string) {
@@ -177,14 +168,16 @@ export function createRegistrationService(
     const wasConfirmed = reg.status === 'CONFIRMED';
 
     await prisma.$transaction(async tx => {
-      await tx.eventRegistration.update({ where: { id: registrationId }, data: { status: 'CANCELLED' } });
+      await tx.eventRegistration.update({
+        where: { id: registrationId },
+        data: { status: 'CANCELLED' },
+      });
 
       if (wasConfirmed) {
         const event = await tx.event.update({
           where: { id: reg.eventId },
           data: {
             registeredCount: { decrement: 1 },
-            // Reopen if was FULL
             status: 'PUBLISHED',
           },
         });
@@ -201,12 +194,7 @@ export function createRegistrationService(
     });
   }
 
-  async function listRegistrations(
-    userId: string,
-    eventId: string,
-    isAdmin: boolean
-  ) {
-    // Only organizer or admin can list all registrations
+  async function listRegistrations(userId: string, eventId: string, isAdmin: boolean) {
     if (!isAdmin) {
       const event = await prisma.event.findUnique({ where: { id: eventId } });
       if (!event) throw new RegistrationError('Événement introuvable.', 'NOT_FOUND');
@@ -217,18 +205,18 @@ export function createRegistrationService(
 
     const regs = await prisma.eventRegistration.findMany({
       where: { eventId },
-      include: { user: { select: { id: true, email: true, firstName: true, lastName: true, avatarUrl: true } } },
+      include: {
+        user: {
+          select: { id: true, email: true, firstName: true, lastName: true, avatarUrl: true },
+        },
+      },
       orderBy: { createdAt: 'asc' },
     });
 
     return regs.map(r => ({ ...formatRegistration(r), user: r.user }));
   }
 
-  async function confirmPayment(
-    userId: string,
-    registrationId: string,
-    stripePaymentIntentId: string
-  ) {
+  async function confirmPayment(userId: string, registrationId: string, cmiOrderId: string) {
     const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
     if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
     if (reg.userId !== userId) throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
@@ -244,7 +232,7 @@ export function createRegistrationService(
     await prisma.$transaction(async tx => {
       await tx.eventRegistration.update({
         where: { id: registrationId },
-        data: { status: 'CONFIRMED', stripePaymentId: stripePaymentIntentId },
+        data: { status: 'CONFIRMED', cmiOrderId },
       });
 
       await tx.event.update({
@@ -295,7 +283,14 @@ export function createRegistrationService(
     return formatRegistration(updated);
   }
 
-  return { register, getMyRegistration, cancelRegistration, listRegistrations, confirmPayment, updateRegistration };
+  return {
+    register,
+    getMyRegistration,
+    cancelRegistration,
+    listRegistrations,
+    confirmPayment,
+    updateRegistration,
+  };
 }
 
 export type RegistrationService = ReturnType<typeof createRegistrationService>;

@@ -1,5 +1,6 @@
 import type { PrismaClient, TransactionType } from '@prisma/client';
-import Stripe from 'stripe';
+import type { CmiService } from './cmi.js';
+import crypto from 'crypto';
 
 export interface WalletResponse {
   balance: number;
@@ -15,11 +16,10 @@ export interface TransactionResponse {
 
 export interface PurchaseInput {
   packageId: string;
-  paymentMethodId?: string;
 }
 
 export interface PurchaseResponse {
-  clientSecret: string;
+  paymentUrl: string;
   packageId: string;
 }
 
@@ -32,19 +32,19 @@ export interface CreditPackage {
 }
 
 export const CREDIT_PACKAGES: CreditPackage[] = [
-  { id: 'starter', credits: 10, price: 1500, currency: 'eur', bonusCredits: 0 },
-  { id: 'regular', credits: 25, price: 3000, currency: 'eur', bonusCredits: 5 },
-  { id: 'premium', credits: 60, price: 6000, currency: 'eur', bonusCredits: 15 },
+  { id: 'starter', credits: 10, price: 15000, currency: 'mad', bonusCredits: 0 },
+  { id: 'regular', credits: 25, price: 30000, currency: 'mad', bonusCredits: 5 },
+  { id: 'premium', credits: 60, price: 60000, currency: 'mad', bonusCredits: 15 },
 ];
 
 export interface WalletService {
   getWallet(userId: string): Promise<WalletResponse>;
   getTransactions(userId: string): Promise<TransactionResponse[]>;
   createPurchaseIntent(userId: string, input: PurchaseInput): Promise<PurchaseResponse>;
-  fulfillPurchase(userId: string, packageId: string, paymentIntentId: string): Promise<void>;
+  fulfillPurchase(userId: string, packageId: string, cmiOrderId: string): Promise<void>;
 }
 
-export function createWalletService(prisma: PrismaClient, stripe: Stripe | null): WalletService {
+export function createWalletService(prisma: PrismaClient, cmi: CmiService): WalletService {
   return {
     async getWallet(userId) {
       const wallet = await prisma.wallet.upsert({
@@ -79,27 +79,32 @@ export function createWalletService(prisma: PrismaClient, stripe: Stripe | null)
         throw new WalletError('Forfait inconnu.');
       }
 
-      if (!stripe) {
-        throw new WalletError('Paiement non configuré.');
-      }
+      const orderId = crypto.randomUUID();
+      const baseUrl = process.env.CMI_BASE_URL ?? 'http://localhost:3000';
 
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: pkg.price,
-        currency: pkg.currency,
-        automatic_payment_methods: { enabled: true },
-        metadata: {
-          userId,
-          packageId: pkg.id,
+      // Pre-create the transaction record so /cmi/pay/:orderId can find it
+      const wallet = await prisma.wallet.upsert({
+        where: { userId },
+        create: { userId, balance: 0 },
+        update: {},
+      });
+
+      await prisma.transaction.create({
+        data: {
+          walletId: wallet.id,
+          type: 'PURCHASE',
+          amount: pkg.price,
+          currency: pkg.currency.toUpperCase(),
+          cmiOrderId: orderId,
         },
       });
 
-      return {
-        clientSecret: paymentIntent.client_secret ?? '',
-        packageId: pkg.id,
-      };
+      const paymentUrl = cmi.getPaymentUrl(orderId);
+
+      return { paymentUrl, packageId: pkg.id };
     },
 
-    async fulfillPurchase(userId, packageId, paymentIntentId) {
+    async fulfillPurchase(userId, packageId, cmiOrderId) {
       const pkg = CREDIT_PACKAGES.find(p => p.id === packageId);
       if (!pkg) {
         throw new WalletError('Forfait inconnu.');
@@ -113,28 +118,23 @@ export function createWalletService(prisma: PrismaClient, stripe: Stripe | null)
         });
 
         const existingTx = await tx.transaction.findFirst({
-          where: { stripePaymentIntentId: paymentIntentId },
+          where: { cmiOrderId, walletId: wallet.id },
         });
 
-        if (existingTx) {
-          return;
-        }
+        if (!existingTx) return;
+
+        // Check if already fulfilled (balance was already incremented)
+        // We mark fulfillment by checking if a CREDIT transaction exists for this order
+        const alreadyFulfilled = await tx.transaction.findFirst({
+          where: { cmiOrderId, type: 'CREDIT' },
+        });
+        if (alreadyFulfilled) return;
 
         const totalCredits = pkg.credits + pkg.bonusCredits;
 
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: { increment: totalCredits } },
-        });
-
-        await tx.transaction.create({
-          data: {
-            walletId: wallet.id,
-            type: 'PURCHASE',
-            amount: pkg.price,
-            currency: pkg.currency.toUpperCase(),
-            stripePaymentIntentId: paymentIntentId,
-          },
         });
       });
     },
