@@ -8,7 +8,9 @@ function uniqEmail(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@pulsepass.app`;
 }
 function futureDate(days: number) {
-  const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString();
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString();
 }
 
 const BASE_EVENT = {
@@ -30,7 +32,11 @@ async function setupPartner(app: FastifyInstance) {
   const email = uniqEmail('pass-partner');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'PARTNER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { user, token: (res.json() as { accessToken: string }).accessToken };
 }
 
@@ -38,23 +44,44 @@ async function setupUser(app: FastifyInstance) {
   const email = uniqEmail('pass-user');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'USER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { user, token: (res.json() as { accessToken: string }).accessToken };
 }
 
-async function createPublishedEvent(app: FastifyInstance, token: string, overrides: Record<string, unknown> = {}) {
-  const create = await app.inject({ method: 'POST', url: '/events', headers: { authorization: `Bearer ${token}` }, payload: { ...BASE_EVENT, ...overrides } });
+async function createPublishedEvent(
+  app: FastifyInstance,
+  token: string,
+  overrides: Record<string, unknown> = {}
+) {
+  const create = await app.inject({
+    method: 'POST',
+    url: '/events',
+    headers: { authorization: `Bearer ${token}` },
+    payload: { ...BASE_EVENT, ...overrides },
+  });
   expect(create.statusCode).toBe(201);
   const { id } = create.json() as { id: string };
-  await app.inject({ method: 'POST', url: `/events/${id}/publish`, headers: { authorization: `Bearer ${token}` } });
+  await app.inject({
+    method: 'POST',
+    url: `/events/${id}/publish`,
+    headers: { authorization: `Bearer ${token}` },
+  });
   return id;
 }
 
 describe('Digital pass — Sprint 5', () => {
   let app: FastifyInstance;
 
-  beforeAll(async () => { app = await buildApp(); });
-  afterAll(async () => { await app.close(); });
+  beforeAll(async () => {
+    app = await buildApp();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
   // ── Unit: HMAC ──────────────────────────────────────────────────────────────
 
@@ -91,7 +118,9 @@ describe('Digital pass — Sprint 5', () => {
     const claims = { r: 'r', u: 'u', e: 'e', exp: Date.now() - 1000 };
     const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
     const { createHmac } = require('crypto');
-    const sig = createHmac('sha256', 'dev-pass-secret-change-in-production').update(payload).digest('base64url');
+    const sig = createHmac('sha256', 'dev-pass-secret-change-in-production')
+      .update(payload)
+      .digest('base64url');
     const qr = `${payload}.${sig}`;
     expect(() => verifyQrPayload(qr)).toThrow();
   });
@@ -103,12 +132,26 @@ describe('Digital pass — Sprint 5', () => {
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     expect(res.statusCode).toBe(200);
 
-    const body = res.json() as { qrPayload: string; expiresAt: string; registration: { status: string }; event: { id: string } };
+    const body = res.json() as {
+      qrPayload: string;
+      expiresAt: string;
+      registration: { status: string };
+      event: { id: string };
+    };
     expect(body.qrPayload).toBeTruthy();
     expect(body.expiresAt).toBeTruthy();
     expect(body.registration.status).toBe('CONFIRMED');
@@ -122,9 +165,18 @@ describe('Digital pass — Sprint 5', () => {
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken, { price: 2000 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -133,28 +185,46 @@ describe('Digital pass — Sprint 5', () => {
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken);
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     expect(res.statusCode).toBe(404);
   });
 
   it('POST /events/:id/check-in succeeds and sets checkedInAt', async () => {
-    const { user: partner, token: pToken } = await setupPartner(app);
+    const { token: pToken } = await setupPartner(app);
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
 
-    const passRes = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    const passRes = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     const { qrPayload } = passRes.json() as { qrPayload: string };
 
     const checkInRes = await app.inject({
-      method: 'POST', url: `/events/${eventId}/check-in`,
+      method: 'POST',
+      url: `/events/${eventId}/check-in`,
       headers: { authorization: `Bearer ${pToken}` },
       payload: { qrPayload },
     });
     expect(checkInRes.statusCode).toBe(200);
 
-    const result = checkInRes.json() as { alreadyCheckedIn: boolean; checkedInAt: string; user: { id: string } };
+    const result = checkInRes.json() as {
+      alreadyCheckedIn: boolean;
+      checkedInAt: string;
+      user: { id: string };
+    };
     expect(result.alreadyCheckedIn).toBe(false);
     expect(result.checkedInAt).toBeTruthy();
   });
@@ -164,13 +234,32 @@ describe('Digital pass — Sprint 5', () => {
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
 
-    const passRes = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    const passRes = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     const { qrPayload } = passRes.json() as { qrPayload: string };
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/check-in`, headers: { authorization: `Bearer ${pToken}` }, payload: { qrPayload } });
-    const second = await app.inject({ method: 'POST', url: `/events/${eventId}/check-in`, headers: { authorization: `Bearer ${pToken}` }, payload: { qrPayload } });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/check-in`,
+      headers: { authorization: `Bearer ${pToken}` },
+      payload: { qrPayload },
+    });
+    const second = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/check-in`,
+      headers: { authorization: `Bearer ${pToken}` },
+      payload: { qrPayload },
+    });
 
     expect(second.statusCode).toBe(200);
     expect((second.json() as { alreadyCheckedIn: boolean }).alreadyCheckedIn).toBe(true);
@@ -181,7 +270,8 @@ describe('Digital pass — Sprint 5', () => {
     const eventId = await createPublishedEvent(app, pToken, { price: 0 });
 
     const res = await app.inject({
-      method: 'POST', url: `/events/${eventId}/check-in`,
+      method: 'POST',
+      url: `/events/${eventId}/check-in`,
       headers: { authorization: `Bearer ${pToken}` },
       payload: { qrPayload: 'invalid.qrpayload' },
     });
@@ -194,11 +284,25 @@ describe('Digital pass — Sprint 5', () => {
     const { token: uToken } = await setupUser(app);
     const eventId = await createPublishedEvent(app, pToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
-    const passRes = await app.inject({ method: 'GET', url: `/events/${eventId}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
+    const passRes = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     const { qrPayload } = passRes.json() as { qrPayload: string };
 
-    const res = await app.inject({ method: 'POST', url: `/events/${eventId}/check-in`, headers: { authorization: `Bearer ${otherToken}` }, payload: { qrPayload } });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/check-in`,
+      headers: { authorization: `Bearer ${otherToken}` },
+      payload: { qrPayload },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -208,12 +312,26 @@ describe('Digital pass — Sprint 5', () => {
     const eventId1 = await createPublishedEvent(app, pToken, { price: 0 });
     const eventId2 = await createPublishedEvent(app, pToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId1}/register`, headers: { authorization: `Bearer ${uToken}` }, payload: {} });
-    const passRes = await app.inject({ method: 'GET', url: `/events/${eventId1}/my-pass`, headers: { authorization: `Bearer ${uToken}` } });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId1}/register`,
+      headers: { authorization: `Bearer ${uToken}` },
+      payload: {},
+    });
+    const passRes = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId1}/my-pass`,
+      headers: { authorization: `Bearer ${uToken}` },
+    });
     const { qrPayload } = passRes.json() as { qrPayload: string };
 
     // Try to use pass for event1 at check-in for event2
-    const res = await app.inject({ method: 'POST', url: `/events/${eventId2}/check-in`, headers: { authorization: `Bearer ${pToken}` }, payload: { qrPayload } });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId2}/check-in`,
+      headers: { authorization: `Bearer ${pToken}` },
+      payload: { qrPayload },
+    });
     expect(res.statusCode).toBe(400);
   });
 

@@ -73,10 +73,26 @@ export default function PartnerDashboardScreen() {
 
       <View style={styles.actions}>
         <Button title="Analytics" onPress={() => router.push('/partner/analytics')} />
-        <Button title="Gérer les créneaux" onPress={() => router.push('/partner/slots')} variant="secondary" />
-        <Button title="Check-ins du jour" onPress={() => router.push('/partner/check-ins')} variant="secondary" />
-        <Button title="Versements" onPress={() => router.push('/partner/payouts')} variant="secondary" />
-        <Button title="Paramètres des salles" onPress={() => router.push('/partner/facilities')} variant="ghost" />
+        <Button
+          title="Gérer les créneaux"
+          onPress={() => router.push('/partner/slots')}
+          variant="secondary"
+        />
+        <Button
+          title="Check-ins du jour"
+          onPress={() => router.push('/partner/check-ins')}
+          variant="secondary"
+        />
+        <Button
+          title="Versements"
+          onPress={() => router.push('/partner/payouts')}
+          variant="secondary"
+        />
+        <Button
+          title="Paramètres des salles"
+          onPress={() => router.push('/partner/facilities')}
+          variant="ghost"
+        />
       </View>
     </ScrollView>
   );

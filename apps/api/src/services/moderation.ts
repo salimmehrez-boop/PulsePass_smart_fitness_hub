@@ -6,7 +6,12 @@ export { ReportReason };
 export interface ModerationService {
   blockUser(blockerId: string, blockedId: string): Promise<void>;
   unblockUser(blockerId: string, blockedId: string): Promise<void>;
-  reportUser(reporterId: string, reportedId: string, reason: ReportReason, details?: string): Promise<void>;
+  reportUser(
+    reporterId: string,
+    reportedId: string,
+    reason: ReportReason,
+    details?: string
+  ): Promise<void>;
   getBlockedIds(userId: string): Promise<string[]>;
   isBlocked(blockerId: string, blockedId: string): Promise<boolean>;
 }

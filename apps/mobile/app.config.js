@@ -59,7 +59,7 @@ export default {
         'expo-location',
         {
           locationWhenInUsePermission:
-            "PulsePass a besoin de ta position pour trouver les salles proches de toi.",
+            'PulsePass a besoin de ta position pour trouver les salles proches de toi.',
         },
       ],
       [

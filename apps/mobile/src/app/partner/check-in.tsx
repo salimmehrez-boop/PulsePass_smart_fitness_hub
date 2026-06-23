@@ -149,21 +149,30 @@ export default function PartnerCheckInScreen() {
       <View style={styles.modeTabs}>
         <Button
           title="QR"
-          onPress={() => { setMode('camera'); resetScan(); }}
+          onPress={() => {
+            setMode('camera');
+            resetScan();
+          }}
           variant={mode === 'camera' ? 'primary' : 'ghost'}
           style={styles.modeTab}
         />
         {nfcSupported && (
           <Button
             title="NFC"
-            onPress={() => { setMode('nfc'); resetScan(); }}
+            onPress={() => {
+              setMode('nfc');
+              resetScan();
+            }}
             variant={mode === 'nfc' ? 'primary' : 'ghost'}
             style={styles.modeTab}
           />
         )}
         <Button
           title="Manuel"
-          onPress={() => { setMode('manual'); resetScan(); }}
+          onPress={() => {
+            setMode('manual');
+            resetScan();
+          }}
           variant={mode === 'manual' ? 'primary' : 'ghost'}
           style={styles.modeTab}
         />
@@ -188,7 +197,9 @@ export default function PartnerCheckInScreen() {
           {nfcReading ? (
             <>
               <Animated.View style={[styles.nfcIcon, { transform: [{ scale: nfcPulse }] }]}>
-                <Typography variant="display" style={styles.nfcEmoji}>📶</Typography>
+                <Typography variant="display" style={styles.nfcEmoji}>
+                  📶
+                </Typography>
               </Animated.View>
               <Typography variant="title" style={styles.nfcHint}>
                 Approchez le tag NFC du membre…

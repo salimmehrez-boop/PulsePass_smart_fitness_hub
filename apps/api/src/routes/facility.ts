@@ -13,8 +13,41 @@ const activityTypeSchema = z.enum([
   'DANCE',
 ]);
 
+const equipmentTypeSchema = z.enum([
+  'CARDIO',
+  'FREE_WEIGHTS',
+  'MACHINES',
+  'CROSSFIT',
+  'BOXING',
+  'MAT_AREA',
+  'CYCLING',
+  'PILATES',
+  'CLIMBING',
+  'SWIMMING_LANE',
+]);
+
+const amenityTypeSchema = z.enum([
+  'SAUNA',
+  'HAMMAM',
+  'JACUZZI',
+  'SPA',
+  'POOL',
+  'SHOWERS',
+  'LOCKERS',
+  'PARKING',
+  'WIFI',
+  'BAR',
+  'RESTAURANT',
+  'SHOP',
+  'CHILDCARE',
+  'TOWEL_SERVICE',
+  'PHYSIO',
+]);
+
 const listFacilitiesSchema = z.object({
   activity: activityTypeSchema.optional(),
+  equipment: equipmentTypeSchema.optional(),
+  amenity: amenityTypeSchema.optional(),
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
   maxDistanceKm: z.coerce.number().positive().optional(),

@@ -245,7 +245,9 @@ export default function AccessPassScreen() {
           {nfcState === 'writing' ? (
             <>
               <Animated.View style={[styles.nfcIcon, { transform: [{ scale: nfcPulse }] }]}>
-                <Typography variant="display" style={styles.nfcEmoji}>📶</Typography>
+                <Typography variant="display" style={styles.nfcEmoji}>
+                  📶
+                </Typography>
               </Animated.View>
               <Typography variant="title" style={styles.nfcTitle}>
                 Approchez le tag NFC…
@@ -276,11 +278,7 @@ export default function AccessPassScreen() {
               <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
                 Ou présentez via NFC si votre partenaire dispose d'un lecteur.
               </Typography>
-              <Button
-                title="Écrire sur tag NFC"
-                onPress={handleNfcWrite}
-                variant="secondary"
-              />
+              <Button title="Écrire sur tag NFC" onPress={handleNfcWrite} variant="secondary" />
             </>
           )}
         </Card>

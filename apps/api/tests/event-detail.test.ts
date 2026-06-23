@@ -17,8 +17,8 @@ const ROUTE_GEOJSON = {
   type: 'LineString',
   coordinates: [
     [2.3522, 48.8566],
-    [2.3550, 48.8580],
-    [2.3600, 48.8600],
+    [2.355, 48.858],
+    [2.36, 48.86],
   ],
 };
 
@@ -41,7 +41,11 @@ async function setupPartner(app: FastifyInstance) {
   const email = uniqueEmail('detail-partner');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'PARTNER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { userId: user.id, token: (res.json() as { accessToken: string }).accessToken };
 }
 
@@ -49,15 +53,23 @@ async function setupUser(app: FastifyInstance) {
   const email = uniqueEmail('detail-user');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'USER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { userId: user.id, token: (res.json() as { accessToken: string }).accessToken };
 }
 
 describe('Event detail — Sprint 3', () => {
   let app: FastifyInstance;
 
-  beforeAll(async () => { app = await buildApp(); });
-  afterAll(async () => { await app.close(); });
+  beforeAll(async () => {
+    app = await buildApp();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
   it('GET /events/:id returns full detail fields', async () => {
     const { token } = await setupPartner(app);
@@ -110,7 +122,10 @@ describe('Event detail — Sprint 3', () => {
   });
 
   it('GET /events/:id returns 404 for unknown ID', async () => {
-    const res = await app.inject({ method: 'GET', url: '/events/00000000-0000-0000-0000-000000000000' });
+    const res = await app.inject({
+      method: 'GET',
+      url: '/events/00000000-0000-0000-0000-000000000000',
+    });
     expect(res.statusCode).toBe(404);
   });
 

@@ -2,16 +2,32 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ES2022",
     "baseUrl": ".",
     "paths": {
-      "@pulsepass/ui": ["../../packages/ui/src/index.ts"],
-      "@/*": ["src/*"]
+      "@pulsepass/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@/*": [
+        "src/*"
+      ]
     }
   },
-  "include": ["src/**/*", "*.ts", "*.js"],
-  "exclude": ["node_modules", ".expo", "dist"]
+  "include": [
+    "src/**/*",
+    "*.ts",
+    "*.js",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".expo",
+    "dist"
+  ]
 }

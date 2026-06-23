@@ -53,7 +53,9 @@ export interface BrandFacilityItem {
   name: string;
   address: string;
   partnerId: string;
+  equipment: string[];
   amenities: string[];
+  superficie: number | null;
 }
 
 export interface BrandAnalytics {
@@ -77,8 +79,18 @@ export interface BrandService {
   unassignFacility(userId: string, brandId: string, facilityId: string): Promise<void>;
 
   listMembers(userId: string, brandId: string): Promise<BrandMemberItem[]>;
-  addMember(userId: string, brandId: string, targetEmail: string, role: BrandMemberRole): Promise<BrandMemberItem>;
-  updateMemberRole(userId: string, brandId: string, targetUserId: string, role: BrandMemberRole): Promise<BrandMemberItem>;
+  addMember(
+    userId: string,
+    brandId: string,
+    targetEmail: string,
+    role: BrandMemberRole
+  ): Promise<BrandMemberItem>;
+  updateMemberRole(
+    userId: string,
+    brandId: string,
+    targetUserId: string,
+    role: BrandMemberRole
+  ): Promise<BrandMemberItem>;
   removeMember(userId: string, brandId: string, targetUserId: string): Promise<void>;
 
   getAnalytics(userId: string, brandId: string, days?: number): Promise<BrandAnalytics>;
@@ -101,7 +113,15 @@ export function createBrandService(prisma: PrismaClient): BrandService {
     return m;
   }
 
-  async function formatBrand(brand: { id: string; name: string; description: string | null; logoUrl: string | null; website: string | null; createdAt: Date; _count?: { members: number; facilities: number } }) {
+  async function formatBrand(brand: {
+    id: string;
+    name: string;
+    description: string | null;
+    logoUrl: string | null;
+    website: string | null;
+    createdAt: Date;
+    _count?: { members: number; facilities: number };
+  }) {
     return {
       id: brand.id,
       name: brand.name,
@@ -191,7 +211,9 @@ export function createBrandService(prisma: PrismaClient): BrandService {
         name: f.name,
         address: f.address,
         partnerId: f.partnerId,
+        equipment: f.equipment,
         amenities: f.amenities,
+        superficie: f.superficie,
       }));
     },
 
@@ -201,7 +223,9 @@ export function createBrandService(prisma: PrismaClient): BrandService {
         where: { id: facilityId, partnerId: userId },
       });
       if (!facility) {
-        throw new BrandError('Salle introuvable ou non autorisée. Seul le propriétaire de la salle peut l\'associer à une enseigne.');
+        throw new BrandError(
+          "Salle introuvable ou non autorisée. Seul le propriétaire de la salle peut l'associer à une enseigne."
+        );
       }
       await prisma.facility.update({
         where: { id: facilityId },
@@ -241,7 +265,8 @@ export function createBrandService(prisma: PrismaClient): BrandService {
     async addMember(userId, brandId, targetEmail, role) {
       await assertRole(userId, brandId, 'ADMIN');
 
-      if (role === 'OWNER') throw new BrandError('Impossible d\'assigner le rôle OWNER via cette route.');
+      if (role === 'OWNER')
+        throw new BrandError("Impossible d'assigner le rôle OWNER via cette route.");
 
       const target = await prisma.user.findUnique({
         where: { email: targetEmail },
@@ -252,7 +277,7 @@ export function createBrandService(prisma: PrismaClient): BrandService {
       const existing = await prisma.brandMember.findUnique({
         where: { brandId_userId: { brandId, userId: target.id } },
       });
-      if (existing) throw new BrandError('Cet utilisateur est déjà membre de l\'enseigne.');
+      if (existing) throw new BrandError("Cet utilisateur est déjà membre de l'enseigne.");
 
       const member = await prisma.brandMember.create({
         data: { brandId, userId: target.id, role },
@@ -271,7 +296,8 @@ export function createBrandService(prisma: PrismaClient): BrandService {
       await assertRole(userId, brandId, 'OWNER');
 
       if (userId === targetUserId) throw new BrandError('Impossible de modifier son propre rôle.');
-      if (role === 'OWNER') throw new BrandError('Impossible d\'assigner le rôle OWNER via cette route.');
+      if (role === 'OWNER')
+        throw new BrandError("Impossible d'assigner le rôle OWNER via cette route.");
 
       const member = await prisma.brandMember.update({
         where: { brandId_userId: { brandId, userId: targetUserId } },
@@ -291,13 +317,17 @@ export function createBrandService(prisma: PrismaClient): BrandService {
     async removeMember(userId, brandId, targetUserId) {
       await assertRole(userId, brandId, 'ADMIN');
 
-      if (userId === targetUserId) throw new BrandError('Impossible de se retirer soi-même. Supprimez l\'enseigne si nécessaire.');
+      if (userId === targetUserId)
+        throw new BrandError(
+          "Impossible de se retirer soi-même. Supprimez l'enseigne si nécessaire."
+        );
 
       const target = await prisma.brandMember.findUnique({
         where: { brandId_userId: { brandId, userId: targetUserId } },
       });
       if (!target) throw new BrandError('Membre introuvable.');
-      if (target.role === 'OWNER') throw new BrandError('Impossible de retirer le propriétaire de l\'enseigne.');
+      if (target.role === 'OWNER')
+        throw new BrandError("Impossible de retirer le propriétaire de l'enseigne.");
 
       await prisma.brandMember.delete({
         where: { brandId_userId: { brandId, userId: targetUserId } },
@@ -333,7 +363,10 @@ export function createBrandService(prisma: PrismaClient): BrandService {
       const current = bookings.filter(b => b.checkedInAt! >= start && b.checkedInAt! <= end);
       const previous = bookings.filter(b => b.checkedInAt! >= prevStart && b.checkedInAt! < start);
 
-      const facilityMap = new Map<string, { id: string; name: string; checkIns: number; revenue: number }>();
+      const facilityMap = new Map<
+        string,
+        { id: string; name: string; checkIns: number; revenue: number }
+      >();
       const uniqueUsers = new Set<string>();
 
       for (const b of current) {

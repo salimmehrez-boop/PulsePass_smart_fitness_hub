@@ -155,7 +155,12 @@ export async function brandRoutes(app: FastifyInstance) {
     const result = addMemberSchema.safeParse(request.body);
     if (!result.success) return reply.status(400).send({ error: result.error.flatten() });
     try {
-      const member = await app.brandService.addMember(sub, brandId, result.data.email, result.data.role);
+      const member = await app.brandService.addMember(
+        sub,
+        brandId,
+        result.data.email,
+        result.data.role
+      );
       return reply.status(201).send(member);
     } catch (err) {
       return handleBrandError(err, reply);
@@ -169,7 +174,12 @@ export async function brandRoutes(app: FastifyInstance) {
     const result = updateMemberRoleSchema.safeParse(request.body);
     if (!result.success) return reply.status(400).send({ error: result.error.flatten() });
     try {
-      const member = await app.brandService.updateMemberRole(sub, brandId, userId, result.data.role);
+      const member = await app.brandService.updateMemberRole(
+        sub,
+        brandId,
+        userId,
+        result.data.role
+      );
       return reply.send(member);
     } catch (err) {
       return handleBrandError(err, reply);

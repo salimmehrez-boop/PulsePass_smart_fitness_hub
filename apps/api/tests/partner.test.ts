@@ -378,7 +378,9 @@ describe('Partner routes', () => {
       payload: {
         description: 'Nouvelle description',
         geofencingRadius: 50,
-        amenities: ['Sauna', 'Parking'],
+        equipment: ['CARDIO', 'FREE_WEIGHTS'],
+        amenities: ['SAUNA', 'PARKING'],
+        superficie: 600,
       },
     });
 
@@ -386,7 +388,9 @@ describe('Partner routes', () => {
     const updated = updateResponse.json();
     expect(updated.description).toBe('Nouvelle description');
     expect(updated.geofencingRadius).toBe(50);
-    expect(updated.amenities).toEqual(['Sauna', 'Parking']);
+    expect(updated.equipment).toEqual(['CARDIO', 'FREE_WEIGHTS']);
+    expect(updated.amenities).toEqual(['SAUNA', 'PARKING']);
+    expect(updated.superficie).toBe(600);
   });
 
   it('sends push notifications to members', async () => {

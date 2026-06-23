@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
-import { getBuddySessions, blockUser, reportUser, type BuddySession, type ReportReason } from '../lib/auth';
+import {
+  getBuddySessions,
+  blockUser,
+  reportUser,
+  type BuddySession,
+  type ReportReason,
+} from '../lib/auth';
 
 const ACTIVITY_LABELS: Record<string, string> = {
   YOGA: 'Yoga',
@@ -75,22 +88,18 @@ export default function BuddySessionsScreen() {
       { label: 'Autre', value: 'OTHER' },
     ];
 
-    Alert.alert(
-      `Signaler ${userName}`,
-      'Choisissez la raison du signalement :',
-      [
-        ...REASONS.map(r => ({
-          text: r.label,
-          onPress: () =>
-            reportUser(userId, r.value)
-              .then(() =>
-                Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
-              )
-              .catch(() => Alert.alert('Erreur', 'Impossible d\'envoyer le signalement.')),
-        })),
-        { text: 'Annuler', style: 'cancel' },
-      ]
-    );
+    Alert.alert(`Signaler ${userName}`, 'Choisissez la raison du signalement :', [
+      ...REASONS.map(r => ({
+        text: r.label,
+        onPress: () =>
+          reportUser(userId, r.value)
+            .then(() =>
+              Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
+            )
+            .catch(() => Alert.alert('Erreur', "Impossible d'envoyer le signalement.")),
+      })),
+      { text: 'Annuler', style: 'cancel' },
+    ]);
   }
 
   function handleBlock(session: BuddySession) {

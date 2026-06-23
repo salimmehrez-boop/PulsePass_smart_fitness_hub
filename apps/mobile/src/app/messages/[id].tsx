@@ -66,22 +66,18 @@ export default function ConversationScreen() {
       { label: 'Faux profil', value: 'FAKE_PROFILE' },
       { label: 'Autre', value: 'OTHER' },
     ];
-    Alert.alert(
-      'Signaler',
-      'Choisissez la raison :',
-      [
-        ...REASONS.map(r => ({
-          text: r.label,
-          onPress: () =>
-            reportUser(otherUserId!, r.value)
-              .then(() =>
-                Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
-              )
-              .catch(() => Alert.alert('Erreur', "Impossible d'envoyer le signalement.")),
-        })),
-        { text: 'Annuler', style: 'cancel' },
-      ]
-    );
+    Alert.alert('Signaler', 'Choisissez la raison :', [
+      ...REASONS.map(r => ({
+        text: r.label,
+        onPress: () =>
+          reportUser(otherUserId!, r.value)
+            .then(() =>
+              Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
+            )
+            .catch(() => Alert.alert('Erreur', "Impossible d'envoyer le signalement.")),
+      })),
+      { text: 'Annuler', style: 'cancel' },
+    ]);
   }
 
   function confirmBlock() {
@@ -95,7 +91,7 @@ export default function ConversationScreen() {
           onPress: () =>
             blockUser(otherUserId!)
               .then(() => navigation.goBack())
-              .catch(() => Alert.alert('Erreur', "Impossible de bloquer cet utilisateur.")),
+              .catch(() => Alert.alert('Erreur', 'Impossible de bloquer cet utilisateur.')),
         },
         { text: 'Annuler', style: 'cancel' },
       ]

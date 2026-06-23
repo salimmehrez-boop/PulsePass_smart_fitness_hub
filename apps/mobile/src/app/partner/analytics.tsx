@@ -11,8 +11,15 @@ const PERIOD_OPTIONS = [7, 14, 30] as const;
 type Period = (typeof PERIOD_OPTIONS)[number];
 
 const ACTIVITY_LABELS: Record<string, string> = {
-  YOGA: 'Yoga', PADEL: 'Padel', SWIMMING: 'Natation', CROSSFIT: 'CrossFit',
-  RUNNING: 'Running', PILATES: 'Pilates', MUSCULATION: 'Muscu', BOXING: 'Boxe', DANCE: 'Danse',
+  YOGA: 'Yoga',
+  PADEL: 'Padel',
+  SWIMMING: 'Natation',
+  CROSSFIT: 'CrossFit',
+  RUNNING: 'Running',
+  PILATES: 'Pilates',
+  MUSCULATION: 'Muscu',
+  BOXING: 'Boxe',
+  DANCE: 'Danse',
 };
 
 function TrendBadge({ value }: { value: number }) {
@@ -23,7 +30,8 @@ function TrendBadge({ value }: { value: number }) {
         variant="label"
         color={up ? kineticTokens.colors.success : kineticTokens.colors.error}
       >
-        {up ? '+' : ''}{value}%
+        {up ? '+' : ''}
+        {value}%
       </Typography>
     </View>
   );
@@ -37,7 +45,8 @@ function BarChart({ data }: { data: PartnerDailyCheckIn[] }) {
       {data.map((d, i) => {
         const heightPct = d.count / maxCount;
         const label = new Date(d.date).toLocaleDateString('fr-FR', {
-          day: 'numeric', month: 'short',
+          day: 'numeric',
+          month: 'short',
         });
         const showLabel = data.length <= 14 || i % Math.ceil(data.length / 7) === 0;
         return (
@@ -72,19 +81,24 @@ function BarChart({ data }: { data: PartnerDailyCheckIn[] }) {
   );
 }
 
-function ActivityBar({ item, max }: { item: { activityType: string; count: number; percentage: number }; max: number }) {
+function ActivityBar({
+  item,
+  max,
+}: {
+  item: { activityType: string; count: number; percentage: number };
+  max: number;
+}) {
   return (
     <View style={styles.activityRow}>
-      <Typography variant="label" style={styles.activityLabel} color={kineticTokens.colors['on-surface-variant']}>
+      <Typography
+        variant="label"
+        style={styles.activityLabel}
+        color={kineticTokens.colors['on-surface-variant']}
+      >
         {ACTIVITY_LABELS[item.activityType] ?? item.activityType}
       </Typography>
       <View style={styles.activityBarTrack}>
-        <View
-          style={[
-            styles.activityBarFill,
-            { width: `${(item.count / max) * 100}%` },
-          ]}
-        />
+        <View style={[styles.activityBarFill, { width: `${(item.count / max) * 100}%` }]} />
       </View>
       <Typography variant="label" color={kineticTokens.colors.primary} style={styles.activityCount}>
         {item.count}
@@ -123,7 +137,11 @@ export default function PartnerAnalyticsScreen() {
             >
               <Typography
                 variant="label"
-                color={period === p ? kineticTokens.colors['on-primary'] : kineticTokens.colors['on-surface-variant']}
+                color={
+                  period === p
+                    ? kineticTokens.colors['on-primary']
+                    : kineticTokens.colors['on-surface-variant']
+                }
               >
                 {p}j
               </Typography>
@@ -133,7 +151,9 @@ export default function PartnerAnalyticsScreen() {
       </View>
 
       {error && (
-        <Typography variant="caption" color={kineticTokens.colors.error}>{error}</Typography>
+        <Typography variant="caption" color={kineticTokens.colors.error}>
+          {error}
+        </Typography>
       )}
       {loading && <Typography variant="caption">Chargement...</Typography>}
 
@@ -194,7 +214,10 @@ export default function PartnerAnalyticsScreen() {
                   </Typography>
                   <View style={styles.facilityInfo}>
                     <Typography variant="body">{f.name}</Typography>
-                    <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                    <Typography
+                      variant="caption"
+                      color={kineticTokens.colors['on-surface-variant']}
+                    >
                       {f.checkIns} check-ins · {f.revenue} CR
                     </Typography>
                   </View>
@@ -210,7 +233,11 @@ export default function PartnerAnalyticsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: kineticTokens.colors.background },
-  content: { padding: kineticTokens.spacing.lg, gap: kineticTokens.spacing.lg, paddingBottom: kineticTokens.spacing.xl * 2 },
+  content: {
+    padding: kineticTokens.spacing.lg,
+    gap: kineticTokens.spacing.lg,
+    paddingBottom: kineticTokens.spacing.xl * 2,
+  },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   periodRow: { flexDirection: 'row', gap: kineticTokens.spacing.xs },
   periodBtn: {

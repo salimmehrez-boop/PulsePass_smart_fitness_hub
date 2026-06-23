@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ligue Amateur Padel - Tournoi d'Automne | SPORTSHUB</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-stroke": "#333333",
+                        "on-secondary-fixed-variant": "#004493",
+                        "secondary-container": "#4a8eff",
+                        "on-primary-fixed": "#161e00",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-dim": "#131313",
+                        "primary-fixed-dim": "#abd600",
+                        "error-container": "#93000a",
+                        "social-leisure": "#0072EE",
+                        "surface-container-high": "#2a2a2a",
+                        "background": "#131313",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "inverse-on-surface": "#313030",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary-fixed": "#001a41",
+                        "surface-container": "#201f1f",
+                        "on-tertiary-fixed": "#3b0900",
+                        "tertiary-fixed": "#ffdbd1",
+                        "outline-variant": "#444933",
+                        "on-error-container": "#ffdad6",
+                        "surface-elevated": "#1E1E1E",
+                        "on-tertiary": "#601400",
+                        "primary-container": "#c3f400",
+                        "inverse-primary": "#506600",
+                        "tertiary-fixed-dim": "#ffb5a1",
+                        "beginner-green": "#297E2D",
+                        "primary": "#ffffff",
+                        "expert-red": "#FF6B42",
+                        "on-primary": "#283500",
+                        "on-tertiary-container": "#b63712",
+                        "surface-tint": "#abd600",
+                        "error": "#ffb4ab",
+                        "inverse-surface": "#e5e2e1",
+                        "secondary": "#adc6ff",
+                        "on-background": "#e5e2e1",
+                        "tertiary-container": "#ffdbd1",
+                        "on-tertiary-fixed-variant": "#882000",
+                        "surface-bright": "#393939",
+                        "on-primary-container": "#556d00",
+                        "on-secondary": "#002e68",
+                        "tertiary": "#ffffff",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#353534",
+                        "primary-fixed": "#c3f400",
+                        "surface": "#131313",
+                        "surface-variant": "#353534",
+                        "competition-official": "#ccff00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-surface": "#e5e2e1",
+                        "outline": "#8e9379",
+                        "secondary-fixed": "#d8e2ff",
+                        "on-secondary-container": "#00285c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "gutter": "20px",
+                        "sm": "16px",
+                        "xs": "8px",
+                        "margin-desktop": "48px",
+                        "margin-mobile": "16px",
+                        "lg": "40px",
+                        "xl": "64px",
+                        "md": "24px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Montserrat"],
+                        "label-caps": ["Montserrat"],
+                        "body-lg": ["Montserrat"],
+                        "stats-numeric": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "title-md": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "headline-lg": ["Montserrat"],
+                        "display-sm": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "stats-numeric": ["20px", {"lineHeight": "24px", "fontWeight": "800"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "title-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "display-sm": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Montserrat', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .kinetic-border {
+            position: relative;
+            overflow: hidden;
+        }
+        .kinetic-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ccff00;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s ease;
+        }
+        .kinetic-border:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #131313;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 10px;
+        }
+        .glow-lime {
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.2);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background selection:bg-primary-fixed-dim selection:text-on-primary-fixed">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 z-50 flex justify-between items-center w-full px-margin-mobile h-16 bg-background border-b border-surface-stroke md:px-margin-desktop">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:text-primary-fixed-dim transition-colors active:scale-95 duration-150">menu</button>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold text-primary tracking-tighter uppercase">SPORTSHUB</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:text-primary-fixed-dim transition-colors active:scale-95 duration-150">search</button>
+</div>
+</header>
+<main class="pt-16 pb-24 max-w-[1440px] mx-auto overflow-x-hidden">
+<!-- Hero Section -->
+<section class="relative w-full h-[530px] md:h-[618px] flex flex-col justify-end">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10"></div>
+<div class="absolute inset-0 bg-black/40 z-0"></div>
+<div class="w-full h-full bg-cover bg-center" data-alt="A high-intensity action shot of two professional padel players lunging for a low ball on a bright blue court. The lighting is dramatic and high-contrast, emphasizing the technical movement and speed. The surrounding environment is a modern, dark-themed sports arena with Electric Lime accents glowing in the background. The mood is high-stakes and competitive." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCSyQxhL5fRkutJwJsFXq6nj0JTsp6ufMQ0Dt8rvnItV2sHhAqfNpNYTaAx9Gl3quJ7HeKAz5Al9GGzSdO7TYcKmYAytWb9dHt7mvwUfMsNsCubEgjw6QnJlfwkyGH791Zka3yWTNXyqXjl0BTYFuBfibsY3AOvSggf20E6QgMVG7EzP-aegocVEyD6ZuhTU10sEAnt4fQ_RDJsMfxhjFPIsgcxW3KVr8Odg5GV7P_3S7AN5ZjYglLYu3XvmSY4RAvsfCKY79A2Ew')"></div>
+</div>
+<div class="relative z-20 px-margin-mobile md:px-margin-desktop mb-lg">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-competition-official text-on-primary rounded-full mb-4 shadow-lg glow-lime">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+<span class="font-label-caps text-label-caps uppercase">Competition Officielle</span>
+</div>
+<h2 class="font-display-sm md:text-display-lg md:font-display-lg text-primary uppercase leading-tight mb-4 max-w-4xl tracking-tighter italic font-extrabold">
+                    Ligue Amateur Padel - Tournoi d'Automne
+                </h2>
+<div class="flex flex-wrap items-center gap-6 mb-8 text-on-surface-variant font-body-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim">calendar_today</span>
+<span>15 - 17 Novembre 2024</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim">location_on</span>
+<span>Padel Arena, Lyon</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row gap-4">
+<button class="px-xl py-md bg-competition-official text-on-primary font-label-caps text-label-caps rounded-xl hover:scale-105 active:scale-95 transition-all glow-lime uppercase">
+                        S'inscrire Maintenant
+                    </button>
+<button class="px-xl py-md border border-primary-fixed-dim text-primary-fixed-dim font-label-caps text-label-caps rounded-xl hover:bg-primary-fixed-dim/10 active:scale-95 transition-all uppercase">
+                        Consulter le Règlement
+                    </button>
+</div>
+</div>
+</section>
+<!-- Main Content Grid -->
+<div class="px-margin-mobile md:px-margin-desktop grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Details & Map (Left/Central) -->
+<div class="lg:col-span-8 space-y-gutter">
+<!-- Info Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-surface-container p-sm border border-surface-stroke rounded-xl flex flex-col justify-between h-40">
+<span class="material-symbols-outlined text-primary-fixed-dim text-display-sm">monitoring</span>
+<div>
+<p class="text-on-surface-variant font-label-caps text-[10px] uppercase">Niveau Requis</p>
+<p class="font-title-md text-primary">Intermédiaire (P300+)</p>
+</div>
+</div>
+<div class="bg-surface-container p-sm border border-surface-stroke rounded-xl flex flex-col justify-between h-40">
+<span class="material-symbols-outlined text-primary-fixed-dim text-display-sm">groups</span>
+<div>
+<p class="text-on-surface-variant font-label-caps text-[10px] uppercase">Format</p>
+<p class="font-title-md text-primary">Double Hommes / Mixte</p>
+</div>
+</div>
+<div class="bg-surface-container p-sm border border-surface-stroke rounded-xl flex flex-col justify-between h-40">
+<span class="material-symbols-outlined text-primary-fixed-dim text-display-sm">payments</span>
+<div>
+<p class="text-on-surface-variant font-label-caps text-[10px] uppercase">Frais d'inscription</p>
+<p class="font-title-md text-primary">45€ / Joueur</p>
+</div>
+</div>
+</div>
+<!-- Description -->
+<div class="bg-surface-container-low p-md border border-surface-stroke rounded-xl">
+<h3 class="font-headline-lg text-primary mb-4 italic uppercase tracking-tight">À propos de l'événement</h3>
+<p class="font-body-lg text-on-surface-variant leading-relaxed">
+                        Rejoignez l'élite régionale pour le tournoi phare de la saison d'automne. Le Tournoi d'Automne de la Ligue Amateur Padel rassemble plus de 64 équipes sur trois jours de compétition intense. Que vous soyez là pour les points au classement ou pour l'adrénaline, l'ambiance promet d'être électrique.
+                    </p>
+<ul class="mt-6 space-y-3">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-competition-official">check_circle</span>
+<span class="font-body-md text-on-surface">Phase de poules le vendredi et samedi matin</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-competition-official">check_circle</span>
+<span class="font-body-md text-on-surface">Tableau final à élimination directe le dimanche</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-competition-official">check_circle</span>
+<span class="font-body-md text-on-surface">Dotation totale : 2 500€ de lots et prize money</span>
+</li>
+</ul>
+</div>
+<!-- Interactive Map Section -->
+<div class="bg-surface-elevated border border-surface-stroke rounded-xl overflow-hidden relative">
+<div class="p-md border-b border-surface-stroke flex justify-between items-center">
+<h3 class="font-title-md text-primary uppercase">Localisation du Complexe</h3>
+<button class="flex items-center gap-1 text-primary-fixed-dim font-label-caps text-[12px] hover:underline">
+                            OUVRIR DANS MAPS <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</div>
+<div class="h-80 w-full bg-surface-container-highest relative grayscale contrast-125 opacity-80 hover:opacity-100 transition-opacity">
+<!-- Simulated Map View -->
+<div class="w-full h-full bg-cover bg-center" data-location="Padel Arena, Lyon, France" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAQkDC0AZY5z13GBoTvdxjCMCY4NJUCo66URtEJLbfQaQvBisX28QPuNjyZ12yIaKx2SGHhHQtOndDUZ_VvcHQkEYlgMLw5x5546OqUVA3pHBgEZ3iVTPOtR50N9DJsclx-h1V7M4FRg7Qxths5KsBHhlwElNkE_aKZK_vDP7s8x2lipnIWjDwviaJLX-7_dQsfa-EngM6t_zVR0N17IwucsVPj_gefigO13VeDWXZY09oy-Xfy3OXtIYJkchDhhMpAISd6CEYGAA')"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<span class="material-symbols-outlined text-competition-official text-[48px] drop-shadow-lg" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</div>
+<div class="p-md grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center border border-surface-stroke">
+<span class="material-symbols-outlined text-primary-fixed-dim">directions_car</span>
+</div>
+<div>
+<p class="font-body-md text-primary">Parking Gratuit</p>
+<p class="text-[12px] text-on-surface-variant">80 places disponibles</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center border border-surface-stroke">
+<span class="material-symbols-outlined text-primary-fixed-dim">train</span>
+</div>
+<div>
+<p class="font-body-md text-primary">Accès TCL</p>
+<p class="text-[12px] text-on-surface-variant">Ligne T2 - Arrêt "Padel Arena"</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sidebar (Right) -->
+<aside class="lg:col-span-4 space-y-gutter">
+<!-- Organiser Profile -->
+<div class="bg-surface-container border border-surface-stroke rounded-xl p-md">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-4">Organisateur</h4>
+<div class="flex items-center gap-4 mb-6">
+<div class="w-16 h-16 rounded-full border-2 border-competition-official p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="A professional headshot of a sports event organizer in their late 30s. They are wearing a technical polo shirt with a subtle sports logo. The background is a blurred high-end sports facility. The image style is clean, sharp, and corporate modern with a dark-mode friendly palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU2OdwQx0fCuKhs2tSBymlzU47fpGNjZtaYz7XmEl36y0DlV1ifI23-hcMx0hFAd0bPJL3wJvF6X7kRdbDXbnxSdTGLNW5BTEiRHGocSQbni691O_yNoNrB9gq14-dgw-fAmr8OMH5mC-O8UfQFu3MdtBL2cr2NaV4KlpOAULGommNZ_o8hI_KVjfJ9y3kA3Hop34sUNgB767cTpX5sY80XpE6cFUHgA0qAsD8_WnTxQWMO3NWmzvkILI4KkxrVRzQEFcLKPPg_Q"/>
+</div>
+<div>
+<p class="font-title-md text-primary">Alex Thompson</p>
+<div class="flex items-center gap-1 text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="text-[12px] font-body-md">Organisateur Certifié</span>
+</div>
+</div>
+</div>
+<p class="font-body-md text-on-surface-variant mb-6">
+                        Ancien joueur pro, Alex organise les tournois majeurs de la région Auvergne-Rhône-Alpes depuis 2018. Expert en logistique sportive technique.
+                    </p>
+<button class="w-full py-3 border border-surface-stroke hover:bg-surface-container-high text-primary font-label-caps text-label-caps rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">mail</span> CONTACTER
+                    </button>
+</div>
+<!-- Social Feed Preview -->
+<div class="bg-surface-container border border-surface-stroke rounded-xl overflow-hidden">
+<div class="p-md border-b border-surface-stroke flex justify-between items-center">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant uppercase">Mur de l'événement</h4>
+<span class="flex items-center gap-1 text-[12px] text-competition-official font-bold">LIVE <span class="w-2 h-2 rounded-full bg-competition-official animate-pulse"></span></span>
+</div>
+<div class="max-h-[500px] overflow-y-auto custom-scrollbar p-md space-y-4">
+<!-- Feed Item 1 -->
+<div class="bg-surface-container-low border border-surface-stroke p-3 rounded-lg">
+<div class="flex items-center gap-2 mb-2">
+<img class="w-8 h-8 rounded-full" data-alt="A small circular avatar of a young female padel player smiling, with her hair tied back in a sporty way. Background is out of focus court." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFdQizwO6NqkJgchfWWMhJEjW4Yn6eTslZbSc3OO8DeIUrAX1nVV8PR7kKyemvdLeRfI6blTJuyYSAzdNMQhohjTVNuxMsLUVpHB0j59v4RuSAX5YBGsq9ULZXdyOX38niHSjnhgWJ0ERZjp0J0tFHD_i9_9hxK91P9RVFaaZlyKa3aOazrcj0pS_ZHadVLyytAb5I_7O-OrzLnxM93GARALl1Vj7ZZTlh4EgkvYfwyWCsGlLV2hqZhHMJUeSSWOpGbgOI5KWFfQ"/>
+<div>
+<p class="text-[12px] font-bold text-primary">Mélanie R.</p>
+<p class="text-[10px] text-on-surface-variant">Il y a 2h</p>
+</div>
+</div>
+<p class="text-[13px] text-on-surface mb-3 italic">"Prête pour le tournoi ! Les terrains sont impeccables cette année. 🎾🔥"</p>
+<div class="h-32 rounded-lg bg-surface-container-highest overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="A close up shot of a high-end padel racket resting against a vibrant blue court mesh fence. Morning sunlight creates sharp technical shadows. The racket has neon yellow accents that pop against the dark background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAKWUlZTsVeoEv6AY1hYC6KsCZnbOmS6KB98OZdFq368wkXnqFLRH_0B2L7laZUGfYZq_PMH_LoR-6dX0JjlfWUVNThV3FV4wW2dfs0tG01pOHkA9g_torbrpRv1Pauk0J3IRF2CVoAEZk5rCiO8RHAVg7d--Wr_942fcdFhh6W1qdED9q-pPGDPvCrmxLbZ55ufhslIDTLA97VeM0XZq6pRem1k809nYBz73W3vB8dDLajuURXxCJbG1VtMoOSNHzqOyzojt6mTg')"></div>
+</div>
+</div>
+<!-- Feed Item 2 -->
+<div class="bg-surface-container-low border border-surface-stroke p-3 rounded-lg">
+<div class="flex items-center gap-2 mb-2">
+<img class="w-8 h-8 rounded-full" data-alt="A circular avatar showing a competitive male athlete in sports gear, serious expression. High-key lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL63EzmWL1ocinukSX-iDhcr__fYHvGA8Dc9D55CGJGkzAPjt68A7_fGh9DKglTpedDjwHB9_ukYJKq0j8uvntaMMD_bE3oJbl2M-jwQZPL2R6tDrMTV_ImGUvAnf5BPP3fOQ0TZjthI55iCuIPzPHuB8Lx8rHPXCxBkCQXEIltmztscf9zLuOaMnV9-pFxmhNDRevznvMFm-Kn-x1UPylkfA51EsywTR19amgoqUAJeX-OVnEN6MdtVsug1munjDAs67u97ez7Q"/>
+<div>
+<p class="text-[12px] font-bold text-primary">Julien D.</p>
+<p class="text-[10px] text-on-surface-variant">Il y a 5h</p>
+</div>
+</div>
+<p class="text-[13px] text-on-surface">"Recherche partenaire pour le Double Mixte (Niveau 5/6). Contactez-moi en DM !"</p>
+<div class="mt-2 flex gap-4">
+<button class="flex items-center gap-1 text-[12px] text-on-surface-variant hover:text-competition-official transition-colors">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span> 12
+                                </button>
+<button class="flex items-center gap-1 text-[12px] text-on-surface-variant hover:text-competition-official transition-colors">
+<span class="material-symbols-outlined text-[16px]">chat_bubble</span> 3
+                                </button>
+</div>
+</div>
+<!-- Feed Item 3 -->
+<div class="bg-surface-container-low border border-surface-stroke p-3 rounded-lg">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-competition-official">campaign</span>
+<div>
+<p class="text-[12px] font-bold text-primary uppercase">Annonce Officielle</p>
+<p class="text-[10px] text-on-surface-variant">Hier</p>
+</div>
+</div>
+<p class="text-[13px] text-on-surface">Le tirage au sort des poules aura lieu en direct sur Instagram ce vendredi à 18h00.</p>
+</div>
+</div>
+<div class="p-md border-t border-surface-stroke bg-surface-container">
+<button class="w-full py-2 text-primary-fixed-dim font-label-caps text-[12px] uppercase hover:bg-white/5 rounded-lg transition-all">
+                            Voir toutes les publications
+                        </button>
+</div>
+</div>
+<!-- Registration Quick Card -->
+<div class="bg-primary-container p-md rounded-xl text-on-primary-container shadow-2xl relative overflow-hidden">
+<div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+<h4 class="font-headline-lg text-[20px] mb-2 font-extrabold uppercase italic leading-none">Dernières Places</h4>
+<p class="font-body-md mb-6 opacity-90">Il ne reste que 4 créneaux pour la catégorie Elite. Ne manquez pas l'événement de l'année.</p>
+<div class="bg-on-primary-container/10 p-sm rounded-lg border border-on-primary-container/20 mb-6">
+<div class="flex justify-between items-center text-[12px] font-bold uppercase mb-1">
+<span>Remplissage</span>
+<span>94%</span>
+</div>
+<div class="w-full h-2 bg-on-primary-container/20 rounded-full overflow-hidden">
+<div class="h-full bg-on-primary-container w-[94%]"></div>
+</div>
+</div>
+<button class="w-full py-4 bg-background text-primary font-extrabold font-label-caps text-label-caps rounded-lg hover:scale-[1.02] transition-transform active:scale-95 shadow-xl uppercase">
+                        Réserver ma place
+                    </button>
+</div>
+</aside>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-2 pb-safe bg-surface-container-low border-t border-surface-stroke">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-[10px] mt-1 uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-3 py-1 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event_available</span>
+<span class="font-label-caps text-[10px] mt-1 uppercase">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-[10px] mt-1 uppercase">Social</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-[10px] mt-1 uppercase">Tickets</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-[10px] mt-1 uppercase">Profile</span>
+</a>
+</nav>
+<!-- Micro-interactions Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Simple animation for numbers or feed loading
+            const feedItems = document.querySelectorAll('.bg-surface-container-low');
+            feedItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    item.style.transition = 'all 0.5s ease-out';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+
+            // Smooth scroll anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body></html>

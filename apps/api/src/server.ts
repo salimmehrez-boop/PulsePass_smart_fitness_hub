@@ -1,5 +1,6 @@
 import { buildApp } from './app.js';
 import { startBadgeWorker, stopBadgeWorker } from './workers/badgeWorker.js';
+import { startWallArchiveWorker, stopWallArchiveWorker } from './workers/wallArchiveWorker.js';
 
 const PORT = Number(process.env.PORT ?? '3000');
 
@@ -7,9 +8,11 @@ async function bootstrap() {
   const app = await buildApp();
 
   startBadgeWorker();
+  startWallArchiveWorker();
 
   const shutdown = async () => {
     await stopBadgeWorker();
+    await stopWallArchiveWorker();
     await app.close();
     process.exit(0);
   };

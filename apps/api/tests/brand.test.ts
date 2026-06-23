@@ -125,12 +125,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const created = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Get Brand' },
-    })).json();
+    const created = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Get Brand' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'GET',
@@ -150,12 +152,14 @@ describe('Brand routes', () => {
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
     const { accessToken: otherToken } = await loginUser(app, otherEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Private Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Private Brand' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'GET',
@@ -171,12 +175,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Old Name' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Old Name' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'PATCH',
@@ -199,12 +205,14 @@ describe('Brand routes', () => {
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
     const { accessToken: staffToken } = await loginUser(app, staffEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Staff Test Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Staff Test Brand' },
+      })
+    ).json();
 
     // Add staff member directly
     const staffUser = await app.prisma.user.findUniqueOrThrow({ where: { email: staffEmail } });
@@ -227,12 +235,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'To Delete' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'To Delete' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'DELETE',
@@ -253,12 +263,14 @@ describe('Brand routes', () => {
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
     const { accessToken: adminToken } = await loginUser(app, adminEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Delete Guard Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Delete Guard Brand' },
+      })
+    ).json();
 
     const adminUser = await app.prisma.user.findUniqueOrThrow({ where: { email: adminEmail } });
     await app.prisma.brandMember.create({
@@ -281,12 +293,14 @@ describe('Brand routes', () => {
     const partner = await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Facility Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Facility Brand' },
+      })
+    ).json();
 
     const facility = await createFacility(app, partner.id, 'Salle Paris 1');
 
@@ -309,12 +323,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, ownerEmail, 'PARTNER');
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Guard Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Guard Brand' },
+      })
+    ).json();
 
     const facility = await createFacility(app, other.id, "Salle d'autrui");
 
@@ -332,18 +348,28 @@ describe('Brand routes', () => {
     const partner = await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Multi Salle' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Multi Salle' },
+      })
+    ).json();
 
     const f1 = await createFacility(app, partner.id, 'Salle Nord');
     const f2 = await createFacility(app, partner.id, 'Salle Sud');
 
-    await app.inject({ method: 'PUT', url: `/brands/${brand.id}/facilities/${f1.id}`, headers: { authorization: `Bearer ${accessToken}` } });
-    await app.inject({ method: 'PUT', url: `/brands/${brand.id}/facilities/${f2.id}`, headers: { authorization: `Bearer ${accessToken}` } });
+    await app.inject({
+      method: 'PUT',
+      url: `/brands/${brand.id}/facilities/${f1.id}`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    await app.inject({
+      method: 'PUT',
+      url: `/brands/${brand.id}/facilities/${f2.id}`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
 
     const response = await app.inject({
       method: 'GET',
@@ -363,15 +389,21 @@ describe('Brand routes', () => {
     const partner = await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Unassign Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Unassign Brand' },
+      })
+    ).json();
 
     const facility = await createFacility(app, partner.id, 'Salle à retirer');
-    await app.inject({ method: 'PUT', url: `/brands/${brand.id}/facilities/${facility.id}`, headers: { authorization: `Bearer ${accessToken}` } });
+    await app.inject({
+      method: 'PUT',
+      url: `/brands/${brand.id}/facilities/${facility.id}`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
 
     const response = await app.inject({
       method: 'DELETE',
@@ -393,12 +425,14 @@ describe('Brand routes', () => {
     const memberUser = await createUserWithRole(app, memberEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Members Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Members Brand' },
+      })
+    ).json();
 
     await app.prisma.brandMember.create({
       data: { brandId: brand.id, userId: memberUser.id, role: 'STAFF' },
@@ -425,12 +459,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, guestEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Invite Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Invite Brand' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'POST',
@@ -450,12 +486,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Invite 404 Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Invite 404 Brand' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'POST',
@@ -475,12 +513,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, dupEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Dup Invite Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Dup Invite Brand' },
+      })
+    ).json();
 
     await app.inject({
       method: 'POST',
@@ -507,12 +547,14 @@ describe('Brand routes', () => {
     await createUserWithRole(app, guestEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Owner Role Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Owner Role Brand' },
+      })
+    ).json();
 
     // Route schema only allows ADMIN or STAFF — OWNER is rejected at validation
     const response = await app.inject({
@@ -532,12 +574,14 @@ describe('Brand routes', () => {
     const memberUser = await createUserWithRole(app, memberEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Role Update Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Role Update Brand' },
+      })
+    ).json();
 
     await app.prisma.brandMember.create({
       data: { brandId: brand.id, userId: memberUser.id, role: 'STAFF' },
@@ -564,12 +608,14 @@ describe('Brand routes', () => {
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
     const { accessToken: adminToken } = await loginUser(app, adminEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Role Guard Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Role Guard Brand' },
+      })
+    ).json();
 
     await app.prisma.brandMember.createMany({
       data: [
@@ -595,12 +641,14 @@ describe('Brand routes', () => {
     const memberUser = await createUserWithRole(app, memberEmail, 'PARTNER');
     const { accessToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Remove Member Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Remove Member Brand' },
+      })
+    ).json();
 
     await app.prisma.brandMember.create({
       data: { brandId: brand.id, userId: memberUser.id, role: 'STAFF' },
@@ -627,12 +675,14 @@ describe('Brand routes', () => {
     const { accessToken: adminToken } = await loginUser(app, adminEmail);
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Remove Owner Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Remove Owner Brand' },
+      })
+    ).json();
 
     await app.prisma.brandMember.create({
       data: { brandId: brand.id, userId: adminUser.id, role: 'ADMIN' },
@@ -659,12 +709,14 @@ describe('Brand routes', () => {
     const partner = await createUserWithRole(app, email, 'PARTNER');
     const { accessToken } = await loginUser(app, email);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${accessToken}` },
-      payload: { name: 'Analytics Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${accessToken}` },
+        payload: { name: 'Analytics Brand' },
+      })
+    ).json();
 
     const f1 = await createFacility(app, partner.id, 'Salle Alpha');
     const f2 = await createFacility(app, partner.id, 'Salle Beta');
@@ -693,9 +745,27 @@ describe('Brand routes', () => {
 
     await app.prisma.booking.createMany({
       data: [
-        { userId: user.id, slotId: slot1.id, status: 'CHECKED_IN', creditsDeducted: 5, checkedInAt: new Date() },
-        { userId: user.id, slotId: slot1.id, status: 'CHECKED_IN', creditsDeducted: 5, checkedInAt: new Date() },
-        { userId: user.id, slotId: slot2.id, status: 'CHECKED_IN', creditsDeducted: 5, checkedInAt: new Date() },
+        {
+          userId: user.id,
+          slotId: slot1.id,
+          status: 'CHECKED_IN',
+          creditsDeducted: 5,
+          checkedInAt: new Date(),
+        },
+        {
+          userId: user.id,
+          slotId: slot1.id,
+          status: 'CHECKED_IN',
+          creditsDeducted: 5,
+          checkedInAt: new Date(),
+        },
+        {
+          userId: user.id,
+          slotId: slot2.id,
+          status: 'CHECKED_IN',
+          creditsDeducted: 5,
+          checkedInAt: new Date(),
+        },
       ],
     });
 
@@ -722,12 +792,14 @@ describe('Brand routes', () => {
     const { accessToken: ownerToken } = await loginUser(app, ownerEmail);
     const { accessToken: otherToken } = await loginUser(app, otherEmail);
 
-    const brand = (await app.inject({
-      method: 'POST',
-      url: '/brands',
-      headers: { authorization: `Bearer ${ownerToken}` },
-      payload: { name: 'Analytics 403 Brand' },
-    })).json();
+    const brand = (
+      await app.inject({
+        method: 'POST',
+        url: '/brands',
+        headers: { authorization: `Bearer ${ownerToken}` },
+        payload: { name: 'Analytics 403 Brand' },
+      })
+    ).json();
 
     const response = await app.inject({
       method: 'GET',

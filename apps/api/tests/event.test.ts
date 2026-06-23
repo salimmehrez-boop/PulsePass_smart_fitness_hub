@@ -35,7 +35,7 @@ function futureDate(daysFromNow: number) {
 
 const BASE_EVENT = {
   title: 'Test Run Event',
-  description: 'Une description longue pour ce test d\'événement de course à pied.',
+  description: "Une description longue pour ce test d'événement de course à pied.",
   category: 'OFFICIAL_COMPETITION',
   level: 'INTERMEDIATE',
   activityType: 'RUNNING',
@@ -191,7 +191,7 @@ describe('Event routes', () => {
     expect(publishRes.json().status).toBe('PUBLISHED');
   });
 
-  it('another user cannot update someone else\'s event', async () => {
+  it("another user cannot update someone else's event", async () => {
     const ownerEmail = uniqueEmail('event-owner');
     const otherEmail = uniqueEmail('event-other');
     await createUserWithRole(app, ownerEmail, 'PARTNER');

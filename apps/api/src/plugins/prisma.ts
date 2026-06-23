@@ -8,15 +8,18 @@ declare module 'fastify' {
   }
 }
 
-export const prismaPlugin = fp(async (app: FastifyInstance) => {
-  const prisma = new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['query', 'info', 'warn', 'error'] : ['error'],
-  });
+export const prismaPlugin = fp(
+  async (app: FastifyInstance) => {
+    const prisma = new PrismaClient({
+      log: process.env.NODE_ENV === 'development' ? ['query', 'info', 'warn', 'error'] : ['error'],
+    });
 
-  await prisma.$connect();
-  app.decorate('prisma', prisma);
+    await prisma.$connect();
+    app.decorate('prisma', prisma);
 
-  app.addHook('onClose', async () => {
-    await prisma.$disconnect();
-  });
-});
+    app.addHook('onClose', async () => {
+      await prisma.$disconnect();
+    });
+  },
+  { name: 'prismaPlugin' }
+);

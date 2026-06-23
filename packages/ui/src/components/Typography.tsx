@@ -13,7 +13,14 @@ export interface TypographyProps {
   onPress?: () => void;
 }
 
-export const Typography: FC<TypographyProps> = ({ variant = 'body', children, style, color, numberOfLines, onPress }) => {
+export const Typography: FC<TypographyProps> = ({
+  variant = 'body',
+  children,
+  style,
+  color,
+  numberOfLines,
+  onPress,
+}) => {
   return (
     <Text
       style={[styles.base, styles[variant], color ? { color } : null, style]}

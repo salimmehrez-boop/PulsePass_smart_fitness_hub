@@ -73,9 +73,7 @@ export async function readPassFromNfcTag(): Promise<string | null> {
     if (!records || records.length === 0) return null;
     const firstRecord = records[0];
     // TNF 0x01 = well-known, type 'T' = text record
-    const payload = Ndef.text.decodePayload(
-      Uint8Array.from(firstRecord.payload as number[])
-    );
+    const payload = Ndef.text.decodePayload(Uint8Array.from(firstRecord.payload as number[]));
     return payload ?? null;
   } catch {
     return null;

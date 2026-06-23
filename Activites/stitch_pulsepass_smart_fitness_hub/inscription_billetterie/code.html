@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Registration Flow | SPORTSHUB</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .step-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-lime {
+            box-shadow: 0 0 15px -3px rgba(171, 214, 0, 0.4);
+        }
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3External%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-stroke": "#333333",
+                      "on-secondary-fixed-variant": "#004493",
+                      "secondary-container": "#4a8eff",
+                      "on-primary-fixed": "#161e00",
+                      "secondary-fixed-dim": "#adc6ff",
+                      "surface-dim": "#131313",
+                      "primary-fixed-dim": "#abd600",
+                      "error-container": "#93000a",
+                      "social-leisure": "#0072EE",
+                      "surface-container-high": "#2a2a2a",
+                      "background": "#131313",
+                      "on-primary-fixed-variant": "#3c4d00",
+                      "inverse-on-surface": "#313030",
+                      "surface-container-low": "#1c1b1b",
+                      "on-secondary-fixed": "#001a41",
+                      "surface-container": "#201f1f",
+                      "on-tertiary-fixed": "#3b0900",
+                      "tertiary-fixed": "#ffdbd1",
+                      "outline-variant": "#444933",
+                      "on-error-container": "#ffdad6",
+                      "surface-elevated": "#1E1E1E",
+                      "on-tertiary": "#601400",
+                      "primary-container": "#c3f400",
+                      "inverse-primary": "#506600",
+                      "tertiary-fixed-dim": "#ffb5a1",
+                      "beginner-green": "#297E2D",
+                      "primary": "#ffffff",
+                      "expert-red": "#FF6B42",
+                      "on-primary": "#283500",
+                      "on-tertiary-container": "#b63712",
+                      "surface-tint": "#abd600",
+                      "error": "#ffb4ab",
+                      "inverse-surface": "#e5e2e1",
+                      "secondary": "#adc6ff",
+                      "on-background": "#e5e2e1",
+                      "tertiary": "#ffffff",
+                      "on-surface-variant": "#c4c9ac",
+                      "on-error": "#690005",
+                      "surface-container-highest": "#353534",
+                      "primary-fixed": "#c3f400",
+                      "surface": "#131313",
+                      "surface-variant": "#353534",
+                      "competition-official": "#ccff00",
+                      "surface-container-lowest": "#0e0e0e",
+                      "on-surface": "#e5e2e1",
+                      "outline": "#8e9379",
+                      "secondary-fixed": "#d8e2ff",
+                      "on-secondary-container": "#00285c"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "gutter": "20px",
+                      "sm": "16px",
+                      "xs": "8px",
+                      "margin-desktop": "48px",
+                      "margin-mobile": "16px",
+                      "lg": "40px",
+                      "xl": "64px",
+                      "md": "24px"
+              },
+              "fontFamily": {
+                      "body-md": ["Montserrat"],
+                      "label-caps": ["Montserrat"],
+                      "body-lg": ["Montserrat"],
+                      "stats-numeric": ["Montserrat"],
+                      "display-lg": ["Montserrat"],
+                      "title-md": ["Montserrat"],
+                      "headline-lg-mobile": ["Montserrat"],
+                      "headline-lg": ["Montserrat"],
+                      "display-sm": ["Montserrat"]
+              },
+              "fontSize": {
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "stats-numeric": ["20px", {"lineHeight": "24px", "fontWeight": "800"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "title-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                      "headline-lg-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                      "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "display-sm": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col selection:bg-primary-fixed-dim selection:text-on-primary-fixed overflow-x-hidden">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center w-full px-margin-mobile h-16 border-b border-surface-stroke bg-background sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<button class="text-primary material-symbols-outlined Active: scale-95 duration-150">menu</button>
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold text-primary tracking-tighter">SPORTSHUB</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary material-symbols-outlined Active: scale-95 duration-150">search</button>
+</div>
+</header>
+<main class="flex-grow container mx-auto max-w-[800px] px-margin-mobile py-lg">
+<!-- Progress Stepper -->
+<div class="mb-xl">
+<div class="flex justify-between items-center mb-sm">
+<span class="font-label-caps text-label-caps text-primary-fixed-dim" id="step-label">Step 1: Participant Info</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant" id="step-count">1 of 4</span>
+</div>
+<div class="h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed-dim transition-all duration-500 ease-out" id="progress-bar" style="width: 25%;"></div>
+</div>
+</div>
+<!-- Registration Steps Container -->
+<div class="relative overflow-hidden">
+<!-- Step 1: Participant Info -->
+<section class="step-transition opacity-100 translate-x-0" id="step-1">
+<h1 class="font-display-sm text-display-sm mb-lg">Complete Your Profile</h1>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Full Name</label>
+<input class="bg-surface-container border-b border-surface-stroke focus:border-primary-fixed-dim focus:ring-0 text-body-lg p-sm outline-none transition-colors" placeholder="Alex Thompson" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Skill Level</label>
+<select class="bg-surface-container border-b border-surface-stroke focus:border-primary-fixed-dim focus:ring-0 text-body-lg p-sm outline-none appearance-none cursor-pointer">
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Pro Athlete</option>
+</select>
+</div>
+<div class="flex flex-col gap-2 col-span-1 md:col-span-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Official Jersey Size</label>
+<div class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+<label class="flex-shrink-0 cursor-pointer">
+<input class="hidden peer" name="size" type="radio"/>
+<div class="px-lg py-sm rounded-lg border border-surface-stroke peer-checked:border-primary-fixed-dim peer-checked:bg-primary-fixed-dim peer-checked:text-on-primary-fixed transition-all font-title-md text-title-md">S</div>
+</label>
+<label class="flex-shrink-0 cursor-pointer">
+<input checked="" class="hidden peer" name="size" type="radio"/>
+<div class="px-lg py-sm rounded-lg border border-surface-stroke peer-checked:border-primary-fixed-dim peer-checked:bg-primary-fixed-dim peer-checked:text-on-primary-fixed transition-all font-title-md text-title-md">M</div>
+</label>
+<label class="flex-shrink-0 cursor-pointer">
+<input class="hidden peer" name="size" type="radio"/>
+<div class="px-lg py-sm rounded-lg border border-surface-stroke peer-checked:border-primary-fixed-dim peer-checked:bg-primary-fixed-dim peer-checked:text-on-primary-fixed transition-all font-title-md text-title-md">L</div>
+</label>
+<label class="flex-shrink-0 cursor-pointer">
+<input class="hidden peer" name="size" type="radio"/>
+<div class="px-lg py-sm rounded-lg border border-surface-stroke peer-checked:border-primary-fixed-dim peer-checked:bg-primary-fixed-dim peer-checked:text-on-primary-fixed transition-all font-title-md text-title-md">XL</div>
+</label>
+</div>
+</div>
+</div>
+<button class="mt-xl w-full bg-primary-fixed-dim text-on-primary-fixed font-bold py-sm rounded-lg hover:brightness-110 active:scale-95 transition-all glow-lime" onclick="nextStep(2)">Continue to Documentation</button>
+</section>
+<!-- Step 2: Document Upload -->
+<section class="step-transition hidden opacity-0 translate-x-8" id="step-2">
+<h1 class="font-display-sm text-display-sm mb-sm">Verification</h1>
+<p class="text-on-surface-variant mb-lg font-body-lg">Please upload your medical clearance certificate or liability waiver.</p>
+<div class="relative group cursor-pointer border-2 border-dashed border-primary-fixed-dim bg-surface-container-low rounded-xl p-xl flex flex-col items-center justify-center gap-sm transition-all hover:bg-surface-container">
+<div class="w-16 h-16 bg-primary-fixed-dim/10 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl">cloud_upload</span>
+</div>
+<div class="text-center">
+<p class="font-title-md text-title-md text-primary">Tap to scan document</p>
+<p class="text-on-surface-variant text-body-md mt-1">Supports PDF, JPG (Max 5MB)</p>
+</div>
+<input class="absolute inset-0 opacity-0 cursor-pointer" type="file"/>
+</div>
+<div class="mt-lg flex items-start gap-4 p-sm border border-surface-stroke rounded-lg bg-surface-container-lowest">
+<span class="material-symbols-outlined text-social-leisure">info</span>
+<p class="text-body-md text-on-surface-variant">Documents are encrypted and reviewed by the medical panel within 24 hours.</p>
+</div>
+<div class="mt-xl flex gap-gutter">
+<button class="flex-1 border border-primary-fixed-dim text-primary-fixed-dim font-bold py-sm rounded-lg active:scale-95 transition-all" onclick="nextStep(1)">Back</button>
+<button class="flex-[2] bg-primary-fixed-dim text-on-primary-fixed font-bold py-sm rounded-lg glow-lime active:scale-95 transition-all" onclick="nextStep(3)">Go to Payment</button>
+</div>
+</section>
+<!-- Step 3: Payment Hub -->
+<section class="step-transition hidden opacity-0 translate-x-8" id="step-3">
+<h1 class="font-display-sm text-display-sm mb-lg">Checkout</h1>
+<div class="bg-surface-container rounded-xl border border-surface-stroke overflow-hidden mb-lg">
+<div class="p-sm bg-surface-container-high flex justify-between border-b border-surface-stroke">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Order Summary</span>
+<span class="font-label-caps text-label-caps text-competition-official">Official Event</span>
+</div>
+<div class="p-md space-y-4">
+<div class="flex justify-between items-center">
+<div>
+<p class="font-title-md text-title-md text-primary">All-Star Qualifier Entry</p>
+<p class="text-body-md text-on-surface-variant">Includes Official Jersey &amp; Starter Pack</p>
+</div>
+<p class="font-stats-numeric text-stats-numeric text-primary">$120.00</p>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<p class="text-body-md">Service Fee</p>
+<p class="text-body-md">$4.50</p>
+</div>
+<div class="h-px bg-surface-stroke"></div>
+<div class="flex justify-between items-center">
+<p class="font-headline-lg text-headline-lg text-primary">Total</p>
+<p class="font-display-sm text-display-sm text-primary-fixed-dim">$124.50</p>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Apple Pay Button -->
+<button class="w-full bg-primary text-background font-bold py-sm rounded-lg flex items-center justify-center gap-2 active:scale-95 transition-all h-14" onclick="nextStep(4)">
+<span class="font-title-md text-title-md">Pay with</span>
+<svg class="h-6" viewbox="0 0 50 20">
+<path d="M10.875 3.375C9.42 3.375 8.1 4.14 7.335 5.25c-.765-1.11-2.085-1.875-3.54-1.875C1.695 3.375 0 5.07 0 7.2c0 2.13 1.695 3.825 3.795 3.825 1.455 0 2.775-.765 3.54-1.875.765 1.11 2.085 1.875 3.54 1.875 2.1 0 3.795-1.695 3.795-3.825 0-2.13-1.695-3.825-3.81-3.825zm-7.08 6.6c-1.545 0-2.82-1.275-2.82-2.82s1.275-2.82 2.82-2.82c1.545 0 2.82 1.275 2.82 2.82s-1.275 2.82-2.82 2.82zm7.08 0c-1.545 0-2.82-1.275-2.82-2.82s1.275-2.82 2.82-2.82 2.82 1.275 2.82 2.82-1.275 2.82-2.82 2.82z" fill="currentColor"></path>
+</svg>
+<span class="font-title-md text-title-md">Pay</span>
+</button>
+<button class="w-full border border-surface-stroke text-on-surface font-bold py-sm rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container active:scale-95 transition-all h-14" onclick="nextStep(4)">
+<span class="material-symbols-outlined">credit_card</span>
+<span class="font-title-md text-title-md">Credit or Debit Card</span>
+</button>
+</div>
+<div class="mt-lg flex justify-center">
+<button class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary transition-colors" onclick="nextStep(2)">Return to documents</button>
+</div>
+</section>
+<!-- Step 4: Confirmation & Ticket -->
+<section class="step-transition hidden opacity-0 translate-x-8" id="step-4">
+<div class="flex flex-col items-center text-center">
+<div class="w-20 h-20 bg-primary-fixed-dim rounded-full flex items-center justify-center mb-md glow-lime animate-bounce">
+<span class="material-symbols-outlined text-on-primary-fixed text-4xl">check</span>
+</div>
+<h1 class="font-display-sm text-display-sm text-primary mb-2">Registration Confirmed!</h1>
+<p class="text-on-surface-variant font-body-lg mb-xl max-w-sm">You're officially registered for the All-Star Qualifier. Your pass is ready below.</p>
+<!-- The Ticket -->
+<div class="w-full max-w-sm bg-surface-container-high rounded-3xl border border-surface-stroke overflow-hidden shadow-2xl relative">
+<!-- Decorative Ticket Notches -->
+<div class="absolute left-0 top-2/3 -translate-y-1/2 -ml-3 w-6 h-6 bg-background rounded-full border border-surface-stroke"></div>
+<div class="absolute right-0 top-2/3 -translate-y-1/2 -mr-3 w-6 h-6 bg-background rounded-full border border-surface-stroke"></div>
+<div class="p-lg">
+<div class="flex justify-between items-start mb-lg">
+<div class="text-left">
+<p class="font-label-caps text-label-caps text-primary-fixed-dim">ATHLETE PASS</p>
+<h2 class="font-headline-lg text-headline-lg text-primary">ALEX THOMPSON</h2>
+</div>
+<div class="text-right">
+<span class="material-symbols-outlined text-primary text-4xl">stadium</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-md text-left mb-xl">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant">DATE</p>
+<p class="font-title-md text-title-md text-primary">OCT 24, 2024</p>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant">HEATS</p>
+<p class="font-title-md text-title-md text-primary">WAVE 04 / B</p>
+</div>
+</div>
+<div class="h-px border-t border-dashed border-surface-stroke my-sm"></div>
+<div class="mt-lg flex flex-col items-center">
+<div class="bg-white p-sm rounded-xl mb-md">
+<div class="w-40 h-40 flex items-center justify-center bg-white">
+<!-- Mock QR Code with dots -->
+<div class="w-32 h-32 grid grid-cols-6 grid-rows-6 gap-1">
+<script>
+                                                for(let i=0; i<36; i++) {
+                                                    const opacity = Math.random() > 0.4 ? 'bg-black' : 'bg-transparent';
+                                                    document.write(`<div class="w-full h-full ${opacity} rounded-sm"></div>`);
+                                                }
+                                            </script>
+</div>
+</div>
+</div>
+<p class="font-stats-numeric text-stats-numeric text-primary tracking-widest">#SHT-82910</p>
+</div>
+</div>
+</div>
+<div class="mt-xl space-y-4 w-full">
+<button class="w-full bg-black text-white py-sm rounded-lg flex items-center justify-center gap-2 hover:bg-neutral-900 transition-all border border-neutral-800">
+<img class="h-6" data-alt="Official Apple Wallet icon featuring a stylized black wallet with colorful card edges peeking out, representing the digital wallet feature on premium mobile devices." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCzkc4PcaPRsfliw-4MXNlBNpjY1_mbSXC9tvDdIseesWjGsupCxg-k69axXfnoEvAezFnVmKPRztGLPtdABGVnjTfjQyDwM2Ek2EBBWCQTBo8wE_lyI5k-aqyvtpFwzfT2BpVJ2lJWZET0QYY2bmJ3bnhXtrax_qrsJ7xpeNy77-Q4HLnw9kO4fZ7-xKGx4m7Jq1poMCiUW-WHmfj2xnVlK253yzChg-l0-UecE2seXSpGC6_LupcJmsHw9K77wxer-LTU30EDg"/>
+<span class="font-title-md text-title-md">Add to Apple Wallet</span>
+</button>
+<button class="w-full bg-surface-container border border-surface-stroke text-primary py-sm rounded-lg font-bold flex items-center justify-center gap-2 active:scale-95 transition-all">
+<span class="material-symbols-outlined">download</span>
+<span class="font-title-md text-title-md">Save as PDF</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Navigation Drawer Overlay (Hidden by default) -->
+<div class="fixed inset-0 bg-black/60 z-[60] hidden transition-opacity duration-300 opacity-0" id="drawer-overlay" onclick="toggleDrawer()"></div>
+<aside class="fixed left-0 top-0 h-full w-80 bg-surface-container border-r border-surface-stroke z-[70] -translate-x-full transition-transform duration-300 ease-in-out shadow-xl" id="drawer">
+<div class="flex flex-col h-full py-sm px-xs">
+<div class="p-sm flex items-center gap-sm mb-lg">
+<div class="w-12 h-12 rounded-full overflow-hidden border border-primary-fixed-dim">
+<img class="w-full h-full object-cover" data-alt="Professional athlete headshot of Alex Thompson, a male in his late 20s with a determined expression, wearing high-performance athletic wear against a dark technical studio background with electric lime rim lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhfn5r5ddX84-DOxGxebY19xR7BvGt_8L_aaGJVPmoGEnfIPz2BUGwiv1f5In04OUxDscCsmYb0Kn80Fy6jQkQEovwkVMnPlib04QYl6LXMwqSppBkKc-CWrsPs9gGOrv6CPpn0a30RRhAB3gYTVuNGMLvpeTWNPuq6vBZSL95jdkRynuIQO3PGDWHimcFHALEk4Gy_zB0HdTAzNM026LOFG9jUC7vRFXMAC9xeJrJF-bDe---jYObPMgSgEsq-agsiz9i2vh5nQ"/>
+</div>
+<div>
+<h3 class="font-body-md text-body-md font-bold text-primary">Alex Thompson</h3>
+<p class="text-label-caps text-label-caps text-on-surface-variant">Level 42 · Pro Athlete</p>
+</div>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-md p-sm text-on-surface hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed-dim">leaderboard</span>
+<span class="font-body-md text-body-md">Leaderboards</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed-dim">stadium</span>
+<span class="font-body-md text-body-md">Venues</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed-dim">groups</span>
+<span class="font-body-md text-body-md">My Squads</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed-dim">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</nav>
+</div>
+</aside>
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-2 pb-safe bg-surface-container-low border-t border-surface-stroke">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all Active: scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-label-caps uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-3 py-1 transition-all Active: scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-label-caps text-label-caps uppercase">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all Active: scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-label-caps uppercase">Social</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all Active: scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-label-caps uppercase">Tickets</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all Active: scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-label-caps uppercase">Profile</span>
+</a>
+</nav>
+<script>
+        function nextStep(step) {
+            // Update Progress Bar
+            const progress = (step / 4) * 100;
+            const bar = document.getElementById('progress-bar');
+            const label = document.getElementById('step-label');
+            const count = document.getElementById('step-count');
+            
+            bar.style.width = `${progress}%`;
+            count.innerText = `${step} of 4`;
+
+            const labels = [
+                "Step 1: Participant Info",
+                "Step 2: Verification",
+                "Step 3: Payment",
+                "Step 4: Confirmation"
+            ];
+            label.innerText = labels[step-1];
+
+            // Toggle Sections
+            for(let i=1; i<=4; i++) {
+                const section = document.getElementById(`step-${i}`);
+                if (i === step) {
+                    section.classList.remove('hidden');
+                    setTimeout(() => {
+                        section.classList.remove('opacity-0', 'translate-x-8');
+                        section.classList.add('opacity-100', 'translate-x-0');
+                    }, 50);
+                } else {
+                    section.classList.add('hidden', 'opacity-0', 'translate-x-8');
+                    section.classList.remove('opacity-100', 'translate-x-0');
+                }
+            }
+
+            // Scroll to top of section
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('drawer');
+            const overlay = document.getElementById('drawer-overlay');
+            const isOpen = !drawer.classList.contains('-translate-x-full');
+
+            if (isOpen) {
+                drawer.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                overlay.classList.remove('opacity-100');
+            } else {
+                drawer.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('opacity-100'), 10);
+            }
+        }
+
+        // Attach menu toggle
+        document.querySelector('header button').addEventListener('click', toggleDrawer);
+    </script>
+</body></html>

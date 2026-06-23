@@ -8,12 +8,14 @@ function uniqEmail(prefix: string) {
 }
 
 function futureDate(days: number) {
-  const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString();
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString();
 }
 
 const BASE_EVENT = {
   title: 'Registration Test Run',
-  description: 'Événement de test pour le flux d\'inscription complet.',
+  description: "Événement de test pour le flux d'inscription complet.",
   category: 'OFFICIAL_COMPETITION',
   level: 'INTERMEDIATE',
   activityType: 'RUNNING',
@@ -30,7 +32,11 @@ async function setupPartner(app: FastifyInstance) {
   const email = uniqEmail('reg-partner');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'PARTNER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { user, token: (res.json() as { accessToken: string }).accessToken };
 }
 
@@ -38,27 +44,44 @@ async function setupUser(app: FastifyInstance) {
   const email = uniqEmail('reg-user');
   const pw = await bcrypt.hash('Password123', 10);
   const user = await app.prisma.user.create({ data: { email, password: pw, role: 'USER' } });
-  const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Password123' } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/auth/login',
+    payload: { email, password: 'Password123' },
+  });
   return { user, token: (res.json() as { accessToken: string }).accessToken };
 }
 
-async function createAndPublish(app: FastifyInstance, token: string, overrides: Record<string, unknown> = {}) {
+async function createAndPublish(
+  app: FastifyInstance,
+  token: string,
+  overrides: Record<string, unknown> = {}
+) {
   const create = await app.inject({
-    method: 'POST', url: '/events',
+    method: 'POST',
+    url: '/events',
     headers: { authorization: `Bearer ${token}` },
     payload: { ...BASE_EVENT, ...overrides },
   });
   expect(create.statusCode).toBe(201);
   const { id } = create.json() as { id: string };
-  await app.inject({ method: 'POST', url: `/events/${id}/publish`, headers: { authorization: `Bearer ${token}` } });
+  await app.inject({
+    method: 'POST',
+    url: `/events/${id}/publish`,
+    headers: { authorization: `Bearer ${token}` },
+  });
   return id;
 }
 
 describe('Event registration — Sprint 4', () => {
   let app: FastifyInstance;
 
-  beforeAll(async () => { app = await buildApp(); });
-  afterAll(async () => { await app.close(); });
+  beforeAll(async () => {
+    app = await buildApp();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
   it('register for free event → CONFIRMED and registeredCount incremented', async () => {
     const { token: partnerToken } = await setupPartner(app);
@@ -66,7 +89,8 @@ describe('Event registration — Sprint 4', () => {
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
     const res = await app.inject({
-      method: 'POST', url: `/events/${eventId}/register`,
+      method: 'POST',
+      url: `/events/${eventId}/register`,
       headers: { authorization: `Bearer ${userToken}` },
       payload: {},
     });
@@ -86,7 +110,8 @@ describe('Event registration — Sprint 4', () => {
     const eventId = await createAndPublish(app, partnerToken, { price: 2000 });
 
     const res = await app.inject({
-      method: 'POST', url: `/events/${eventId}/register`,
+      method: 'POST',
+      url: `/events/${eventId}/register`,
       headers: { authorization: `Bearer ${userToken}` },
       payload: {},
     });
@@ -102,7 +127,8 @@ describe('Event registration — Sprint 4', () => {
     const eventId = await createAndPublish(app, partnerToken, { requiresMedical: true, price: 0 });
 
     const res = await app.inject({
-      method: 'POST', url: `/events/${eventId}/register`,
+      method: 'POST',
+      url: `/events/${eventId}/register`,
       headers: { authorization: `Bearer ${userToken}` },
       payload: {},
     });
@@ -117,8 +143,18 @@ describe('Event registration — Sprint 4', () => {
     const { token: userToken } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${userToken}` }, payload: {} });
-    const res = await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${userToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: {},
+    });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: {},
+    });
 
     expect(res.statusCode).toBe(409);
   });
@@ -129,11 +165,21 @@ describe('Event registration — Sprint 4', () => {
 
     // Fill the event
     const { token: u1 } = await setupUser(app);
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u1}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u1}` },
+      payload: {},
+    });
 
     // Second user → waitlist
     const { token: u2 } = await setupUser(app);
-    const res = await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u2}` }, payload: {} });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u2}` },
+      payload: {},
+    });
 
     expect(res.statusCode).toBe(201);
     const { registration } = res.json() as { registration: { status: string } };
@@ -145,7 +191,12 @@ describe('Event registration — Sprint 4', () => {
     const eventId = await createAndPublish(app, partnerToken, { price: 0, capacity: 1 });
 
     const { token: u1 } = await setupUser(app);
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u1}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u1}` },
+      payload: {},
+    });
 
     const event = await app.prisma.event.findUnique({ where: { id: eventId } });
     expect(event?.status).toBe('FULL');
@@ -156,9 +207,18 @@ describe('Event registration — Sprint 4', () => {
     const { token: userToken } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${userToken}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: {},
+    });
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/my-registration`, headers: { authorization: `Bearer ${userToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-registration`,
+      headers: { authorization: `Bearer ${userToken}` },
+    });
     expect(res.statusCode).toBe(200);
     const reg = res.json() as { status: string; eventId: string };
     expect(reg.status).toBe('CONFIRMED');
@@ -170,7 +230,11 @@ describe('Event registration — Sprint 4', () => {
     const { token: userToken } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken);
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/my-registration`, headers: { authorization: `Bearer ${userToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-registration`,
+      headers: { authorization: `Bearer ${userToken}` },
+    });
     expect(res.statusCode).toBe(404);
   });
 
@@ -179,10 +243,19 @@ describe('Event registration — Sprint 4', () => {
     const { token: userToken } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    const regRes = await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${userToken}` }, payload: {} });
+    const regRes = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: {},
+    });
     const { registration } = regRes.json() as { registration: { id: string } };
 
-    const delRes = await app.inject({ method: 'DELETE', url: `/events/${eventId}/registrations/${registration.id}`, headers: { authorization: `Bearer ${userToken}` } });
+    const delRes = await app.inject({
+      method: 'DELETE',
+      url: `/events/${eventId}/registrations/${registration.id}`,
+      headers: { authorization: `Bearer ${userToken}` },
+    });
     expect(delRes.statusCode).toBe(204);
 
     const event = await app.prisma.event.findUnique({ where: { id: eventId } });
@@ -196,10 +269,19 @@ describe('Event registration — Sprint 4', () => {
     const { token: u2 } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    const regRes = await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u1}` }, payload: {} });
+    const regRes = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u1}` },
+      payload: {},
+    });
     const { registration } = regRes.json() as { registration: { id: string } };
 
-    const res = await app.inject({ method: 'DELETE', url: `/events/${eventId}/registrations/${registration.id}`, headers: { authorization: `Bearer ${u2}` } });
+    const res = await app.inject({
+      method: 'DELETE',
+      url: `/events/${eventId}/registrations/${registration.id}`,
+      headers: { authorization: `Bearer ${u2}` },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -209,10 +291,24 @@ describe('Event registration — Sprint 4', () => {
     const { token: u2 } = await setupUser(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u1}` }, payload: {} });
-    await app.inject({ method: 'POST', url: `/events/${eventId}/register`, headers: { authorization: `Bearer ${u2}` }, payload: {} });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u1}` },
+      payload: {},
+    });
+    await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      headers: { authorization: `Bearer ${u2}` },
+      payload: {},
+    });
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/registrations`, headers: { authorization: `Bearer ${partnerToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/registrations`,
+      headers: { authorization: `Bearer ${partnerToken}` },
+    });
     expect(res.statusCode).toBe(200);
     const regs = res.json() as unknown[];
     expect(regs.length).toBe(2);
@@ -223,7 +319,11 @@ describe('Event registration — Sprint 4', () => {
     const { token: otherPartnerToken } = await setupPartner(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    const res = await app.inject({ method: 'GET', url: `/events/${eventId}/registrations`, headers: { authorization: `Bearer ${otherPartnerToken}` } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/registrations`,
+      headers: { authorization: `Bearer ${otherPartnerToken}` },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -234,13 +334,18 @@ describe('Event registration — Sprint 4', () => {
 
     const formAnswers = { tShirtSize: 'M', emergencyContact: '0612345678' };
     const res = await app.inject({
-      method: 'POST', url: `/events/${eventId}/register`,
+      method: 'POST',
+      url: `/events/${eventId}/register`,
       headers: { authorization: `Bearer ${userToken}` },
       payload: { formAnswers },
     });
     expect(res.statusCode).toBe(201);
 
-    const regRes = await app.inject({ method: 'GET', url: `/events/${eventId}/my-registration`, headers: { authorization: `Bearer ${userToken}` } });
+    const regRes = await app.inject({
+      method: 'GET',
+      url: `/events/${eventId}/my-registration`,
+      headers: { authorization: `Bearer ${userToken}` },
+    });
     const reg = regRes.json() as { formAnswers: typeof formAnswers };
     expect(reg.formAnswers).toEqual(formAnswers);
   });
@@ -249,7 +354,11 @@ describe('Event registration — Sprint 4', () => {
     const { token: partnerToken } = await setupPartner(app);
     const eventId = await createAndPublish(app, partnerToken, { price: 0 });
 
-    const res = await app.inject({ method: 'POST', url: `/events/${eventId}/register`, payload: {} });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/events/${eventId}/register`,
+      payload: {},
+    });
     expect(res.statusCode).toBe(401);
   });
 });

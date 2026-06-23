@@ -68,13 +68,31 @@ function timeUntilExpiry(iso: string) {
 
 // ─── InfoRow ─────────────────────────────────────────────────────────────────
 
-function InfoRow({ icon, label, value, accent }: { icon: string; label: string; value: string; accent?: boolean }) {
+function InfoRow({
+  icon,
+  label,
+  value,
+  accent,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
     <View style={styles.infoRow}>
-      <MaterialIcons name={icon as never} size={16} color={kineticTokens.colors['primary-container']} />
+      <MaterialIcons
+        name={icon as never}
+        size={16}
+        color={kineticTokens.colors['primary-container']}
+      />
       <View style={styles.infoContent}>
-        <Typography variant="label" style={styles.infoLabel}>{label.toUpperCase()}</Typography>
-        <Typography variant="body" style={[styles.infoValue, accent && styles.infoValueAccent]}>{value}</Typography>
+        <Typography variant="label" style={styles.infoLabel}>
+          {label.toUpperCase()}
+        </Typography>
+        <Typography variant="body" style={[styles.infoValue, accent && styles.infoValueAccent]}>
+          {value}
+        </Typography>
       </View>
     </View>
   );
@@ -90,24 +108,29 @@ export default function PassScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchPass = useCallback(async (isRefresh = false) => {
-    if (!id) return;
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-    try {
-      const data = (await api.get(`/events/${id}/my-pass`)) as PassData;
-      setPass(data);
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Erreur lors du chargement du pass.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [id]);
+  const fetchPass = useCallback(
+    async (isRefresh = false) => {
+      if (!id) return;
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+      try {
+        const data = (await api.get(`/events/${id}/my-pass`)) as PassData;
+        setPass(data);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : 'Erreur lors du chargement du pass.';
+        setError(msg);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [id]
+  );
 
-  useEffect(() => { fetchPass(); }, [fetchPass]);
+  useEffect(() => {
+    fetchPass();
+  }, [fetchPass]);
 
   // Auto-refresh every 20 min to get a fresh QR before expiry
   useEffect(() => {
@@ -134,16 +157,21 @@ export default function PassScreen() {
           Votre inscription doit être confirmée pour accéder au pass.
         </Typography>
         <TouchableOpacity style={styles.retryBtn} onPress={() => fetchPass()}>
-          <Typography variant="label" style={styles.retryText}>RÉESSAYER</Typography>
+          <Typography variant="label" style={styles.retryText}>
+            RÉESSAYER
+          </Typography>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 8 }}>
-          <Typography variant="label" style={styles.backLink}>RETOUR</Typography>
+          <Typography variant="label" style={styles.backLink}>
+            RETOUR
+          </Typography>
         </TouchableOpacity>
       </View>
     );
   }
 
-  const holderName = [pass.holder.firstName, pass.holder.lastName].filter(Boolean).join(' ') || pass.holder.email;
+  const holderName =
+    [pass.holder.firstName, pass.holder.lastName].filter(Boolean).join(' ') || pass.holder.email;
   const isCheckedIn = Boolean(pass.registration.checkedInAt);
   const isExpired = new Date(pass.expiresAt).getTime() < Date.now();
 
@@ -154,16 +182,23 @@ export default function PassScreen() {
         <TouchableOpacity style={styles.headerBack} onPress={() => router.back()}>
           <MaterialIcons name="arrow-back" size={22} color={kineticTokens.colors['on-surface']} />
         </TouchableOpacity>
-        <Typography variant="label" style={styles.headerTitle}>MON PASS</Typography>
-        <TouchableOpacity style={styles.refreshBtn} onPress={() => fetchPass(true)} disabled={refreshing}>
-          {refreshing
-            ? <ActivityIndicator size="small" color={kineticTokens.colors['primary-container']} />
-            : <MaterialIcons name="refresh" size={20} color={kineticTokens.colors['on-surface']} />}
+        <Typography variant="label" style={styles.headerTitle}>
+          MON PASS
+        </Typography>
+        <TouchableOpacity
+          style={styles.refreshBtn}
+          onPress={() => fetchPass(true)}
+          disabled={refreshing}
+        >
+          {refreshing ? (
+            <ActivityIndicator size="small" color={kineticTokens.colors['primary-container']} />
+          ) : (
+            <MaterialIcons name="refresh" size={20} color={kineticTokens.colors['on-surface']} />
+          )}
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-
         {/* Pass card */}
         <View style={styles.passCard}>
           {/* Event name strip */}
@@ -177,7 +212,10 @@ export default function PassScreen() {
                 size={10}
                 color={isCheckedIn ? '#000' : kineticTokens.colors['on-surface']}
               />
-              <Typography variant="label" style={[styles.statusText, isCheckedIn && { color: '#000' }]}>
+              <Typography
+                variant="label"
+                style={[styles.statusText, isCheckedIn && { color: '#000' }]}
+              >
                 {isCheckedIn ? 'SCANNÉ' : 'VALIDE'}
               </Typography>
             </View>
@@ -188,22 +226,27 @@ export default function PassScreen() {
             {isExpired ? (
               <View style={styles.expiredOverlay}>
                 <MaterialIcons name="timer-off" size={40} color={kineticTokens.colors.error} />
-                <Typography variant="label" style={styles.expiredText}>QR EXPIRÉ</Typography>
+                <Typography variant="label" style={styles.expiredText}>
+                  QR EXPIRÉ
+                </Typography>
                 <TouchableOpacity style={styles.refreshQrBtn} onPress={() => fetchPass(true)}>
-                  <Typography variant="label" style={styles.refreshQrText}>RAFRAÎCHIR</Typography>
+                  <Typography variant="label" style={styles.refreshQrText}>
+                    RAFRAÎCHIR
+                  </Typography>
                 </TouchableOpacity>
               </View>
             ) : (
-              <QrCode
-                value={pass.qrPayload}
-                size={200}
-              />
+              <QrCode value={pass.qrPayload} size={200} />
             )}
           </View>
 
           {/* Expiry */}
           <View style={styles.expiryRow}>
-            <MaterialIcons name="schedule" size={12} color={kineticTokens.colors['on-surface-variant']} />
+            <MaterialIcons
+              name="schedule"
+              size={12}
+              color={kineticTokens.colors['on-surface-variant']}
+            />
             <Typography variant="label" style={styles.expiryText}>
               {timeUntilExpiry(pass.expiresAt)}
             </Typography>
@@ -212,24 +255,41 @@ export default function PassScreen() {
 
         {/* Holder info */}
         <View style={styles.section}>
-          <Typography variant="label" style={styles.sectionTitle}>TITULAIRE</Typography>
+          <Typography variant="label" style={styles.sectionTitle}>
+            TITULAIRE
+          </Typography>
           <View style={styles.holderCard}>
             <View style={styles.holderAvatar}>
-              <MaterialIcons name="person" size={24} color={kineticTokens.colors['on-surface-variant']} />
+              <MaterialIcons
+                name="person"
+                size={24}
+                color={kineticTokens.colors['on-surface-variant']}
+              />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Typography variant="title" style={styles.holderName}>{holderName}</Typography>
-              <Typography variant="body" style={styles.holderEmail}>{pass.holder.email}</Typography>
+              <Typography variant="title" style={styles.holderName}>
+                {holderName}
+              </Typography>
+              <Typography variant="body" style={styles.holderEmail}>
+                {pass.holder.email}
+              </Typography>
             </View>
           </View>
         </View>
 
         {/* Registration details */}
         <View style={styles.section}>
-          <Typography variant="label" style={styles.sectionTitle}>DÉTAILS DE L'INSCRIPTION</Typography>
+          <Typography variant="label" style={styles.sectionTitle}>
+            DÉTAILS DE L'INSCRIPTION
+          </Typography>
           <View style={styles.infoCard}>
             {pass.registration.bibNumber && (
-              <InfoRow icon="tag" label="Dossard" value={`#${pass.registration.bibNumber}`} accent />
+              <InfoRow
+                icon="tag"
+                label="Dossard"
+                value={`#${pass.registration.bibNumber}`}
+                accent
+              />
             )}
             {pass.registration.waveGroup && (
               <InfoRow icon="groups" label="Vague de départ" value={pass.registration.waveGroup} />
@@ -240,7 +300,10 @@ export default function PassScreen() {
               <InfoRow
                 icon="check-circle"
                 label="Check-in effectué"
-                value={new Date(pass.registration.checkedInAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                value={new Date(pass.registration.checkedInAt).toLocaleTimeString('fr-FR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
                 accent
               />
             )}
@@ -249,9 +312,14 @@ export default function PassScreen() {
 
         {/* Usage tip */}
         <View style={styles.tipBox}>
-          <MaterialIcons name="lightbulb-outline" size={14} color={kineticTokens.colors['primary-container']} />
+          <MaterialIcons
+            name="lightbulb-outline"
+            size={14}
+            color={kineticTokens.colors['primary-container']}
+          />
           <Typography variant="body" style={styles.tipText}>
-            Présentez ce QR code à l'entrée de l'événement. Augmentez la luminosité de votre écran pour faciliter le scan.
+            Présentez ce QR code à l'entrée de l'événement. Augmentez la luminosité de votre écran
+            pour faciliter le scan.
           </Typography>
         </View>
 
@@ -266,13 +334,29 @@ export default function PassScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: kineticTokens.colors.background },
   centered: {
-    flex: 1, alignItems: 'center', justifyContent: 'center',
-    padding: 32, gap: 12, backgroundColor: kineticTokens.colors.background,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+    gap: 12,
+    backgroundColor: kineticTokens.colors.background,
   },
-  errorText: { color: kineticTokens.colors['on-surface-variant'], textAlign: 'center', fontSize: 14 },
-  errorSub: { color: kineticTokens.colors['on-surface-variant'], textAlign: 'center', fontSize: 10, letterSpacing: 0.5 },
+  errorText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    textAlign: 'center',
+    fontSize: 14,
+  },
+  errorSub: {
+    color: kineticTokens.colors['on-surface-variant'],
+    textAlign: 'center',
+    fontSize: 10,
+    letterSpacing: 0.5,
+  },
   retryBtn: {
-    marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8,
+    marginTop: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
     backgroundColor: kineticTokens.colors['primary-container'],
   },
   retryText: { color: '#000', fontWeight: '800', fontSize: 11, letterSpacing: 0.8 },
@@ -289,7 +373,12 @@ const styles = StyleSheet.create({
     borderBottomColor: kineticTokens.colors['surface-container-high'],
   },
   headerBack: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: kineticTokens.colors['on-surface'], fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
+  headerTitle: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+  },
   refreshBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 
   scroll: { padding: 20, gap: 20 },
@@ -310,7 +399,13 @@ const styles = StyleSheet.create({
     backgroundColor: kineticTokens.colors['surface-container-high'],
     gap: 8,
   },
-  passEventLabel: { flex: 1, color: kineticTokens.colors['on-surface'], fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  passEventLabel: {
+    flex: 1,
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
   statusChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -322,8 +417,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: kineticTokens.colors['surface-container-high'],
   },
-  statusChipCheckedIn: { backgroundColor: kineticTokens.colors['primary-container'], borderColor: kineticTokens.colors['primary-container'] },
-  statusText: { color: kineticTokens.colors['on-surface'], fontSize: 8, fontWeight: '800', letterSpacing: 0.8 },
+  statusChipCheckedIn: {
+    backgroundColor: kineticTokens.colors['primary-container'],
+    borderColor: kineticTokens.colors['primary-container'],
+  },
+  statusText: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 8,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
 
   qrWrapper: {
     alignItems: 'center',
@@ -333,9 +436,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   expiredOverlay: { alignItems: 'center', gap: 12 },
-  expiredText: { color: kineticTokens.colors.error, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  expiredText: {
+    color: kineticTokens.colors.error,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
   refreshQrBtn: {
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
     backgroundColor: kineticTokens.colors['primary-container'],
   },
   refreshQrText: { color: '#000', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
@@ -349,11 +459,20 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: kineticTokens.colors['surface-container-high'],
   },
-  expiryText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 10, letterSpacing: 0.5 },
+  expiryText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 10,
+    letterSpacing: 0.5,
+  },
 
   // Sections
   section: { gap: 8 },
-  sectionTitle: { color: kineticTokens.colors['on-surface-variant'], fontSize: 9, fontWeight: '800', letterSpacing: 1.2 },
+  sectionTitle: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
 
   holderCard: {
     flexDirection: 'row',
@@ -366,9 +485,12 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   holderAvatar: {
-    width: 44, height: 44, borderRadius: 22,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: kineticTokens.colors['surface-container-high'],
-    alignItems: 'center', justifyContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   holderName: { color: kineticTokens.colors['on-surface'], fontSize: 15, fontWeight: '700' },
   holderEmail: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12 },
@@ -397,5 +519,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(195,244,0,0.15)',
   },
-  tipText: { flex: 1, color: kineticTokens.colors['on-surface-variant'], fontSize: 12, lineHeight: 18 },
+  tipText: {
+    flex: 1,
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 12,
+    lineHeight: 18,
+  },
 });

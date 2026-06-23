@@ -67,8 +67,12 @@ async function createAndPublish(
 describe('Event catalog — Sprint 2', () => {
   let app: FastifyInstance;
 
-  beforeAll(async () => { app = await buildApp(); });
-  afterAll(async () => { await app.close(); });
+  beforeAll(async () => {
+    app = await buildApp();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
   it('search by title returns matching events only', async () => {
     const { accessToken } = await createPartner(app);
@@ -174,7 +178,7 @@ describe('Event catalog — Sprint 2', () => {
     // Paris centre
     await createAndPublish(app, accessToken, { latitude: 48.8566, longitude: 2.3522 });
     // Far away (Lyon)
-    await createAndPublish(app, accessToken, { latitude: 45.7640, longitude: 4.8357 });
+    await createAndPublish(app, accessToken, { latitude: 45.764, longitude: 4.8357 });
 
     const res = await app.inject({
       method: 'GET',
@@ -191,7 +195,7 @@ describe('Event catalog — Sprint 2', () => {
   it('geo filter: event in Lyon excluded when searching near Paris (20km)', async () => {
     const { accessToken } = await createPartner(app);
     const lyonEventId = await createAndPublish(app, accessToken, {
-      latitude: 45.7640,
+      latitude: 45.764,
       longitude: 4.8357,
       address: 'Place Bellecour, 69002 Lyon',
     });

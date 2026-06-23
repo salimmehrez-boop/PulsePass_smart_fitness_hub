@@ -5,22 +5,28 @@ import crypto from 'crypto';
 
 const prisma = new PrismaClient();
 
-const PARIS_CENTER = { lat: 48.8566, lng: 2.3522 };
+const CASA_CENTER = { lat: 33.5731, lng: -7.5898 };
 
 function randomOffset(maxKm: number): { lat: number; lng: number } {
   const kmPerDegreeLat = 111;
-  const kmPerDegreeLng = 111 * Math.cos((PARIS_CENTER.lat * Math.PI) / 180);
+  const kmPerDegreeLng = 111 * Math.cos((CASA_CENTER.lat * Math.PI) / 180);
 
   const offsetLat = (Math.random() * 2 - 1) * (maxKm / kmPerDegreeLat);
   const offsetLng = (Math.random() * 2 - 1) * (maxKm / kmPerDegreeLng);
 
   return {
-    lat: PARIS_CENTER.lat + offsetLat,
-    lng: PARIS_CENTER.lng + offsetLng,
+    lat: CASA_CENTER.lat + offsetLat,
+    lng: CASA_CENTER.lng + offsetLng,
   };
 }
 
-import type { EquipmentType, AmenityType, EventCategory, EventLevel, ActivityType as PrismaActivityType } from '@prisma/client';
+import type {
+  EquipmentType,
+  AmenityType,
+  EventCategory,
+  EventLevel,
+  ActivityType as PrismaActivityType,
+} from '@prisma/client';
 
 const FACILITIES: {
   name: string;
@@ -32,9 +38,9 @@ const FACILITIES: {
   basePrice: number;
 }[] = [
   {
-    name: 'Iron Pulse Paris',
-    description: 'Salle premium de musculation et CrossFit au cœur de Paris.',
-    address: '12 Rue de la Paix, 75002 Paris',
+    name: 'Iron Pulse Casablanca',
+    description: 'Salle premium de musculation et CrossFit au cœur de Casablanca.',
+    address: '12 Rue Mohammed V, Casablanca',
     equipment: ['FREE_WEIGHTS', 'MACHINES', 'CROSSFIT'],
     amenities: ['SHOWERS', 'LOCKERS'],
     superficie: 800,
@@ -43,7 +49,7 @@ const FACILITIES: {
   {
     name: 'Zen Studio Montmartre',
     description: 'Studio dédié au yoga, pilates et au bien-être.',
-    address: '45 Rue Lepic, 75018 Paris',
+    address: '45 Rue Allal Ben Abdellah, Casablanca',
     equipment: ['MAT_AREA', 'PILATES'],
     amenities: ['SAUNA', 'SHOWERS', 'TOWEL_SERVICE'],
     superficie: 350,
@@ -52,7 +58,7 @@ const FACILITIES: {
   {
     name: 'Aqua Dome Bastille',
     description: 'Centre aquatique avec piscine olympique et cours de natation.',
-    address: '8 Boulevard Bourdon, 75004 Paris',
+    address: '8 Boulevard Zerktouni, Casablanca',
     equipment: ['SWIMMING_LANE', 'CARDIO'],
     amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING'],
     superficie: 2500,
@@ -61,7 +67,7 @@ const FACILITIES: {
   {
     name: 'Padel Club XV',
     description: '4 terrains de padel couverts dans le 15ème arrondissement.',
-    address: '102 Rue de la Convention, 75015 Paris',
+    address: "102 Boulevard d'Anfa, Casablanca",
     equipment: ['MAT_AREA'],
     amenities: ['SHOP', 'BAR', 'PARKING', 'SHOWERS'],
     superficie: 1200,
@@ -70,7 +76,7 @@ const FACILITIES: {
   {
     name: 'Run Base Nation',
     description: 'Espace running et boxe pour les sportifs exigeants.',
-    address: '2 Place de la Nation, 75011 Paris',
+    address: '2 Place Mohammed V, Casablanca',
     equipment: ['BOXING', 'CARDIO'],
     amenities: ['SHOWERS', 'LOCKERS'],
     superficie: 600,
@@ -79,7 +85,7 @@ const FACILITIES: {
   {
     name: 'Dance Factory République',
     description: 'Studio de danse moderne, hip-hop et contemporain.',
-    address: '15 Boulevard Voltaire, 75011 Paris',
+    address: '15 Boulevard Voltaire, 75011 Casablanca',
     equipment: ['MAT_AREA'],
     amenities: ['SHOWERS'],
     superficie: 400,
@@ -88,7 +94,7 @@ const FACILITIES: {
   {
     name: 'CrossFit Le Marais',
     description: 'Box CrossFit avec coaching personnalisé et communauté active.',
-    address: '28 Rue de Bretagne, 75003 Paris',
+    address: '28 Rue de Bretagne, 75003 Casablanca',
     equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
     amenities: ['SHOWERS', 'LOCKERS'],
     superficie: 700,
@@ -97,7 +103,7 @@ const FACILITIES: {
   {
     name: 'Oasis Piscine Saint-Germain',
     description: 'Piscine chauffée et cours aquagym dans le 6ème.',
-    address: '6 Rue de Seine, 75006 Paris',
+    address: '6 Rue de Seine, 75006 Casablanca',
     equipment: ['SWIMMING_LANE'],
     amenities: ['POOL', 'JACUZZI', 'SAUNA', 'SHOWERS'],
     superficie: 1800,
@@ -106,7 +112,7 @@ const FACILITIES: {
   {
     name: 'Sunset Yoga Buttes-Chaumont',
     description: 'Cours de yoga en plein air et en studio près du parc.',
-    address: '1 Rue Botzaris, 75019 Paris',
+    address: '1 Rue Botzaris, 75019 Casablanca',
     equipment: ['MAT_AREA'],
     amenities: ['SHOWERS', 'BAR'],
     superficie: 300,
@@ -115,7 +121,7 @@ const FACILITIES: {
   {
     name: 'Elite Boxing Defense',
     description: 'Salle de boxe française et anglaise avec coachs diplômés.',
-    address: '33 Avenue de Clichy, 75017 Paris',
+    address: '33 Avenue de Clichy, 75017 Casablanca',
     equipment: ['BOXING', 'MAT_AREA'],
     amenities: ['SHOWERS', 'LOCKERS'],
     superficie: 550,
@@ -124,7 +130,7 @@ const FACILITIES: {
   {
     name: 'Muscle District Bercy',
     description: 'Grande salle de musculation ouverte 24/7.',
-    address: '51 Rue de Bercy, 75012 Paris',
+    address: '51 Rue de Bercy, 75012 Casablanca',
     equipment: ['MACHINES', 'FREE_WEIGHTS', 'CARDIO'],
     amenities: ['SAUNA', 'LOCKERS', 'PARKING'],
     superficie: 1500,
@@ -133,7 +139,7 @@ const FACILITIES: {
   {
     name: 'Nirvana Pilates Etoile',
     description: 'Studio haut de gamme de Pilates reformer.',
-    address: '10 Avenue de Wagram, 75008 Paris',
+    address: '10 Avenue de Wagram, 75008 Casablanca',
     equipment: ['PILATES', 'MAT_AREA'],
     amenities: ['SHOWERS', 'LOCKERS', 'TOWEL_SERVICE'],
     superficie: 280,
@@ -151,7 +157,7 @@ const FACILITIES: {
   {
     name: 'Vitalité Aquatique Passy',
     description: 'Centre aquatique familial avec cours pour tous niveaux.',
-    address: '78 Rue de Passy, 75016 Paris',
+    address: '78 Rue de Passy, 75016 Casablanca',
     equipment: ['SWIMMING_LANE'],
     amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING', 'CHILDCARE'],
     superficie: 3000,
@@ -160,7 +166,7 @@ const FACILITIES: {
   {
     name: 'Momentum Fitness Belleville',
     description: 'Salle de fitness et cours collectifs dans une ambiance urbaine.',
-    address: '5 Rue de Belleville, 75020 Paris',
+    address: '5 Rue de Belleville, 75020 Casablanca',
     equipment: ['MACHINES', 'CARDIO', 'MAT_AREA'],
     amenities: ['SHOWERS', 'LOCKERS', 'WIFI'],
     superficie: 900,
@@ -169,7 +175,7 @@ const FACILITIES: {
   {
     name: 'Harmonie Yoga Luxembourg',
     description: 'Cours de yoga et méditation près du jardin du Luxembourg.',
-    address: '21 Rue Vavin, 75006 Paris',
+    address: '21 Rue Vavin, 75006 Casablanca',
     equipment: ['MAT_AREA'],
     amenities: ['SHOWERS', 'BAR', 'TOWEL_SERVICE'],
     superficie: 250,
@@ -178,7 +184,7 @@ const FACILITIES: {
   {
     name: 'Strike CrossFit Gobelins',
     description: 'Box CrossFit avec séances en petits groupes.',
-    address: '60 Avenue des Gobelins, 75013 Paris',
+    address: '60 Avenue des Gobelins, 75013 Casablanca',
     equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
     amenities: ['SHOWERS'],
     superficie: 650,
@@ -187,7 +193,7 @@ const FACILITIES: {
   {
     name: 'Pulse Dance Canal',
     description: 'Studio de danse au bord du canal Saint-Martin.',
-    address: '40 Quai de Jemmapes, 75010 Paris',
+    address: '40 Quai de Jemmapes, 75010 Casablanca',
     equipment: ['MAT_AREA'],
     amenities: ['SHOWERS', 'BAR'],
     superficie: 320,
@@ -196,7 +202,7 @@ const FACILITIES: {
   {
     name: 'Iron Will Boxing Oberkampf',
     description: 'Boxe, kickboxing et MMA dans une ambiance underground.',
-    address: '12 Rue Saint-Maur, 75011 Paris',
+    address: '12 Rue Saint-Maur, 75011 Casablanca',
     equipment: ['BOXING', 'MAT_AREA', 'FREE_WEIGHTS'],
     amenities: ['SHOWERS', 'LOCKERS'],
     superficie: 480,
@@ -460,13 +466,13 @@ const EVENTS: {
   durationHours: number;
 }[] = [
   {
-    title: 'Nocturnal City Run — Paris Centre',
+    title: 'Nocturnal City Run — Casablanca Centre',
     description:
-      "Courez Paris de nuit dans une ambiance électrique. 10 km chronométrés à travers les plus beaux monuments de la capitale. Départ place de la République à 21h, arrivée place de la Bastille. Dossard, t-shirt officiel et ravitaillement inclus dans les frais d'inscription.",
+      "Courez Casablanca de nuit dans une ambiance électrique. 10 km chronométrés à travers les plus beaux monuments de la capitale. Départ place de la République à 21h, arrivée place de la Bastille. Dossard, t-shirt officiel et ravitaillement inclus dans les frais d'inscription.",
     category: 'OFFICIAL_COMPETITION',
     level: 'INTERMEDIATE',
     activityType: 'RUNNING',
-    address: 'Place de la République, 75011 Paris',
+    address: 'Place de la République, 75011 Casablanca',
     capacity: 500,
     price: 4500,
     requiresMedical: true,
@@ -474,13 +480,13 @@ const EVENTS: {
     durationHours: 3,
   },
   {
-    title: 'Ligue Amateur Padel — Tournoi d\'Automne',
+    title: "Ligue Amateur Padel — Tournoi d'Automne",
     description:
-      'Rejoignez l\'élite régionale pour le tournoi phare de la saison. 64 équipes sur 3 jours de compétition intense. Phase de poules vendredi-samedi, tableau final à élimination directe dimanche. Dotation totale : 2 500€. Format double hommes / mixte.',
+      "Rejoignez l'élite régionale pour le tournoi phare de la saison. 64 équipes sur 3 jours de compétition intense. Phase de poules vendredi-samedi, tableau final à élimination directe dimanche. Dotation totale : 2 500€. Format double hommes / mixte.",
     category: 'OFFICIAL_COMPETITION',
     level: 'INTERMEDIATE',
     activityType: 'PADEL',
-    address: 'Padel Arena Paris, 75015 Paris',
+    address: 'Padel Arena Casablanca, 75015 Casablanca',
     capacity: 128,
     price: 4500,
     requiresMedical: false,
@@ -490,7 +496,7 @@ const EVENTS: {
   {
     title: 'Misty Peak Expedition — Randonnée Collective',
     description:
-      'Sortie sociale en groupe dans la forêt de Fontainebleau. 18 km de sentiers balisés, dénivelé positif 450m. Accessible aux débutants motivés. Guide expérimenté inclus, point de ravitaillement au km 9. Transport organisé depuis Paris Gare de Lyon.',
+      'Sortie sociale en groupe dans la forêt de Fontainebleau. 18 km de sentiers balisés, dénivelé positif 450m. Accessible aux débutants motivés. Guide expérimenté inclus, point de ravitaillement au km 9. Transport organisé depuis Casablanca Gare de Lyon.',
     category: 'SOCIAL_LEISURE',
     level: 'BEGINNER',
     activityType: 'HIKING',
@@ -504,11 +510,11 @@ const EVENTS: {
   {
     title: 'CrossFit Open Box — Compétition Inter-Salles',
     description:
-      'Défi inter-salles CrossFit ouvert à tous les athlètes de la région parisienne. 5 WODs sur la journée, scoring live sur tableau d\'affichage. Catégories Rx et Scaled. Ambiance compétitive mais bienveillante. Café et nutrition sportive offerts.',
+      "Défi inter-salles CrossFit ouvert à tous les athlètes de la région parisienne. 5 WODs sur la journée, scoring live sur tableau d'affichage. Catégories Rx et Scaled. Ambiance compétitive mais bienveillante. Café et nutrition sportive offerts.",
     category: 'OFFICIAL_COMPETITION',
     level: 'EXPERT',
     activityType: 'CROSSFIT',
-    address: 'CrossFit Le Marais, 28 Rue de Bretagne, 75003 Paris',
+    address: 'CrossFit Le Marais, 28 Rue de Bretagne, 75003 Casablanca',
     capacity: 80,
     price: 2000,
     requiresMedical: true,
@@ -522,7 +528,7 @@ const EVENTS: {
     category: 'SOCIAL_LEISURE',
     level: 'BEGINNER',
     activityType: 'YOGA',
-    address: 'Parc des Buttes-Chaumont, 75019 Paris',
+    address: 'Parc des Buttes-Chaumont, 75019 Casablanca',
     capacity: 30,
     price: 0,
     requiresMedical: false,
@@ -555,8 +561,8 @@ async function seedEvents(organizerId: string) {
         startAt,
         endAt,
         address: data.address,
-        latitude: PARIS_CENTER.lat + (Math.random() - 0.5) * 0.1,
-        longitude: PARIS_CENTER.lng + (Math.random() - 0.5) * 0.1,
+        latitude: CASA_CENTER.lat + (Math.random() - 0.5) * 0.1,
+        longitude: CASA_CENTER.lng + (Math.random() - 0.5) * 0.1,
         capacity: data.capacity,
         price: data.price,
         requiresMedical: data.requiresMedical,

@@ -89,7 +89,9 @@ export async function bookingRoutes(app: FastifyInstance) {
         } else {
           // Sync fallback (no Redis, e.g. test env)
           newBadges = await app.badgeService.evaluateBadges(checkedIn.userId);
-          app.notificationService.sendBadgeNotifications(checkedIn.userId, newBadges).catch(() => {});
+          app.notificationService
+            .sendBadgeNotifications(checkedIn.userId, newBadges)
+            .catch(() => {});
         }
 
         return reply.send({ ...checkedIn, newBadges });

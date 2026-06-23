@@ -198,7 +198,11 @@ export default function WearablesScreen() {
                       ]}
                     />
                   </View>
-                  <Typography variant="caption" color={kineticTokens.colors.primary} style={styles.componentScore}>
+                  <Typography
+                    variant="caption"
+                    color={kineticTokens.colors.primary}
+                    style={styles.componentScore}
+                  >
                     {c.score}/{c.maxScore}
                   </Typography>
                 </View>

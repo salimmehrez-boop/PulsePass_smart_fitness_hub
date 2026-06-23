@@ -14,5 +14,6 @@ config.resolver.nodeModulesPaths = [
 ];
 
 config.resolver.disableHierarchicalLookup = false;
+config.resolver.unstable_enableSymlinks = true;
 
 module.exports = config;

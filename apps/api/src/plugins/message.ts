@@ -8,6 +8,9 @@ declare module 'fastify' {
   }
 }
 
-export const messagePlugin = fp(async (app: FastifyInstance) => {
-  app.decorate('messageService', createMessageService(app.prisma));
-});
+export const messagePlugin = fp(
+  async (app: FastifyInstance) => {
+    app.decorate('messageService', createMessageService(app.prisma));
+  },
+  { name: 'messagePlugin' }
+);
