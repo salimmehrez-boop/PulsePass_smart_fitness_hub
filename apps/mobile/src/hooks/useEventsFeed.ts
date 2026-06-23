@@ -3,6 +3,8 @@ import { type Event, type EventFilters } from '../types/events';
 import { api } from '../lib/api';
 import { connectSocket } from '../lib/socket';
 
+type ConnectedSocket = Awaited<ReturnType<typeof connectSocket>>;
+
 interface EventsFeedState {
   items: Event[];
   nextCursor: string | null;
@@ -23,6 +25,7 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
   });
 
   const activeEventIds = useRef<string[]>([]);
+  const socketRef = useRef<ConnectedSocket | null>(null);
 
   const buildUrl = useCallback(
     (cursor?: string) => {
@@ -56,7 +59,10 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
       }));
 
       try {
-        const data = (await api.get(buildUrl(cursor))) as { items: Event[]; nextCursor: string | null };
+        const data = (await api.get(buildUrl(cursor))) as {
+          items: Event[];
+          nextCursor: string | null;
+        };
 
         setState(prev => ({
           ...prev,
@@ -68,7 +74,7 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
         }));
 
         return data.items.map(e => e.id);
-      } catch (_e: unknown) {
+      } catch {
         setState(prev => ({
           ...prev,
           loading: false,
@@ -88,6 +94,7 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
 
     connectSocket()
       .then(socket => {
+        socketRef.current = socket;
         const ids = activeEventIds.current;
         if (ids.length > 0) socket.emit('events:watch', ids);
 
@@ -119,26 +126,20 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
           socket.off('event:places:update', handleUpdate);
         };
       })
-      .catch(() => {/* WebSocket unavailable — silent degradation */});
+      .catch(() => {
+        /* WebSocket unavailable — silent degradation */
+      });
 
-    return () => { cleanup?.(); };
+    return () => {
+      cleanup?.();
+    };
   }, []);
 
-  // Watch event ids and emit events:watch when list changes
+  // Sync activeEventIds ref and update watch list on existing socket (no new connectSocket call)
   useEffect(() => {
-    setState(prev => {
-      const ids = prev.items.map(e => e.id);
-      activeEventIds.current = ids;
-      return prev;
-    });
-
-    connectSocket()
-      .then(socket => {
-        if (activeEventIds.current.length > 0) {
-          socket.emit('events:watch', activeEventIds.current);
-        }
-      })
-      .catch(() => {});
+    activeEventIds.current = state.items.map(e => e.id);
+    if (activeEventIds.current.length === 0) return;
+    socketRef.current?.emit('events:watch', activeEventIds.current);
   }, [state.items]);
 
   const load = useCallback(async () => {

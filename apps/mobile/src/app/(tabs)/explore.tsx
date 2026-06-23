@@ -3,6 +3,7 @@ import {
   View,
   StyleSheet,
   ScrollView,
+  FlatList,
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
@@ -195,40 +196,46 @@ export default function ExploreScreen() {
 
       {/* Content */}
       {viewMode === 'list' ? (
-        <ScrollView contentContainerStyle={styles.listContent}>
-          {isLoading && (
-            <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
-          )}
-          {error && (
-            <Typography variant="caption" color={kineticTokens.colors.error}>
-              {error}
-            </Typography>
-          )}
-          {!isLoading &&
-            facilities.map(facility => (
-              <TouchableOpacity
-                key={facility.id}
-                onPress={() =>
-                  router.push({ pathname: '/facility/[id]', params: { id: facility.id } })
-                }
-              >
-                <Card style={styles.facilityCard}>
-                  <View style={styles.row}>
-                    <Typography variant="title">{facility.name}</Typography>
-                    <Typography variant="label" color={kineticTokens.colors.primary}>
-                      {facility.minCredits ?? '-'} CR
-                    </Typography>
-                  </View>
-                  <Typography variant="body">
-                    {facility.activities.join(' • ')} • {facility.distanceKm?.toFixed(1) ?? '-'} km
+        <FlatList
+          data={isLoading ? [] : facilities}
+          keyExtractor={item => item.id}
+          contentContainerStyle={styles.listContent}
+          ListHeaderComponent={
+            <>
+              {isLoading && (
+                <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
+              )}
+              {error && (
+                <Typography variant="caption" color={kineticTokens.colors.error}>
+                  {error}
+                </Typography>
+              )}
+            </>
+          }
+          renderItem={({ item: facility }) => (
+            <TouchableOpacity
+              onPress={() =>
+                router.push({ pathname: '/facility/[id]', params: { id: facility.id } })
+              }
+            >
+              <Card style={styles.facilityCard}>
+                <View style={styles.row}>
+                  <Typography variant="title">{facility.name}</Typography>
+                  <Typography variant="label" color={kineticTokens.colors.primary}>
+                    {facility.minCredits ?? '-'} CR
                   </Typography>
-                  <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-                    {facility.address}
-                  </Typography>
-                </Card>
-              </TouchableOpacity>
-            ))}
-        </ScrollView>
+                </View>
+                <Typography variant="body">
+                  {facility.activities.join(' • ')} • {facility.distanceKm?.toFixed(1) ?? '-'} km
+                </Typography>
+                <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                  {facility.address}
+                </Typography>
+              </Card>
+            </TouchableOpacity>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: kineticTokens.spacing.md }} />}
+        />
       ) : (
         <View style={styles.mapContainer}>
           <MapView

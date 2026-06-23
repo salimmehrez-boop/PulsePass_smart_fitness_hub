@@ -1,8 +1,5 @@
-import type {
-  PrismaClient,
-  WearableProvider,
-  WearableMetric,
-} from '@prisma/client';
+import type { PrismaClient, WearableProvider, WearableMetric } from '@prisma/client';
+import { encryptOptional } from '../lib/encryption.js';
 
 export interface WearableConnectionInput {
   provider: WearableProvider;
@@ -135,8 +132,8 @@ export function createWearableService(prisma: PrismaClient): WearableService {
 
       const data = {
         connected: input.connected,
-        ...(input.accessToken !== undefined && { accessToken: input.accessToken }),
-        ...(input.refreshToken !== undefined && { refreshToken: input.refreshToken }),
+        ...(input.accessToken !== undefined && { accessToken: encryptOptional(input.accessToken) }),
+        ...(input.refreshToken !== undefined && { refreshToken: encryptOptional(input.refreshToken) }),
         ...(input.scopes !== undefined && { scopes: input.scopes }),
         lastSyncedAt: input.connected ? new Date() : null,
       };
@@ -243,11 +240,21 @@ export function createWearableService(prisma: PrismaClient): WearableService {
         const day = byDay.get(row.date) ?? emptyStats();
         // Take max across providers per metric per day
         switch (row.metric as WearableMetric) {
-          case 'STEPS': day.steps = Math.max(day.steps, row.value); break;
-          case 'ACTIVE_MINUTES': day.activeMinutes = Math.max(day.activeMinutes, row.value); break;
-          case 'CALORIES_BURNED': day.caloriesBurned = Math.max(day.caloriesBurned, row.value); break;
-          case 'WORKOUTS': day.workouts = Math.max(day.workouts, row.value); break;
-          case 'DISTANCE_METERS': day.distanceMeters = Math.max(day.distanceMeters, row.value); break;
+          case 'STEPS':
+            day.steps = Math.max(day.steps, row.value);
+            break;
+          case 'ACTIVE_MINUTES':
+            day.activeMinutes = Math.max(day.activeMinutes, row.value);
+            break;
+          case 'CALORIES_BURNED':
+            day.caloriesBurned = Math.max(day.caloriesBurned, row.value);
+            break;
+          case 'WORKOUTS':
+            day.workouts = Math.max(day.workouts, row.value);
+            break;
+          case 'DISTANCE_METERS':
+            day.distanceMeters = Math.max(day.distanceMeters, row.value);
+            break;
         }
         byDay.set(row.date, day);
       }
@@ -305,7 +312,7 @@ export function createWearableService(prisma: PrismaClient): WearableService {
           unit: 'kcal/jour',
         },
         {
-          label: 'Séances d\'entraînement',
+          label: "Séances d'entraînement",
           score: Math.round(clamp(totals.workouts / workoutGoal) * 15),
           maxScore: 15,
           value: totals.workouts,
@@ -315,10 +322,7 @@ export function createWearableService(prisma: PrismaClient): WearableService {
       ];
 
       const score = components.reduce((s, c) => s + c.score, 0);
-      const level =
-        score >= 85 ? 'EXCELLENT' :
-        score >= 65 ? 'GOOD' :
-        score >= 40 ? 'FAIR' : 'LOW';
+      const level = score >= 85 ? 'EXCELLENT' : score >= 65 ? 'GOOD' : score >= 40 ? 'FAIR' : 'LOW';
 
       return { score, level, components, periodDays: PERIOD_DAYS, basedOnDays };
     },

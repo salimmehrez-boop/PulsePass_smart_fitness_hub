@@ -33,11 +33,44 @@ const updateSlotSchema = z.object({
   status: z.enum(['OPEN', 'FULL']).optional(),
 });
 
+const equipmentTypeSchema = z.enum([
+  'CARDIO',
+  'FREE_WEIGHTS',
+  'MACHINES',
+  'CROSSFIT',
+  'BOXING',
+  'MAT_AREA',
+  'CYCLING',
+  'PILATES',
+  'CLIMBING',
+  'SWIMMING_LANE',
+]);
+
+const amenityTypeSchema = z.enum([
+  'SAUNA',
+  'HAMMAM',
+  'JACUZZI',
+  'SPA',
+  'POOL',
+  'SHOWERS',
+  'LOCKERS',
+  'PARKING',
+  'WIFI',
+  'BAR',
+  'RESTAURANT',
+  'SHOP',
+  'CHILDCARE',
+  'TOWEL_SERVICE',
+  'PHYSIO',
+]);
+
 const updateFacilitySchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().optional(),
   address: z.string().min(1).optional(),
-  amenities: z.array(z.string()).optional(),
+  equipment: z.array(equipmentTypeSchema).optional(),
+  amenities: z.array(amenityTypeSchema).optional(),
+  superficie: z.number().int().positive().optional(),
   openingHours: z.record(z.unknown()).optional(),
   geofencingRadius: z.number().int().min(10).max(500).optional(),
 });
@@ -127,11 +160,9 @@ export async function partnerRoutes(app: FastifyInstance) {
 
   app.get('/analytics', { preHandler: partnerGuard }, async (request, reply) => {
     const authUser = getAuthUser(request);
-    const { days } = request.query as { days?: string };
-    const analytics = await app.partnerService.getAnalytics(
-      authUser.sub,
-      days ? Math.min(Math.max(Number(days), 7), 90) : 30
-    );
+    const querySchema = z.object({ days: z.coerce.number().int().min(7).max(90).default(30) });
+    const { days } = querySchema.parse(request.query);
+    const analytics = await app.partnerService.getAnalytics(authUser.sub, days);
     return reply.send(analytics);
   });
 

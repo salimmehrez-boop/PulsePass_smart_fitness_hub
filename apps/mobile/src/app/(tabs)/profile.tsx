@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView, FlatList } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
 import { AppHeader } from '../../components/AppHeader';
@@ -78,42 +78,49 @@ export default function ProfileScreen() {
       ) : bookings.length === 0 ? (
         <Typography variant="caption">Aucune réservation pour le moment.</Typography>
       ) : (
-        bookings.map(booking => (
-          <Card key={booking.id} style={styles.bookingCard}>
-            <View style={styles.bookingHeader}>
-              <Typography variant="body">{booking.slot.facility.name}</Typography>
-              <Typography
-                variant="label"
-                color={
-                  booking.status === 'CHECKED_IN'
-                    ? kineticTokens.colors.success
-                    : kineticTokens.colors.primary
-                }
-              >
-                {booking.status}
+        <FlatList
+          data={bookings}
+          keyExtractor={item => item.id}
+          scrollEnabled={false}
+          nestedScrollEnabled
+          renderItem={({ item: booking }) => (
+            <Card style={styles.bookingCard}>
+              <View style={styles.bookingHeader}>
+                <Typography variant="body">{booking.slot.facility.name}</Typography>
+                <Typography
+                  variant="label"
+                  color={
+                    booking.status === 'CHECKED_IN'
+                      ? kineticTokens.colors.success
+                      : kineticTokens.colors.primary
+                  }
+                >
+                  {booking.status}
+                </Typography>
+              </View>
+              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                {booking.slot.activityType} • {formatDate(booking.slot.startAt)}{' '}
+                {formatTime(booking.slot.startAt)}
               </Typography>
-            </View>
-            <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-              {booking.slot.activityType} • {formatDate(booking.slot.startAt)}{' '}
-              {formatTime(booking.slot.startAt)}
-            </Typography>
-            <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-              {booking.creditsDeducted} crédits
-            </Typography>
-            {booking.status === 'CONFIRMED' && (
-              <Button
-                title="Voir le QR"
-                variant="secondary"
-                onPress={() =>
-                  router.push({
-                    pathname: '/booking/[id]',
-                    params: { id: booking.slot.id, facilityId: booking.slot.facility.id },
-                  })
-                }
-              />
-            )}
-          </Card>
-        ))
+              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                {booking.creditsDeducted} crédits
+              </Typography>
+              {booking.status === 'CONFIRMED' && (
+                <Button
+                  title="Voir le QR"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/booking/[id]',
+                      params: { id: booking.slot.id, facilityId: booking.slot.facility.id },
+                    })
+                  }
+                />
+              )}
+            </Card>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: kineticTokens.spacing.lg }} />}
+        />
       )}
 
       <Button title="Recharger mes crédits" onPress={() => router.push('/purchase-credits')} />

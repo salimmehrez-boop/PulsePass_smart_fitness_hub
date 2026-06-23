@@ -2,22 +2,32 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { getAuthUser } from '../lib/auth.js';
 import { EventError, EventForbiddenError } from '../services/event.js';
+import { scheduleWallArchive, cancelWallArchive } from '../lib/wallArchiveScheduler.js';
 
 function handleEventError(error: unknown, reply: FastifyReply): never {
   if (error instanceof EventForbiddenError) {
     reply.status(403).send({ error: error.message });
   } else if (error instanceof EventError) {
     reply.status(400).send({ error: error.message });
-  } else {
-    throw error;
   }
   throw error;
 }
 
 const activityTypeSchema = z.enum([
-  'YOGA', 'PADEL', 'SWIMMING', 'CROSSFIT', 'RUNNING', 'PILATES',
-  'MUSCULATION', 'BOXING', 'DANCE', 'TRIATHLON', 'CYCLING', 'HIKING',
-  'TENNIS', 'FOOTBALL',
+  'YOGA',
+  'PADEL',
+  'SWIMMING',
+  'CROSSFIT',
+  'RUNNING',
+  'PILATES',
+  'MUSCULATION',
+  'BOXING',
+  'DANCE',
+  'TRIATHLON',
+  'CYCLING',
+  'HIKING',
+  'TENNIS',
+  'FOOTBALL',
 ]);
 
 const createEventSchema = z.object({
@@ -48,6 +58,8 @@ const updateEventSchema = z.object({
   coverPhotoUrl: z.string().url().optional(),
   routeGeoJson: z.unknown().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'FULL', 'ONGOING', 'COMPLETED', 'CANCELLED']).optional(),
+  startAt: z.string().datetime().optional(),
+  endAt: z.string().datetime().optional(),
 });
 
 const listEventsSchema = z.object({
@@ -113,6 +125,7 @@ export async function eventRoutes(app: FastifyInstance) {
         startAt: new Date(result.data.startAt),
         endAt: new Date(result.data.endAt),
       });
+      await scheduleWallArchive(event.id, new Date(event.endAt));
       return reply.status(201).send(event);
     } catch (error) {
       return handleEventError(error, reply);
@@ -130,7 +143,15 @@ export async function eventRoutes(app: FastifyInstance) {
 
     try {
       const isAdmin = authUser.role === 'ADMIN';
-      const event = await app.eventService.update(authUser.sub, id, result.data, isAdmin);
+      const input = {
+        ...result.data,
+        startAt: result.data.startAt ? new Date(result.data.startAt) : undefined,
+        endAt: result.data.endAt ? new Date(result.data.endAt) : undefined,
+      };
+      const event = await app.eventService.update(authUser.sub, id, input, isAdmin);
+      if (input.endAt) {
+        await scheduleWallArchive(event.id, input.endAt);
+      }
       return reply.send(event);
     } catch (error) {
       return handleEventError(error, reply);
@@ -157,6 +178,7 @@ export async function eventRoutes(app: FastifyInstance) {
     try {
       const isAdmin = authUser.role === 'ADMIN';
       await app.eventService.cancel(authUser.sub, id, isAdmin);
+      await cancelWallArchive(id);
       return reply.status(204).send();
     } catch (error) {
       return handleEventError(error, reply);

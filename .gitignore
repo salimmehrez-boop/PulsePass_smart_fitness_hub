@@ -38,7 +38,6 @@ coverage/
 .nyc_output/
 
 # Prisma
-apps/api/prisma/migrations/*/migration.sql
 apps/api/generated/
 
 # Mobile

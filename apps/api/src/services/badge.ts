@@ -132,12 +132,18 @@ export function createBadgeService(prisma: PrismaClient): BadgeService {
 
       const newlyEarned: UserBadgeInfo[] = [];
 
-      for (const badge of allBadges) {
-        if (earnedIds.has(badge.id)) continue;
+      const unearnedBadges = allBadges.filter(b => !earnedIds.has(b.id));
+      const evalResults = await Promise.all(
+        unearnedBadges.map(async badge => ({
+          badge,
+          met: await evaluateCriteria(userId, badge.criteria as unknown as BadgeCriteria),
+        }))
+      );
+
+      for (const { badge, met } of evalResults) {
+        if (!met) continue;
 
         const criteria = badge.criteria as unknown as BadgeCriteria;
-        const met = await evaluateCriteria(userId, criteria);
-        if (!met) continue;
 
         const userBadge = await prisma.$transaction(async tx => {
           const created = await tx.userBadge.create({
@@ -171,7 +177,7 @@ export function createBadgeService(prisma: PrismaClient): BadgeService {
           description: badge.description,
           iconUrl: badge.iconUrl,
           creditReward: badge.creditReward,
-          criteria,
+          criteria: criteria,
           earnedAt: userBadge.earnedAt.toISOString(),
         });
       }

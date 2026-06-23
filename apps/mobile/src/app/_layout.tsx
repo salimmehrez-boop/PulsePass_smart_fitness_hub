@@ -12,6 +12,7 @@ import { useHealthSync } from '../hooks/useHealthSync';
 import { requestNotificationPermissions } from '../lib/notifications';
 import { setupGeofenceNotificationCategory, startGeofencing } from '../lib/geofencing';
 import { OfflineBanner } from '../components/OfflineBanner';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import {
   registerBackgroundHealthSync,
   unregisterBackgroundHealthSync,
@@ -98,6 +99,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
+        <ErrorBoundary>
         <AuthGuard>
           <OfflineBanner />
           <Stack screenOptions={{ headerShown: false }}>
@@ -170,6 +172,7 @@ export default function RootLayout() {
           </Stack>
           <StatusBar style="light" />
         </AuthGuard>
+        </ErrorBoundary>
       </QueryClientProvider>
       </SafeAreaProvider>
   );

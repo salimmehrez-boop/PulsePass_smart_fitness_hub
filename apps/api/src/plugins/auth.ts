@@ -58,7 +58,7 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
   const emailVerificationService = createEmailVerificationService(app.prisma, emailService, appUrl);
   const passwordResetService = createPasswordResetService(app.prisma, emailService, appUrl);
 
-  app.decorate('authService', createAuthService(app, app.prisma, emailVerificationService));
+  app.decorate('authService', createAuthService(app, app.prisma, emailVerificationService, app.redis));
   app.decorate('emailVerificationService', emailVerificationService);
   app.decorate('passwordResetService', passwordResetService);
 });

@@ -81,7 +81,33 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
 export function createFacilityService(prisma: PrismaClient) {
   return {
     async list(filters: FacilityFilters): Promise<FacilityListItem[]> {
+      // Push categorical filters and geo bounding box to DB
+      const where: {
+        slots?: { some: { activityType: ActivityType } };
+        equipment?: { has: EquipmentType };
+        amenities?: { has: AmenityType };
+        latitude?: { gte: number; lte: number };
+        longitude?: { gte: number; lte: number };
+      } = {};
+
+      if (filters.activity) {
+        where.slots = { some: { activityType: filters.activity } };
+      }
+      if (filters.equipment) {
+        where.equipment = { has: filters.equipment };
+      }
+      if (filters.amenity) {
+        where.amenities = { has: filters.amenity };
+      }
+      if (filters.lat !== undefined && filters.lng !== undefined && filters.maxDistanceKm !== undefined) {
+        const latDelta = filters.maxDistanceKm / 111;
+        const lngDelta = filters.maxDistanceKm / (111 * Math.cos((filters.lat * Math.PI) / 180));
+        where.latitude = { gte: filters.lat - latDelta, lte: filters.lat + latDelta };
+        where.longitude = { gte: filters.lng - lngDelta, lte: filters.lng + lngDelta };
+      }
+
       const facilities = await prisma.facility.findMany({
+        where,
         include: {
           slots: {
             select: {
@@ -124,18 +150,7 @@ export function createFacilityService(prisma: PrismaClient) {
 
       let result = withMeta;
 
-      if (filters.activity) {
-        result = result.filter(f => f.activities.includes(filters.activity!));
-      }
-
-      if (filters.equipment) {
-        result = result.filter(f => f.equipment.includes(filters.equipment!));
-      }
-
-      if (filters.amenity) {
-        result = result.filter(f => f.amenities.includes(filters.amenity!));
-      }
-
+      // Haversine exact filter (refines bounding box results)
       if (
         filters.maxDistanceKm !== undefined &&
         filters.lat !== undefined &&

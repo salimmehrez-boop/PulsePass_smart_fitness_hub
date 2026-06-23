@@ -55,7 +55,9 @@ export async function getWearableStats(date: string): Promise<WearableStatsRespo
   return (await api.get(`/wearables/stats?date=${date}`)) as WearableStatsResponse;
 }
 
-export async function syncWearableData(points: WearableDataPointInput[]): Promise<{ synced: number }> {
+export async function syncWearableData(
+  points: WearableDataPointInput[]
+): Promise<{ synced: number }> {
   return (await api.post('/wearables/sync', { points })) as { synced: number };
 }
 
@@ -92,6 +94,22 @@ export interface HealthScoreResponse {
 
 export async function getHealthScore(): Promise<HealthScoreResponse> {
   return (await api.get('/wearables/health-score')) as HealthScoreResponse;
+}
+
+export function buildDataPoints(
+  provider: 'APPLE_HEALTH' | 'GOOGLE_HEALTH_CONNECT',
+  date: string,
+  stats: WearableStats
+): WearableDataPointInput[] {
+  return (
+    [
+      { provider, date, metric: 'STEPS' as const, value: stats.steps, source: provider },
+      { provider, date, metric: 'ACTIVE_MINUTES' as const, value: stats.activeMinutes, source: provider },
+      { provider, date, metric: 'CALORIES_BURNED' as const, value: stats.caloriesBurned, source: provider },
+      { provider, date, metric: 'WORKOUTS' as const, value: stats.workouts, source: provider },
+      { provider, date, metric: 'DISTANCE_METERS' as const, value: stats.distanceMeters, source: provider },
+    ] as WearableDataPointInput[]
+  ).filter(p => p.value > 0);
 }
 
 /**
@@ -135,9 +153,13 @@ export function calculateLocalHealthScore(stats: WearableStats): HealthScoreResp
   ];
   const score = components.reduce((s, c) => s + c.score, 0);
   const level =
-    score >= 85 ? ('EXCELLENT' as const) :
-    score >= 65 ? ('GOOD' as const) :
-    score >= 40 ? ('FAIR' as const) : ('LOW' as const);
+    score >= 85
+      ? ('EXCELLENT' as const)
+      : score >= 65
+        ? ('GOOD' as const)
+        : score >= 40
+          ? ('FAIR' as const)
+          : ('LOW' as const);
 
   return { score, level, components, periodDays: 1, basedOnDays: 1 };
 }

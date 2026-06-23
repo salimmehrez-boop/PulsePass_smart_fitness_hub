@@ -1,4 +1,11 @@
-import { Prisma, type PrismaClient, type EventCategory, type EventLevel, type EventStatus, type ActivityType } from '@prisma/client';
+import {
+  Prisma,
+  type PrismaClient,
+  type EventCategory,
+  type EventLevel,
+  type EventStatus,
+  type ActivityType,
+} from '@prisma/client';
 import type { Server as SocketServer } from 'socket.io';
 
 export class EventError extends Error {
@@ -78,6 +85,8 @@ export interface UpdateEventInput {
   coverPhotoUrl?: string;
   routeGeoJson?: unknown;
   status?: EventStatus;
+  startAt?: Date;
+  endAt?: Date;
 }
 
 function haversineDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -155,7 +164,7 @@ export function createEventService(prisma: PrismaClient) {
       throw new EventError('La date de fin doit être après la date de début.');
     }
     if (new Date(input.startAt) <= new Date()) {
-      throw new EventError("La date de début doit être dans le futur.");
+      throw new EventError('La date de début doit être dans le futur.');
     }
 
     const event = await prisma.event.create({
@@ -218,30 +227,32 @@ export function createEventService(prisma: PrismaClient) {
         if (filters.sortBy === 'price') {
           const price = Number(sortValue);
           cursorCondition = {
-            OR: [
-              { price: { gt: price } },
-              { price, id: { gt: id } },
-            ],
+            OR: [{ price: { gt: price } }, { price, id: { gt: id } }],
           };
         } else if (filters.sortBy === 'popularity') {
           const count = Number(sortValue);
           cursorCondition = {
-            OR: [
-              { registeredCount: { lt: count } },
-              { registeredCount: count, id: { gt: id } },
-            ],
+            OR: [{ registeredCount: { lt: count } }, { registeredCount: count, id: { gt: id } }],
           };
         } else {
           // date sort
           const startAt = new Date(sortValue);
           cursorCondition = {
-            OR: [
-              { startAt: { gt: startAt } },
-              { startAt, id: { gt: id } },
-            ],
+            OR: [{ startAt: { gt: startAt } }, { startAt, id: { gt: id } }],
           };
         }
       }
+    }
+
+    // Geo bounding box pre-filter pushed to DB before expensive in-process Haversine
+    let geoBounds: Prisma.EventWhereInput = {};
+    if (filters.lat !== undefined && filters.lng !== undefined && filters.radiusKm !== undefined) {
+      const latDelta = filters.radiusKm / 111;
+      const lngDelta = filters.radiusKm / (111 * Math.cos((filters.lat * Math.PI) / 180));
+      geoBounds = {
+        latitude: { gte: filters.lat - latDelta, lte: filters.lat + latDelta },
+        longitude: { gte: filters.lng - lngDelta, lte: filters.lng + lngDelta },
+      };
     }
 
     const where: Prisma.EventWhereInput = {
@@ -252,6 +263,7 @@ export function createEventService(prisma: PrismaClient) {
       ...(filters.maxPrice !== undefined && { price: { lte: filters.maxPrice } }),
       ...(filters.startFrom && { startAt: { gte: filters.startFrom } }),
       ...(filters.startTo && { startAt: { lte: filters.startTo } }),
+      ...geoBounds,
       ...(cursorCondition ?? {}),
       ...(filters.search
         ? {
@@ -294,7 +306,10 @@ export function createEventService(prisma: PrismaClient) {
       if (filters.lat !== undefined && filters.lng !== undefined) {
         return {
           ...formatted,
-          distanceKm: Math.round(haversineDistanceKm(filters.lat, filters.lng, e.latitude, e.longitude) * 10) / 10,
+          distanceKm:
+            Math.round(
+              haversineDistanceKm(filters.lat, filters.lng, e.latitude, e.longitude) * 10
+            ) / 10,
         };
       }
       return formatted;
@@ -324,7 +339,6 @@ export function createEventService(prisma: PrismaClient) {
     return { items: withDistance, nextCursor };
   }
 
-
   async function update(userId: string, id: string, input: UpdateEventInput, isAdmin = false) {
     const event = await prisma.event.findUnique({ where: { id } });
     if (!event) throw new EventError('Événement introuvable.');
@@ -337,6 +351,10 @@ export function createEventService(prisma: PrismaClient) {
       throw new EventError('Un événement annulé ne peut pas être modifié.');
     }
 
+    if (input.startAt && input.endAt && new Date(input.startAt) >= new Date(input.endAt)) {
+      throw new EventError('La date de fin doit être après la date de début.');
+    }
+
     const updated = await prisma.event.update({
       where: { id },
       data: {
@@ -347,11 +365,14 @@ export function createEventService(prisma: PrismaClient) {
         ...(input.requiresMedical !== undefined && { requiresMedical: input.requiresMedical }),
         ...(input.coverPhotoUrl && { coverPhotoUrl: input.coverPhotoUrl }),
         ...(input.routeGeoJson !== undefined && {
-          routeGeoJson: input.routeGeoJson === null
-            ? Prisma.DbNull
-            : (input.routeGeoJson as Prisma.InputJsonValue),
+          routeGeoJson:
+            input.routeGeoJson === null
+              ? Prisma.DbNull
+              : (input.routeGeoJson as Prisma.InputJsonValue),
         }),
         ...(input.status && { status: input.status }),
+        ...(input.startAt && { startAt: new Date(input.startAt) }),
+        ...(input.endAt && { endAt: new Date(input.endAt) }),
       },
       include: { organizer: { select: organizerSelect } },
     });

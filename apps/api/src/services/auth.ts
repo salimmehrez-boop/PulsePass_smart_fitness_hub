@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient, User } from '@prisma/client';
+import type { Redis } from 'ioredis';
 import { hashPassword, verifyPassword } from '../lib/passwords.js';
 import { generateRefreshToken, hashToken } from '../lib/tokens.js';
 import { addDays } from '../lib/dates.js';
@@ -28,44 +29,65 @@ const ACCESS_TOKEN_TTL_MINUTES = 15;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
 
-const failedAttempts = new Map<string, { count: number; lockedUntil?: Date }>();
-
-function getFailedAttemptKey(email: string): string {
-  return email.toLowerCase();
-}
-
-function checkBruteForce(email: string): void {
-  const key = getFailedAttemptKey(email);
-  const record = failedAttempts.get(key);
-
-  if (record?.lockedUntil && record.lockedUntil > new Date()) {
-    const seconds = Math.ceil((record.lockedUntil.getTime() - Date.now()) / 1000);
-    throw new Error(`Account temporarily locked. Try again in ${seconds} seconds.`);
-  }
-}
-
-function recordFailedAttempt(email: string): void {
-  const key = getFailedAttemptKey(email);
-  const record = failedAttempts.get(key) ?? { count: 0 };
-  record.count += 1;
-
-  if (record.count >= MAX_FAILED_ATTEMPTS) {
-    record.lockedUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
-    record.count = 0;
-  }
-
-  failedAttempts.set(key, record);
-}
-
-function clearFailedAttempts(email: string): void {
-  failedAttempts.delete(getFailedAttemptKey(email));
-}
+const BRUTE_LOCK_PREFIX = 'auth:lock:';
+const BRUTE_COUNT_PREFIX = 'auth:fails:';
 
 export function createAuthService(
   app: FastifyInstance,
   prisma: PrismaClient,
-  emailVerificationService?: EmailVerificationService
+  emailVerificationService?: EmailVerificationService,
+  redis?: Redis
 ) {
+  // In-process fallback for single-instance / test environments
+  const localFailedAttempts = new Map<string, { count: number; lockedUntil?: Date }>();
+
+  async function checkBruteForce(email: string): Promise<void> {
+    const key = email.toLowerCase();
+    if (redis) {
+      const lock = await redis.get(`${BRUTE_LOCK_PREFIX}${key}`);
+      if (lock) {
+        const ttl = await redis.ttl(`${BRUTE_LOCK_PREFIX}${key}`);
+        throw new Error(`Account temporarily locked. Try again in ${Math.max(ttl, 1)} seconds.`);
+      }
+    } else {
+      const record = localFailedAttempts.get(key);
+      if (record?.lockedUntil && record.lockedUntil > new Date()) {
+        const seconds = Math.ceil((record.lockedUntil.getTime() - Date.now()) / 1000);
+        throw new Error(`Account temporarily locked. Try again in ${seconds} seconds.`);
+      }
+    }
+  }
+
+  async function recordFailedAttempt(email: string): Promise<void> {
+    const key = email.toLowerCase();
+    if (redis) {
+      const countKey = `${BRUTE_COUNT_PREFIX}${key}`;
+      const count = await redis.incr(countKey);
+      await redis.expire(countKey, LOCKOUT_MINUTES * 60);
+      if (count >= MAX_FAILED_ATTEMPTS) {
+        await redis.setex(`${BRUTE_LOCK_PREFIX}${key}`, LOCKOUT_MINUTES * 60, '1');
+        await redis.del(countKey);
+      }
+    } else {
+      const record = localFailedAttempts.get(key) ?? { count: 0 };
+      record.count += 1;
+      if (record.count >= MAX_FAILED_ATTEMPTS) {
+        record.lockedUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+        record.count = 0;
+      }
+      localFailedAttempts.set(key, record);
+    }
+  }
+
+  async function clearFailedAttempts(email: string): Promise<void> {
+    const key = email.toLowerCase();
+    if (redis) {
+      await redis.del(`${BRUTE_LOCK_PREFIX}${key}`, `${BRUTE_COUNT_PREFIX}${key}`);
+    } else {
+      localFailedAttempts.delete(key);
+    }
+  }
+
   async function generateAuthTokens(
     user: User,
     deviceInfo?: { userAgent?: string; ipAddress?: string }
@@ -146,21 +168,21 @@ export function createAuthService(
     input: LoginInput,
     deviceInfo?: { userAgent?: string; ipAddress?: string }
   ): Promise<AuthTokens> {
-    checkBruteForce(input.email);
+    await checkBruteForce(input.email);
 
     const user = await prisma.user.findUnique({
       where: { email: input.email.toLowerCase() },
     });
 
     if (!user || !user.password) {
-      recordFailedAttempt(input.email);
+      await recordFailedAttempt(input.email);
       throw new Error('Invalid credentials');
     }
 
     const isValid = await verifyPassword(input.password, user.password);
 
     if (!isValid) {
-      recordFailedAttempt(input.email);
+      await recordFailedAttempt(input.email);
       throw new Error('Invalid credentials');
     }
 
@@ -168,7 +190,7 @@ export function createAuthService(
       throw new Error('Account deactivated');
     }
 
-    clearFailedAttempts(input.email);
+    await clearFailedAttempts(input.email);
 
     return generateAuthTokens(user, deviceInfo);
   }

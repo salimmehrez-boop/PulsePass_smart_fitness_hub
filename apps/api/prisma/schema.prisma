@@ -97,6 +97,7 @@ enum TimeSlotStatus {
 
 enum TransactionType {
   PURCHASE
+  CREDIT
   DEBIT
   REFUND
   BONUS
@@ -361,6 +362,8 @@ model Transaction {
 
   wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
+  @@index([walletId])
+  @@index([cmiOrderId])
   @@map("transactions")
 }
 
@@ -459,6 +462,7 @@ model Booking {
 
   @@index([userId])
   @@index([slotId])
+  @@index([userId, status])
   @@map("bookings")
 }
 
@@ -513,7 +517,7 @@ model Message {
   sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 
-  @@index([conversationId])
+  @@index([conversationId, createdAt])
   @@index([senderId])
   @@index([receiverId])
   @@map("messages")
@@ -621,6 +625,7 @@ model Event {
   @@index([startAt])
   @@index([category])
   @@index([status])
+  @@index([status, startAt])
   @@map("events")
 }
 
@@ -645,6 +650,7 @@ model EventRegistration {
   @@unique([eventId, userId])
   @@index([eventId])
   @@index([userId])
+  @@index([userId, status])
   @@map("event_registrations")
 }
 
