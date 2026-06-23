@@ -2,10 +2,12 @@ import React, { forwardRef } from 'react';
 import RNMapView, {
   Marker as RNMarker,
   Callout as RNCallout,
+  Polyline as RNPolyline,
   type Region,
+  type LatLng,
 } from 'react-native-maps';
 
-export type { Region };
+export type { Region, LatLng };
 export type MapViewRef = RNMapView;
 
 interface MapViewProps {
@@ -23,3 +25,4 @@ export const MapView = forwardRef<RNMapView, MapViewProps>((props, ref) => (
 
 export const Marker = RNMarker;
 export const Callout = RNCallout;
+export const Polyline = RNPolyline;

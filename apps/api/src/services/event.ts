@@ -109,6 +109,7 @@ function formatEvent(event: EventWithOrganizer) {
     placesLeft: event.capacity - event.registeredCount,
     price: event.price,
     requiresMedical: event.requiresMedical,
+    routeGeoJson: event.routeGeoJson ?? null,
     status: event.status,
     createdAt: event.createdAt,
     organizer: event.organizer
@@ -185,13 +186,16 @@ export function createEventService(prisma: PrismaClient) {
   }
 
   async function findById(id: string) {
-    const event = await prisma.event.findUnique({
-      where: { id },
-      include: { organizer: { select: organizerSelect } },
-    });
+    const [event, waitlistCount] = await Promise.all([
+      prisma.event.findUnique({
+        where: { id },
+        include: { organizer: { select: organizerSelect } },
+      }),
+      prisma.eventRegistration.count({ where: { eventId: id, status: 'WAITLISTED' } }),
+    ]);
 
     if (!event) throw new EventError('Événement introuvable.');
-    return formatEvent(event);
+    return { ...formatEvent(event), waitlistCount };
   }
 
   async function list(filters: EventFilters) {
