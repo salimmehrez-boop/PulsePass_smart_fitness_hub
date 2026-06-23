@@ -1,9 +1,9 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient, BuddySessionStatus } from '@prisma/client';
 
 export interface BuddySessionItem {
   id: string;
   bookingId: string;
-  status: string;
+  status: BuddySessionStatus;
   createdAt: string;
   user: { id: string; firstName: string | null; lastName: string | null };
   slot: {

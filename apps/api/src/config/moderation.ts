@@ -1,0 +1,18 @@
+export const FORBIDDEN_WORDS: readonly string[] = [
+  'spam',
+  'arnaque',
+  'escro',
+  'pute',
+  'salope',
+  'connard',
+  'encul',
+  'foutre',
+  'merde',
+  'bite',
+  'couille',
+  'nique',
+  'fdp',
+  'pd',
+  'raciste',
+  'nazi',
+];

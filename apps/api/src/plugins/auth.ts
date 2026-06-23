@@ -36,19 +36,19 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
   app.decorate(
     'authorize',
     (allowedRoles: string[]) => async (request: FastifyRequest, reply: FastifyReply) => {
-      try {
-        const decoded = await request.jwtVerify<{
-          sub: string;
-          email: string;
-          role: string;
-        }>();
-        request.user = decoded;
-
-        if (!allowedRoles.includes(decoded.role)) {
-          return reply.status(403).send({ error: 'Forbidden' });
+      // Skip JWT verify if authenticate already ran
+      if (!request.user) {
+        try {
+          const decoded = await request.jwtVerify<{ sub: string; email: string; role: string }>();
+          request.user = decoded;
+        } catch {
+          return reply.status(401).send({ error: 'Unauthorized' });
         }
-      } catch {
-        reply.status(401).send({ error: 'Unauthorized' });
+      }
+
+      const user = request.user as { role: string };
+      if (!allowedRoles.includes(user.role)) {
+        return reply.status(403).send({ error: 'Forbidden' });
       }
     }
   );

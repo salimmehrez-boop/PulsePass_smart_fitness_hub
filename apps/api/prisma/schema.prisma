@@ -495,11 +495,16 @@ model UserBadge {
   @@map("user_badges")
 }
 
+enum BuddySessionStatus {
+  OPEN
+  CLOSED
+}
+
 model BuddySession {
-  id        String   @id @default(uuid())
-  bookingId String   @unique
-  status    String   @default("OPEN")
-  createdAt DateTime @default(now())
+  id        String             @id @default(uuid())
+  bookingId String             @unique
+  status    BuddySessionStatus @default(OPEN)
+  createdAt DateTime           @default(now())
 
   @@map("buddy_sessions")
 }
