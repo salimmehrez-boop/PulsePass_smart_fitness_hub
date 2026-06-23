@@ -88,7 +88,13 @@ function formatDate(iso: string) {
 
 // ─── EventCard ──────────────────────────────────────────────────────────────
 
-function EventCard({ event, onPress }: { event: Event & { distanceKm?: number }; onPress: () => void }) {
+function EventCard({
+  event,
+  onPress,
+}: {
+  event: Event & { distanceKm?: number };
+  onPress: () => void;
+}) {
   const isFull = event.placesLeft === 0 || event.status === 'FULL';
 
   return (
@@ -123,26 +129,44 @@ function EventCard({ event, onPress }: { event: Event & { distanceKm?: number };
         </Typography>
 
         <View style={styles.metaRow}>
-          <MaterialIcons name="calendar-today" size={12} color={kineticTokens.colors['on-surface-variant']} />
-          <Typography variant="body" style={styles.metaText}>{formatDate(event.startAt)}</Typography>
+          <MaterialIcons
+            name="calendar-today"
+            size={12}
+            color={kineticTokens.colors['on-surface-variant']}
+          />
+          <Typography variant="body" style={styles.metaText}>
+            {formatDate(event.startAt)}
+          </Typography>
         </View>
         <View style={styles.metaRow}>
-          <MaterialIcons name="location-on" size={12} color={kineticTokens.colors['on-surface-variant']} />
-          <Typography variant="body" style={styles.metaText} numberOfLines={1}>{event.address}</Typography>
+          <MaterialIcons
+            name="location-on"
+            size={12}
+            color={kineticTokens.colors['on-surface-variant']}
+          />
+          <Typography variant="body" style={styles.metaText} numberOfLines={1}>
+            {event.address}
+          </Typography>
         </View>
 
         <View style={styles.cardFooter}>
-          <Typography variant="label" style={[styles.price, event.price === 0 && { color: '#297E2D' }]}>
+          <Typography
+            variant="label"
+            style={[styles.price, event.price === 0 && { color: '#297E2D' }]}
+          >
             {formatPrice(event.price)}
           </Typography>
           {isFull ? (
             <View style={[styles.placesChip, { backgroundColor: '#93000a' }]}>
-              <Typography variant="label" style={styles.pillText}>COMPLET</Typography>
+              <Typography variant="label" style={styles.pillText}>
+                COMPLET
+              </Typography>
             </View>
           ) : (
             <View style={styles.placesChip}>
               <Typography variant="label" style={styles.pillText}>
-                {event.placesLeft} PLACE{event.placesLeft > 1 ? 'S' : ''} RESTANTE{event.placesLeft > 1 ? 'S' : ''}
+                {event.placesLeft} PLACE{event.placesLeft > 1 ? 'S' : ''} RESTANTE
+                {event.placesLeft > 1 ? 'S' : ''}
               </Typography>
             </View>
           )}
@@ -167,7 +191,13 @@ function FilterChip({
 }) {
   return (
     <TouchableOpacity
-      style={[styles.chip, active && { backgroundColor: color ?? kineticTokens.colors['primary-container'], borderColor: color ?? kineticTokens.colors['primary-container'] }]}
+      style={[
+        styles.chip,
+        active && {
+          backgroundColor: color ?? kineticTokens.colors['primary-container'],
+          borderColor: color ?? kineticTokens.colors['primary-container'],
+        },
+      ]}
       onPress={onPress}
     >
       <Typography variant="label" style={[styles.chipText, active && { color: '#000' }]}>
@@ -204,24 +234,37 @@ function AdvancedFiltersModal({
 }) {
   const [draft, setDraft] = useState<ActiveFilters>(filters);
 
-  useEffect(() => { if (visible) setDraft(filters); }, [visible, filters]);
+  useEffect(() => {
+    if (visible) setDraft(filters);
+  }, [visible, filters]);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <TouchableOpacity onPress={onClose}>
             <MaterialIcons name="close" size={24} color={kineticTokens.colors['on-surface']} />
           </TouchableOpacity>
-          <Typography variant="title" style={styles.modalTitle}>Filtres avancés</Typography>
+          <Typography variant="title" style={styles.modalTitle}>
+            Filtres avancés
+          </Typography>
           <TouchableOpacity onPress={() => setDraft(DEFAULT_FILTERS)}>
-            <Typography variant="label" style={styles.resetLink}>Réinitialiser</Typography>
+            <Typography variant="label" style={styles.resetLink}>
+              Réinitialiser
+            </Typography>
           </TouchableOpacity>
         </View>
 
         <ScrollView contentContainerStyle={styles.modalContent}>
           {/* Sort */}
-          <Typography variant="label" style={styles.modalSectionLabel}>TRIER PAR</Typography>
+          <Typography variant="label" style={styles.modalSectionLabel}>
+            TRIER PAR
+          </Typography>
           <View style={styles.chipRow}>
             {SORT_OPTIONS.map(o => (
               <FilterChip
@@ -234,7 +277,9 @@ function AdvancedFiltersModal({
           </View>
 
           {/* Activity type */}
-          <Typography variant="label" style={styles.modalSectionLabel}>TYPE D'ACTIVITÉ</Typography>
+          <Typography variant="label" style={styles.modalSectionLabel}>
+            TYPE D'ACTIVITÉ
+          </Typography>
           <View style={styles.chipRow}>
             {ACTIVITY_OPTIONS.map(o => (
               <FilterChip
@@ -242,14 +287,19 @@ function AdvancedFiltersModal({
                 label={o.label}
                 active={draft.activityType === o.value}
                 onPress={() =>
-                  setDraft(d => ({ ...d, activityType: d.activityType === o.value ? null : o.value }))
+                  setDraft(d => ({
+                    ...d,
+                    activityType: d.activityType === o.value ? null : o.value,
+                  }))
                 }
               />
             ))}
           </View>
 
           {/* Level */}
-          <Typography variant="label" style={styles.modalSectionLabel}>NIVEAU</Typography>
+          <Typography variant="label" style={styles.modalSectionLabel}>
+            NIVEAU
+          </Typography>
           <View style={styles.chipRow}>
             {(['BEGINNER', 'INTERMEDIATE', 'EXPERT'] as EventLevel[]).map(l => (
               <FilterChip
@@ -263,7 +313,9 @@ function AdvancedFiltersModal({
           </View>
 
           {/* Radius */}
-          <Typography variant="label" style={styles.modalSectionLabel}>DISTANCE MAX</Typography>
+          <Typography variant="label" style={styles.modalSectionLabel}>
+            DISTANCE MAX
+          </Typography>
           <View style={styles.chipRow}>
             <FilterChip
               label="Illimité"
@@ -281,23 +333,39 @@ function AdvancedFiltersModal({
           </View>
 
           {/* Max price */}
-          <Typography variant="label" style={styles.modalSectionLabel}>PRIX MAX (€)</Typography>
+          <Typography variant="label" style={styles.modalSectionLabel}>
+            PRIX MAX (€)
+          </Typography>
           <View style={styles.chipRow}>
-            <FilterChip label="Gratuit" active={draft.maxPrice === 0} onPress={() => setDraft(d => ({ ...d, maxPrice: d.maxPrice === 0 ? null : 0 }))} />
+            <FilterChip
+              label="Gratuit"
+              active={draft.maxPrice === 0}
+              onPress={() => setDraft(d => ({ ...d, maxPrice: d.maxPrice === 0 ? null : 0 }))}
+            />
             {[20, 50, 100].map(p => (
               <FilterChip
                 key={p}
                 label={`< ${p} €`}
                 active={draft.maxPrice === p * 100}
-                onPress={() => setDraft(d => ({ ...d, maxPrice: d.maxPrice === p * 100 ? null : p * 100 }))}
+                onPress={() =>
+                  setDraft(d => ({ ...d, maxPrice: d.maxPrice === p * 100 ? null : p * 100 }))
+                }
               />
             ))}
           </View>
         </ScrollView>
 
         <View style={styles.modalFooter}>
-          <TouchableOpacity style={styles.applyBtn} onPress={() => { onApply(draft); onClose(); }}>
-            <Typography variant="label" style={styles.applyBtnText}>APPLIQUER LES FILTRES</Typography>
+          <TouchableOpacity
+            style={styles.applyBtn}
+            onPress={() => {
+              onApply(draft);
+              onClose();
+            }}
+          >
+            <Typography variant="label" style={styles.applyBtnText}>
+              APPLIQUER LES FILTRES
+            </Typography>
           </TouchableOpacity>
         </View>
       </View>
@@ -321,7 +389,9 @@ export default function EventsScreen() {
     searchTimer.current = setTimeout(() => {
       setFilters(f => ({ ...f, search: searchInput }));
     }, 400);
-    return () => { if (searchTimer.current) clearTimeout(searchTimer.current); };
+    return () => {
+      if (searchTimer.current) clearTimeout(searchTimer.current);
+    };
   }, [searchInput]);
 
   const feedFilters = {
@@ -341,7 +411,9 @@ export default function EventsScreen() {
   const { items, loading, refreshing, loadingMore, error, load, refresh, loadMore } =
     useEventsFeed(feedFilters);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const requestLocation = useCallback(async () => {
     if (filters.lat !== null) {
@@ -379,13 +451,33 @@ export default function EventsScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Typography variant="headline" style={styles.headerTitle}>Événements</Typography>
+        <Typography variant="headline" style={styles.headerTitle}>
+          Événements
+        </Typography>
+      </View>
+
+      {/* Sub-tabs */}
+      <View style={styles.subTabBar}>
+        <TouchableOpacity style={[styles.subTab, styles.subTabActive]}>
+          <Typography variant="label" style={styles.subTabTextActive}>
+            ÉVÉNEMENTS
+          </Typography>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.subTab} onPress={() => router.push('/tournaments' as never)}>
+          <Typography variant="label" style={styles.subTabText}>
+            LIGUES
+          </Typography>
+        </TouchableOpacity>
       </View>
 
       {/* Search bar */}
       <View style={styles.searchRow}>
         <View style={styles.searchBox}>
-          <MaterialIcons name="search" size={20} color={kineticTokens.colors['on-surface-variant']} />
+          <MaterialIcons
+            name="search"
+            size={20}
+            color={kineticTokens.colors['on-surface-variant']}
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Rechercher un événement, un lieu..."
@@ -397,7 +489,11 @@ export default function EventsScreen() {
           />
           {searchInput.length > 0 && Platform.OS === 'android' && (
             <TouchableOpacity onPress={() => setSearchInput('')}>
-              <MaterialIcons name="clear" size={18} color={kineticTokens.colors['on-surface-variant']} />
+              <MaterialIcons
+                name="clear"
+                size={18}
+                color={kineticTokens.colors['on-surface-variant']}
+              />
             </TouchableOpacity>
           )}
         </View>
@@ -412,14 +508,20 @@ export default function EventsScreen() {
           />
           {activeFilterCount > 0 && (
             <View style={styles.filterBadge}>
-              <Typography variant="label" style={styles.filterBadgeText}>{activeFilterCount}</Typography>
+              <Typography variant="label" style={styles.filterBadgeText}>
+                {activeFilterCount}
+              </Typography>
             </View>
           )}
         </TouchableOpacity>
       </View>
 
       {/* Quick filter chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipsRow}
+      >
         <FilterChip
           label="Tous"
           active={filters.category === null}
@@ -466,7 +568,10 @@ export default function EventsScreen() {
               color={filters.lat !== null ? '#000' : kineticTokens.colors['on-surface-variant']}
             />
           )}
-          <Typography variant="label" style={[styles.chipText, filters.lat !== null && { color: '#000' }]}>
+          <Typography
+            variant="label"
+            style={[styles.chipText, filters.lat !== null && { color: '#000' }]}
+          >
             {filters.lat !== null ? `Près de moi (${filters.radiusKm} km)` : 'Près de moi'}
           </Typography>
         </TouchableOpacity>
@@ -474,7 +579,11 @@ export default function EventsScreen() {
 
       {/* List */}
       {loading ? (
-        <ActivityIndicator style={styles.loader} color={kineticTokens.colors['primary-container']} size="large" />
+        <ActivityIndicator
+          style={styles.loader}
+          color={kineticTokens.colors['primary-container']}
+          size="large"
+        />
       ) : (
         <FlatList
           data={items as (Event & { distanceKm?: number })[]}
@@ -498,27 +607,45 @@ export default function EventsScreen() {
             ) : null
           }
           renderItem={({ item }) => (
-            <EventCard
-              event={item}
-              onPress={() => router.push(`/events/${item.id}` as never)}
-            />
+            <EventCard event={item} onPress={() => router.push(`/events/${item.id}` as never)} />
           )}
           ListEmptyComponent={
             <View style={styles.empty}>
               {error ? (
                 <>
-                  <MaterialIcons name="wifi-off" size={48} color={kineticTokens.colors['on-surface-variant']} />
-                  <Typography variant="body" style={styles.emptyText}>{error}</Typography>
+                  <MaterialIcons
+                    name="wifi-off"
+                    size={48}
+                    color={kineticTokens.colors['on-surface-variant']}
+                  />
+                  <Typography variant="body" style={styles.emptyText}>
+                    {error}
+                  </Typography>
                   <TouchableOpacity style={styles.retryBtn} onPress={load}>
-                    <Typography variant="label" style={styles.retryText}>Réessayer</Typography>
+                    <Typography variant="label" style={styles.retryText}>
+                      Réessayer
+                    </Typography>
                   </TouchableOpacity>
                 </>
               ) : (
                 <>
-                  <MaterialIcons name="event-busy" size={48} color={kineticTokens.colors['on-surface-variant']} />
-                  <Typography variant="body" style={styles.emptyText}>Aucun événement trouvé</Typography>
-                  <TouchableOpacity onPress={() => { setFilters(DEFAULT_FILTERS); setSearchInput(''); }}>
-                    <Typography variant="label" style={styles.resetLink}>Réinitialiser les filtres</Typography>
+                  <MaterialIcons
+                    name="event-busy"
+                    size={48}
+                    color={kineticTokens.colors['on-surface-variant']}
+                  />
+                  <Typography variant="body" style={styles.emptyText}>
+                    Aucun événement trouvé
+                  </Typography>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setFilters(DEFAULT_FILTERS);
+                      setSearchInput('');
+                    }}
+                  >
+                    <Typography variant="label" style={styles.resetLink}>
+                      Réinitialiser les filtres
+                    </Typography>
                   </TouchableOpacity>
                 </>
               )}
@@ -545,6 +672,26 @@ const styles = StyleSheet.create({
 
   header: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 8 },
   headerTitle: { color: kineticTokens.colors['on-surface'], fontSize: 24, fontWeight: '700' },
+
+  subTabBar: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    marginBottom: 4,
+    gap: 4,
+  },
+  subTab: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: kineticTokens.colors['surface-container-high'],
+  },
+  subTabActive: {
+    backgroundColor: kineticTokens.colors['primary-container'],
+    borderColor: kineticTokens.colors['primary-container'],
+  },
+  subTabText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 11, letterSpacing: 0.5 },
+  subTabTextActive: { color: '#000', fontSize: 11, letterSpacing: 0.5 },
 
   searchRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   searchBox: {
@@ -601,14 +748,19 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 9999,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['outline-variant'],
+    borderColor: kineticTokens.colors['surface-container-high'],
     backgroundColor: 'transparent',
   },
   chipLocationActive: {
     backgroundColor: '#0072EE',
     borderColor: '#0072EE',
   },
-  chipText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
+  chipText: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
 
   list: { padding: 16, gap: 16 },
   loader: { flex: 1, marginTop: 64 },
@@ -641,10 +793,20 @@ const styles = StyleSheet.create({
   cardBadges: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9999 },
   pillText: { color: '#000', fontSize: 9, fontWeight: '700', letterSpacing: 0.8 },
-  cardTitle: { color: kineticTokens.colors['on-surface'], fontSize: 15, fontWeight: '700', lineHeight: 21 },
+  cardTitle: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 21,
+  },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12, flex: 1 },
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 2,
+  },
   price: { color: kineticTokens.colors['on-surface'], fontSize: 13, fontWeight: '700' },
   placesChip: {
     paddingHorizontal: 7,
@@ -655,15 +817,25 @@ const styles = StyleSheet.create({
 
   empty: { alignItems: 'center', paddingTop: 64, gap: 12 },
   emptyText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 14 },
-  resetLink: { color: kineticTokens.colors['primary-container'], fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  resetLink: {
+    color: kineticTokens.colors['primary-container'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
   retryBtn: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['outline-variant'],
+    borderColor: kineticTokens.colors['surface-container-high'],
   },
-  retryText: { color: kineticTokens.colors['on-surface'], fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  retryText: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
 
   // Modal
   modalContainer: { flex: 1, backgroundColor: kineticTokens.colors.background },

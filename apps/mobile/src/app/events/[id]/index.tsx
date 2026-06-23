@@ -13,12 +13,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Typography, kineticTokens } from '@pulsepass/ui';
 import { MaterialIcons } from '@expo/vector-icons';
 import { MapView, Marker, Polyline, type LatLng } from '../../../components/MapView';
-import {
-  type Event,
-  CATEGORY_LABELS,
-  LEVEL_LABELS,
-  ACTIVITY_LABELS,
-} from '../../../types/events';
+import { type Event, CATEGORY_LABELS, LEVEL_LABELS, ACTIVITY_LABELS } from '../../../types/events';
 import { api } from '../../../lib/api';
 
 import type { EventDetail } from './types';
@@ -83,7 +78,8 @@ function geoJsonToLatLng(geojson: GeoJsonLineString): LatLng[] {
 // ─── OrganizerCard ───────────────────────────────────────────────────────────
 
 function OrganizerCard({ organizer }: { organizer: NonNullable<Event['organizer']> }) {
-  const name = [organizer.firstName, organizer.lastName].filter(Boolean).join(' ') || 'Organisateur';
+  const name =
+    [organizer.firstName, organizer.lastName].filter(Boolean).join(' ') || 'Organisateur';
   const isPartner = organizer.role === 'PARTNER';
   const isAdmin = organizer.role === 'ADMIN';
 
@@ -93,16 +89,22 @@ function OrganizerCard({ organizer }: { organizer: NonNullable<Event['organizer'
         <MaterialIcons name="person" size={24} color={kineticTokens.colors['on-surface-variant']} />
       </View>
       <View style={orgStyles.info}>
-        <Typography variant="label" style={orgStyles.name}>{name}</Typography>
+        <Typography variant="label" style={orgStyles.name}>
+          {name}
+        </Typography>
         <View style={orgStyles.badgeRow}>
           {isPartner && (
             <View style={orgStyles.badge}>
-              <Typography variant="label" style={orgStyles.badgeText}>PARTENAIRE</Typography>
+              <Typography variant="label" style={orgStyles.badgeText}>
+                PARTENAIRE
+              </Typography>
             </View>
           )}
           {isAdmin && (
             <View style={[orgStyles.badge, { backgroundColor: '#FF6B42' }]}>
-              <Typography variant="label" style={orgStyles.badgeText}>ADMIN</Typography>
+              <Typography variant="label" style={orgStyles.badgeText}>
+                ADMIN
+              </Typography>
             </View>
           )}
         </View>
@@ -228,9 +230,13 @@ export default function EventDetailScreen() {
     return (
       <View style={styles.centered}>
         <MaterialIcons name="error-outline" size={48} color={kineticTokens.colors['error']} />
-        <Typography variant="body" style={styles.errorText}>{error ?? 'Événement introuvable.'}</Typography>
+        <Typography variant="body" style={styles.errorText}>
+          {error ?? 'Événement introuvable.'}
+        </Typography>
         <TouchableOpacity onPress={() => router.back()} style={styles.secondaryBtn}>
-          <Typography variant="label" style={styles.secondaryBtnText}>Retour</Typography>
+          <Typography variant="label" style={styles.secondaryBtnText}>
+            Retour
+          </Typography>
         </TouchableOpacity>
       </View>
     );
@@ -261,7 +267,9 @@ export default function EventDetailScreen() {
           />
           {event.status === 'FULL' && (
             <View style={styles.fullBanner}>
-              <Typography variant="label" style={styles.fullBannerText}>COMPLET</Typography>
+              <Typography variant="label" style={styles.fullBannerText}>
+                COMPLET
+              </Typography>
             </View>
           )}
         </View>
@@ -279,19 +287,33 @@ export default function EventDetailScreen() {
                 {LEVEL_LABELS[event.level].toUpperCase()}
               </Typography>
             </View>
-            <View style={[styles.pill, { backgroundColor: kineticTokens.colors['surface-container-high'] }]}>
-              <Typography variant="label" style={[styles.pillText, { color: kineticTokens.colors['on-surface-variant'] }]}>
+            <View
+              style={[
+                styles.pill,
+                { backgroundColor: kineticTokens.colors['surface-container-high'] },
+              ]}
+            >
+              <Typography
+                variant="label"
+                style={[styles.pillText, { color: kineticTokens.colors['on-surface-variant'] }]}
+              >
                 {ACTIVITY_LABELS[event.activityType].toUpperCase()}
               </Typography>
             </View>
           </View>
 
           {/* Title */}
-          <Typography variant="headline" style={styles.title}>{event.title}</Typography>
+          <Typography variant="headline" style={styles.title}>
+            {event.title}
+          </Typography>
 
           {/* Date */}
           <View style={styles.infoRow}>
-            <MaterialIcons name="calendar-today" size={18} color={kineticTokens.colors['primary-container']} />
+            <MaterialIcons
+              name="calendar-today"
+              size={18}
+              color={kineticTokens.colors['primary-container']}
+            />
             <Typography variant="body" style={styles.infoText}>
               {formatDateRange(event.startAt, event.endAt)}
             </Typography>
@@ -303,7 +325,11 @@ export default function EventDetailScreen() {
             onPress={() => openDirections(event.latitude, event.longitude, event.address)}
             activeOpacity={0.7}
           >
-            <MaterialIcons name="location-on" size={18} color={kineticTokens.colors['primary-container']} />
+            <MaterialIcons
+              name="location-on"
+              size={18}
+              color={kineticTokens.colors['primary-container']}
+            />
             <Typography variant="body" style={[styles.infoText, styles.linkText]}>
               {event.address}
             </Typography>
@@ -324,20 +350,43 @@ export default function EventDetailScreen() {
           {/* Info grid: 4 items */}
           <View style={styles.infoGrid}>
             <View style={styles.infoGridItem}>
-              <MaterialIcons name="signal-cellular-alt" size={20} color={kineticTokens.colors['primary-container']} />
-              <Typography variant="label" style={styles.infoGridLabel}>NIVEAU</Typography>
-              <Typography variant="body" style={styles.infoGridValue}>{LEVEL_LABELS[event.level]}</Typography>
+              <MaterialIcons
+                name="signal-cellular-alt"
+                size={20}
+                color={kineticTokens.colors['primary-container']}
+              />
+              <Typography variant="label" style={styles.infoGridLabel}>
+                NIVEAU
+              </Typography>
+              <Typography variant="body" style={styles.infoGridValue}>
+                {LEVEL_LABELS[event.level]}
+              </Typography>
             </View>
             <View style={styles.infoGridItem}>
-              <MaterialIcons name="payments" size={20} color={kineticTokens.colors['primary-container']} />
-              <Typography variant="label" style={styles.infoGridLabel}>FRAIS</Typography>
-              <Typography variant="body" style={[styles.infoGridValue, event.price === 0 && { color: '#297E2D' }]}>
+              <MaterialIcons
+                name="payments"
+                size={20}
+                color={kineticTokens.colors['primary-container']}
+              />
+              <Typography variant="label" style={styles.infoGridLabel}>
+                FRAIS
+              </Typography>
+              <Typography
+                variant="body"
+                style={[styles.infoGridValue, event.price === 0 && { color: '#297E2D' }]}
+              >
                 {formatPrice(event.price)}
               </Typography>
             </View>
             <View style={styles.infoGridItem}>
-              <MaterialIcons name="groups" size={20} color={kineticTokens.colors['primary-container']} />
-              <Typography variant="label" style={styles.infoGridLabel}>PLACES</Typography>
+              <MaterialIcons
+                name="groups"
+                size={20}
+                color={kineticTokens.colors['primary-container']}
+              />
+              <Typography variant="label" style={styles.infoGridLabel}>
+                PLACES
+              </Typography>
               <Typography
                 variant="body"
                 style={[styles.infoGridValue, isFull && { color: '#FF6B42' }]}
@@ -346,8 +395,14 @@ export default function EventDetailScreen() {
               </Typography>
             </View>
             <View style={styles.infoGridItem}>
-              <MaterialIcons name="hourglass-bottom" size={20} color={kineticTokens.colors['primary-container']} />
-              <Typography variant="label" style={styles.infoGridLabel}>LISTE D'ATTENTE</Typography>
+              <MaterialIcons
+                name="hourglass-bottom"
+                size={20}
+                color={kineticTokens.colors['primary-container']}
+              />
+              <Typography variant="label" style={styles.infoGridLabel}>
+                LISTE D'ATTENTE
+              </Typography>
               <Typography variant="body" style={styles.infoGridValue}>
                 {event.waitlistCount > 0 ? `${event.waitlistCount} en attente` : 'Vide'}
               </Typography>
@@ -357,15 +412,21 @@ export default function EventDetailScreen() {
           <View style={styles.divider} />
 
           {/* Description */}
-          <Typography variant="title" style={styles.sectionTitle}>À propos</Typography>
-          <Typography variant="body" style={styles.description}>{event.description}</Typography>
+          <Typography variant="title" style={styles.sectionTitle}>
+            À propos
+          </Typography>
+          <Typography variant="body" style={styles.description}>
+            {event.description}
+          </Typography>
 
           <View style={styles.divider} />
 
           {/* Organizer */}
           {event.organizer && (
             <>
-              <Typography variant="title" style={styles.sectionTitle}>Organisateur</Typography>
+              <Typography variant="title" style={styles.sectionTitle}>
+                Organisateur
+              </Typography>
               <OrganizerCard organizer={event.organizer} />
             </>
           )}
@@ -374,13 +435,17 @@ export default function EventDetailScreen() {
 
           {/* Map */}
           <View style={styles.sectionHeader}>
-            <Typography variant="title" style={styles.sectionTitle}>Localisation</Typography>
+            <Typography variant="title" style={styles.sectionTitle}>
+              Localisation
+            </Typography>
             <TouchableOpacity
               style={styles.directionsBtn}
               onPress={() => openDirections(event.latitude, event.longitude, event.address)}
             >
               <MaterialIcons name="directions" size={14} color="#000" />
-              <Typography variant="label" style={styles.directionsBtnText}>ITINÉRAIRE</Typography>
+              <Typography variant="label" style={styles.directionsBtnText}>
+                ITINÉRAIRE
+              </Typography>
             </TouchableOpacity>
           </View>
 
@@ -393,12 +458,64 @@ export default function EventDetailScreen() {
 
           {event.routeGeoJson && (
             <View style={styles.routeNote}>
-              <MaterialIcons name="route" size={14} color={kineticTokens.colors['primary-container']} />
+              <MaterialIcons
+                name="route"
+                size={14}
+                color={kineticTokens.colors['primary-container']}
+              />
               <Typography variant="label" style={styles.routeNoteText}>
                 Tracé GPS du parcours disponible
               </Typography>
             </View>
           )}
+
+          {/* Community section */}
+          <View style={styles.communitySection}>
+            <Typography variant="label" style={styles.communitySectionTitle}>
+              COMMUNAUTÉ
+            </Typography>
+            <View style={styles.communityButtons}>
+              <TouchableOpacity
+                style={styles.communityBtn}
+                onPress={() => router.push(`/events/${event.id}/wall` as never)}
+              >
+                <MaterialIcons
+                  name="forum"
+                  size={22}
+                  color={kineticTokens.colors['primary-container']}
+                />
+                <Typography variant="label" style={styles.communityBtnLabel}>
+                  MUR
+                </Typography>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.communityBtn}
+                onPress={() => router.push(`/events/${event.id}/carpool` as never)}
+              >
+                <MaterialIcons
+                  name="directions-car"
+                  size={22}
+                  color={kineticTokens.colors['primary-container']}
+                />
+                <Typography variant="label" style={styles.communityBtnLabel}>
+                  COVOITURAGE
+                </Typography>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.communityBtn}
+                onPress={() => router.push(`/events/${event.id}/training-pack` as never)}
+              >
+                <MaterialIcons
+                  name="fitness-center"
+                  size={22}
+                  color={kineticTokens.colors['primary-container']}
+                />
+                <Typography variant="label" style={styles.communityBtnLabel}>
+                  PACK ENTRAÎNEMENT
+                </Typography>
+              </TouchableOpacity>
+            </View>
+          </View>
 
           {/* Bottom spacing for sticky CTA */}
           <View style={{ height: 110 }} />
@@ -412,8 +529,15 @@ export default function EventDetailScreen() {
             style={[styles.ctaBtn, styles.ctaBtnWaitlist]}
             onPress={() => router.push(`/events/${event.id}/register` as never)}
           >
-            <MaterialIcons name="notifications" size={16} color={kineticTokens.colors['on-surface']} />
-            <Typography variant="label" style={[styles.ctaBtnText, { color: kineticTokens.colors['on-surface'] }]}>
+            <MaterialIcons
+              name="notifications"
+              size={16}
+              color={kineticTokens.colors['on-surface']}
+            />
+            <Typography
+              variant="label"
+              style={[styles.ctaBtnText, { color: kineticTokens.colors['on-surface'] }]}
+            >
               REJOINDRE LA LISTE D'ATTENTE
             </Typography>
           </TouchableOpacity>
@@ -629,5 +753,31 @@ const styles = StyleSheet.create({
     color: kineticTokens.colors['on-surface'],
     fontWeight: '700',
     letterSpacing: 0.5,
+  },
+
+  communitySection: { paddingHorizontal: 20, paddingTop: 24, gap: 10 },
+  communitySectionTitle: {
+    color: kineticTokens.colors['on-surface-variant'],
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  communityButtons: { flexDirection: 'row', gap: 10 },
+  communityBtn: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 16,
+    backgroundColor: kineticTokens.colors['surface-container'],
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: kineticTokens.colors['surface-container-high'],
+  },
+  communityBtnLabel: {
+    color: kineticTokens.colors['on-surface'],
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
 });

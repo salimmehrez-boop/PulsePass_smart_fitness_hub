@@ -119,6 +119,7 @@ enum WearableProvider {
   GOOGLE_HEALTH_CONNECT
   GARMIN
   FITBIT
+  STRAVA
 }
 
 enum WearableMetric {
@@ -141,6 +142,44 @@ enum BrandMemberRole {
   OWNER
   ADMIN
   STAFF
+}
+
+enum TournamentFormat {
+  ROUND_ROBIN
+  SINGLE_ELIMINATION
+  GROUPS_THEN_FINAL
+}
+
+enum TournamentSport {
+  PADEL
+  TENNIS
+  BADMINTON
+  SQUASH
+  TABLE_TENNIS
+  FOOTBALL
+  BASKETBALL
+  VOLLEYBALL
+}
+
+enum TournamentStatus {
+  DRAFT
+  OPEN
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum TournamentParticipantStatus {
+  ACTIVE
+  WITHDRAWN
+}
+
+enum MatchStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  DISPUTED
+  CANCELLED
 }
 
 enum EquipmentType {
@@ -216,6 +255,9 @@ model User {
   eventWallPosts   EventWallPost[]
   eventWallReplies EventWallReply[]
   carpoolOffers    CarpoolOffer[]
+  createdTournaments Tournament[]      @relation("TournamentCreator")
+  tournamentParticipations TournamentParticipant[]
+  trainingPackSubscriptions TrainingPackSubscription[]
 
   @@index([email])
   @@index([role])
@@ -574,6 +616,7 @@ model Event {
   registrations EventRegistration[]
   wallPosts     EventWallPost[]
   carpoolOffers CarpoolOffer[]
+  trainingPackSubscriptions TrainingPackSubscription[]
 
   @@index([startAt])
   @@index([category])
@@ -606,19 +649,21 @@ model EventRegistration {
 }
 
 model EventWallPost {
-  id        String   @id @default(uuid())
-  eventId   String
-  authorId  String
-  content   String
-  photoUrls String[]
-  likes     Int      @default(0)
-  createdAt DateTime @default(now())
+  id         String    @id @default(uuid())
+  eventId    String
+  authorId   String
+  content    String
+  photoUrls  String[]
+  likes      Int       @default(0)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
 
   event   Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   author  User            @relation(fields: [authorId], references: [id])
   replies EventWallReply[]
 
   @@index([eventId])
+  @@index([archivedAt])
   @@map("event_wall_posts")
 }
 
@@ -637,18 +682,161 @@ model EventWallReply {
 }
 
 model CarpoolOffer {
-  id            String   @id @default(uuid())
-  eventId       String
-  driverId      String
-  departureCity String
-  departureAt   DateTime
-  seats         Int
-  acceptsBike   Boolean  @default(false)
-  createdAt     DateTime @default(now())
+  id               String   @id @default(uuid())
+  eventId          String
+  driverId         String
+  departureCity    String
+  departureAt      DateTime
+  departureLatitude  Float?
+  departureLongitude Float?
+  seats            Int
+  acceptsBike      Boolean  @default(false)
+  createdAt        DateTime @default(now())
 
   event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   driver User  @relation(fields: [driverId], references: [id])
 
   @@index([eventId])
   @@map("carpool_offers")
+}
+
+model Tournament {
+  id                   String           @id @default(uuid())
+  creatorId            String
+  name                 String
+  description          String?
+  sport                TournamentSport
+  format               TournamentFormat
+  maxParticipants      Int
+  registrationDeadline DateTime
+  startAt              DateTime
+  endAt                DateTime
+  address              String?
+  latitude             Float?
+  longitude            Float?
+  price                Int              @default(0)
+  status               TournamentStatus @default(DRAFT)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  creator      User                  @relation("TournamentCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  participants TournamentParticipant[]
+  matches      TournamentMatch[]
+
+  @@index([creatorId])
+  @@index([status])
+  @@index([sport])
+  @@index([startAt])
+  @@map("tournaments")
+}
+
+model TournamentParticipant {
+  id           String                    @id @default(uuid())
+  tournamentId String
+  userId       String
+  seed         Int?
+  status       TournamentParticipantStatus @default(ACTIVE)
+  createdAt    DateTime                  @default(now())
+
+  tournament   Tournament       @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homeMatches  TournamentMatch[] @relation("HomeParticipant")
+  awayMatches  TournamentMatch[] @relation("AwayParticipant")
+  scores       TournamentScore[]
+
+  @@unique([tournamentId, userId])
+  @@index([tournamentId])
+  @@index([userId])
+  @@map("tournament_participants")
+}
+
+model TournamentMatch {
+  id                 String      @id @default(uuid())
+  tournamentId       String
+  round              Int
+  position           Int
+  homeParticipantId  String?
+  awayParticipantId  String?
+  homeScore          Int?
+  awayScore          Int?
+  status             MatchStatus @default(SCHEDULED)
+  scheduledAt        DateTime?
+  disputedReason     String?
+  validatedByHome    Boolean     @default(false)
+  validatedByAway    Boolean     @default(false)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  tournament     Tournament       @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  homeParticipant TournamentParticipant? @relation("HomeParticipant", fields: [homeParticipantId], references: [id], onDelete: SetNull)
+  awayParticipant TournamentParticipant? @relation("AwayParticipant", fields: [awayParticipantId], references: [id], onDelete: SetNull)
+  scores         TournamentScore[]
+
+  @@index([tournamentId])
+  @@index([round])
+  @@index([status])
+  @@map("tournament_matches")
+}
+
+model TournamentScore {
+  id            String   @id @default(uuid())
+  matchId       String
+  participantId String
+  homeScore     Int
+  awayScore     Int
+  createdAt     DateTime @default(now())
+
+  match       TournamentMatch      @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  participant TournamentParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+  @@index([participantId])
+  @@map("tournament_scores")
+}
+
+enum TrainingPackStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum SessionStatus {
+  PENDING
+  COMPLETED
+  SKIPPED
+}
+
+model TrainingPackSubscription {
+  id        String             @id @default(uuid())
+  userId    String
+  eventId   String
+  status    TrainingPackStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event    Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sessions TrainingPackSession[]
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+  @@map("training_pack_subscriptions")
+}
+
+model TrainingPackSession {
+  id             String        @id @default(uuid())
+  subscriptionId String
+  weekNumber     Int
+  activity       String
+  facilityName   String?
+  suggestedSlot  DateTime?
+  status         SessionStatus @default(PENDING)
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+
+  subscription TrainingPackSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@map("training_pack_sessions")
 }

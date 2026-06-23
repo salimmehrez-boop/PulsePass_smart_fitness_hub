@@ -6,6 +6,13 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import { Redis } from 'ioredis';
 import { prismaPlugin } from './plugins/prisma.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    redis?: Redis;
+  }
+}
+
 import { loadJwtKeys } from './lib/jwtKeys.js';
 import { authPlugin } from './plugins/auth.js';
 import { fitnessProfilePlugin } from './plugins/fitnessProfile.js';
@@ -25,6 +32,11 @@ import { passPlugin } from './plugins/pass.js';
 import { chatPlugin } from './plugins/chat.js';
 import { moderationPlugin } from './plugins/moderation.js';
 import { queuePlugin } from './plugins/queue.js';
+import { wallPlugin } from './plugins/wall.js';
+import { carpoolPlugin } from './plugins/carpool.js';
+import { stravaPlugin } from './plugins/strava.js';
+import { tournamentPlugin } from './plugins/tournament.js';
+import { trainingPackPlugin } from './plugins/trainingPack.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { oauthRoutes } from './routes/oauth.js';
@@ -44,6 +56,11 @@ import { registrationRoutes } from './routes/registration.js';
 import { passRoutes } from './routes/pass.js';
 import { adminRoutes } from './routes/admin.js';
 import { moderationRoutes } from './routes/moderation.js';
+import { wallRoutes } from './routes/wall.js';
+import { carpoolRoutes } from './routes/carpool.js';
+import { stravaRoutes } from './routes/strava.js';
+import { tournamentRoutes } from './routes/tournament.js';
+import { trainingPackRoutes } from './routes/trainingPack.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -73,8 +90,9 @@ export async function buildApp() {
     },
   });
 
+  let redisClient: Redis | undefined;
   if (process.env.NODE_ENV !== 'test') {
-    const redisClient = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : undefined;
+    redisClient = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : undefined;
 
     await app.register(rateLimit, {
       max: 100,
@@ -84,6 +102,8 @@ export async function buildApp() {
       skipOnError: true,
     });
   }
+
+  app.decorate('redis', redisClient);
 
   await app.register(swagger, {
     openapi: {
@@ -118,6 +138,11 @@ export async function buildApp() {
   await app.register(moderationPlugin);
   await app.register(queuePlugin);
   await app.register(chatPlugin);
+  await app.register(wallPlugin);
+  await app.register(carpoolPlugin);
+  await app.register(stravaPlugin);
+  await app.register(tournamentPlugin);
+  await app.register(trainingPackPlugin);
 
   app.setErrorHandler((error, _request, reply) => {
     const err = error as Error & { statusCode?: number; code?: string };
@@ -147,6 +172,11 @@ export async function buildApp() {
   await app.register(registrationRoutes, { prefix: '/events' });
   await app.register(passRoutes, { prefix: '/events' });
   await app.register(moderationRoutes, { prefix: '/users' });
+  await app.register(wallRoutes, { prefix: '/events' });
+  await app.register(carpoolRoutes, { prefix: '/events' });
+  await app.register(stravaRoutes, { prefix: '/strava' });
+  await app.register(tournamentRoutes, { prefix: '/tournaments' });
+  await app.register(trainingPackRoutes, { prefix: '/events' });
 
   return app;
 }
