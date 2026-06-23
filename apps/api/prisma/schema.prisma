@@ -592,6 +592,7 @@ model EventRegistration {
   waveGroup       String?
   stripePaymentId String?
   walletPassId    String?
+  checkedInAt     DateTime?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
 

@@ -388,9 +388,19 @@ function StepPayment({
 
 // ─── Success Screen ───────────────────────────────────────────────────────────
 
-function SuccessScreen({ result, onClose }: { result: RegistrationResult; onClose: () => void }) {
+function SuccessScreen({
+  result,
+  eventId,
+  onClose,
+}: {
+  result: RegistrationResult;
+  eventId: string;
+  onClose: () => void;
+}) {
+  const router = useRouter();
   const isWaitlisted = result.registration.status === 'WAITLISTED';
   const isPendingDocs = result.registration.status === 'PENDING_DOCUMENTS';
+  const isConfirmed = result.registration.status === 'CONFIRMED';
 
   return (
     <View style={successStyles.container}>
@@ -414,6 +424,16 @@ function SuccessScreen({ result, onClose }: { result: RegistrationResult; onClos
             : 'Votre place est réservée. Rendez-vous le jour J !'}
       </Typography>
 
+      {isConfirmed && (
+        <TouchableOpacity
+          style={successStyles.passBtn}
+          onPress={() => router.replace(`/events/${eventId}/pass` as never)}
+        >
+          <MaterialIcons name="qr-code" size={18} color="#000" />
+          <Typography variant="label" style={successStyles.passBtnText}>VOIR MON PASS</Typography>
+        </TouchableOpacity>
+      )}
+
       <TouchableOpacity style={successStyles.btn} onPress={onClose}>
         <Typography variant="label" style={successStyles.btnText}>RETOUR À L'ÉVÉNEMENT</Typography>
       </TouchableOpacity>
@@ -426,8 +446,20 @@ const successStyles = StyleSheet.create({
   iconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: kineticTokens.colors['surface-container'], alignItems: 'center', justifyContent: 'center' },
   title: { color: kineticTokens.colors['on-surface'], textAlign: 'center', fontSize: 22 },
   subtitle: { color: kineticTokens.colors['on-surface-variant'], textAlign: 'center', lineHeight: 22 },
-  btn: { marginTop: 16, backgroundColor: kineticTokens.colors['primary-container'], paddingHorizontal: 28, paddingVertical: 16, borderRadius: 8 },
-  btnText: { color: '#000', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
+  passBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: kineticTokens.colors['primary-container'],
+    paddingHorizontal: 28,
+    paddingVertical: 16,
+    borderRadius: 8,
+    width: '100%',
+    justifyContent: 'center',
+  },
+  passBtnText: { color: '#000', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
+  btn: { marginTop: 4, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 8, borderWidth: 1, borderColor: kineticTokens.colors['surface-container-high'] },
+  btnText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
 });
 
 // ─── Main Screen ─────────────────────────────────────────────────────────────
@@ -513,7 +545,7 @@ export default function RegisterScreen() {
   }
 
   if (result) {
-    return <SuccessScreen result={result} onClose={() => router.back()} />;
+    return <SuccessScreen result={result} eventId={id ?? ''} onClose={() => router.back()} />;
   }
 
   return (

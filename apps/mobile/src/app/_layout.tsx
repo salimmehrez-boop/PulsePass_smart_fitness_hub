@@ -143,6 +143,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="events/[id]/index" options={{ title: 'Événement', headerShown: false }} />
             <Stack.Screen name="events/[id]/register" options={{ title: 'Inscription', headerShown: false }} />
+            <Stack.Screen name="events/[id]/pass" options={{ title: 'Mon Pass', headerShown: false }} />
           </Stack>
         </AuthGuard>
         <StatusBar style="light" />
