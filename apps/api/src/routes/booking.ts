@@ -8,7 +8,8 @@ const createBookingSchema = z.object({
 });
 
 const checkInSchema = z.object({
-  qrToken: z.string().min(1),
+  payload: z.string().min(1),
+  signature: z.string().min(1),
 });
 
 export async function bookingRoutes(app: FastifyInstance) {
@@ -37,6 +38,21 @@ export async function bookingRoutes(app: FastifyInstance) {
     return reply.send(bookings);
   });
 
+  app.get('/:id/pass', { preHandler: [app.authenticate] }, async (request, reply) => {
+    const authUser = getAuthUser(request);
+    const { id } = request.params as { id: string };
+
+    try {
+      const pass = await app.bookingService.generateAccessPass(authUser.sub, id);
+      return reply.send(pass);
+    } catch (error) {
+      if (error instanceof BookingError) {
+        return reply.status(400).send({ error: error.message });
+      }
+      throw error;
+    }
+  });
+
   app.patch('/:id/cancel', { preHandler: [app.authenticate] }, async (request, reply) => {
     const authUser = getAuthUser(request);
     const { id } = request.params as { id: string };
@@ -63,11 +79,19 @@ export async function bookingRoutes(app: FastifyInstance) {
       }
 
       try {
-        const checkedIn = await app.bookingService.checkIn(result.data.qrToken);
-        const newBadges = await app.badgeService.evaluateBadges(checkedIn.userId);
-        app.notificationService
-          .sendBadgeNotifications(checkedIn.userId, newBadges)
-          .catch(() => {});
+        const checkedIn = await app.bookingService.checkIn(result.data);
+
+        let newBadges: Awaited<ReturnType<typeof app.badgeService.evaluateBadges>> = [];
+
+        if (app.badgeQueue) {
+          // Async path: enqueue badge evaluation, don't block the response
+          await app.badgeQueue.add('evaluate', { userId: checkedIn.userId });
+        } else {
+          // Sync fallback (no Redis, e.g. test env)
+          newBadges = await app.badgeService.evaluateBadges(checkedIn.userId);
+          app.notificationService.sendBadgeNotifications(checkedIn.userId, newBadges).catch(() => {});
+        }
+
         return reply.send({ ...checkedIn, newBadges });
       } catch (error) {
         if (error instanceof BookingError) {

@@ -80,7 +80,11 @@ export default function EditFitnessScreen() {
 
   function toggleGoal(value: FitnessGoal) {
     setGoals(prev =>
-      prev.includes(value) ? prev.filter(g => g !== value) : prev.length < 3 ? [...prev, value] : prev
+      prev.includes(value)
+        ? prev.filter(g => g !== value)
+        : prev.length < 3
+          ? [...prev, value]
+          : prev
     );
   }
 

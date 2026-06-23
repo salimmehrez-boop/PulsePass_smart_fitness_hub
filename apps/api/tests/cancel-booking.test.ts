@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { buildApp } from '../src/app.js';
 import type { FastifyInstance } from 'fastify';
 import bcrypt from 'bcryptjs';
+import { generatePass } from './helpers.js';
 
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@pulsepass.app`;
@@ -216,11 +217,12 @@ describe('Booking cancellation', () => {
     const slot = await createFutureSlot(app, user!.id);
     const booking = await bookSlot(app, userToken, slot.id);
 
+    const pass = await generatePass(app, userToken, booking.id);
     await app.inject({
       method: 'POST',
       url: '/bookings/check-in',
       headers: { authorization: `Bearer ${partnerToken}` },
-      payload: { qrToken: (await app.prisma.booking.findUnique({ where: { id: booking.id } }))!.qrToken },
+      payload: { payload: pass.payload, signature: pass.signature },
     });
 
     const res = await app.inject({

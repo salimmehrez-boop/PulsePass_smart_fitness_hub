@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
-import { getBookings, cancelBooking, type Booking } from '../lib/auth';
+import { cancelBooking, type Booking } from '../lib/auth';
+import { syncBookings } from '../lib/offlineApi';
 import { useWalletStore } from '../stores/wallet';
 
 type Section = {
@@ -56,8 +57,11 @@ export default function MyBookingsScreen() {
   async function load(quiet = false) {
     if (!quiet) setLoading(true);
     try {
-      const data = await getBookings();
+      const data = await syncBookings();
       setBookings(data);
+    } catch {
+      // cached data is already returned by syncBookings when possible
+      setBookings([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -103,12 +107,8 @@ export default function MyBookingsScreen() {
   }
 
   const now = new Date();
-  const upcoming = bookings.filter(
-    b => b.status === 'CONFIRMED' && new Date(b.slot.startAt) > now
-  );
-  const past = bookings.filter(
-    b => b.status !== 'CONFIRMED' || new Date(b.slot.startAt) <= now
-  );
+  const upcoming = bookings.filter(b => b.status === 'CONFIRMED' && new Date(b.slot.startAt) > now);
+  const past = bookings.filter(b => b.status !== 'CONFIRMED' || new Date(b.slot.startAt) <= now);
 
   const sections: Section[] = [];
   if (upcoming.length > 0) sections.push({ title: 'À venir', data: upcoming });
@@ -117,10 +117,7 @@ export default function MyBookingsScreen() {
   return (
     <View style={styles.container}>
       {loading ? (
-        <ActivityIndicator
-          color={kineticTokens.colors.primary}
-          style={styles.loader}
-        />
+        <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
       ) : bookings.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Typography variant="body" color={kineticTokens.colors['on-surface-variant']}>
@@ -152,18 +149,14 @@ export default function MyBookingsScreen() {
             </Typography>
           )}
           renderItem={({ item }) => {
-            const isCancellable =
-              item.status === 'CONFIRMED' && new Date(item.slot.startAt) > now;
+            const isCancellable = item.status === 'CONFIRMED' && new Date(item.slot.startAt) > now;
 
             return (
               <Card style={styles.card}>
                 <View style={styles.row}>
                   <Typography variant="title">{item.slot.activityType}</Typography>
                   <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: STATUS_COLORS[item.status] + '22' },
-                    ]}
+                    style={[styles.badge, { backgroundColor: STATUS_COLORS[item.status] + '22' }]}
                   >
                     <Typography
                       variant="caption"

@@ -130,11 +130,7 @@ export default function ProfileScreen() {
         onPress={() => router.push('/buddy-sessions')}
         variant="secondary"
       />
-      <Button
-        title="Mes messages"
-        onPress={() => router.push('/messages')}
-        variant="secondary"
-      />
+      <Button title="Mes messages" onPress={() => router.push('/messages')} variant="secondary" />
       <Button
         title="Modifier le profil"
         onPress={() => router.push('/edit-profile')}
@@ -145,6 +141,18 @@ export default function ProfileScreen() {
         onPress={() => router.push('/edit-fitness')}
         variant="secondary"
       />
+      <Button
+        title="Appareils connectés"
+        onPress={() => router.push('/wearables')}
+        variant="secondary"
+      />
+      {(user?.role === 'PARTNER' || user?.role === 'ADMIN') && (
+        <Button
+          title="Espace partenaire"
+          onPress={() => router.push('/partner/dashboard')}
+          variant="secondary"
+        />
+      )}
       <Button title="Se déconnecter" onPress={handleLogout} variant="ghost" />
     </ScrollView>
   );

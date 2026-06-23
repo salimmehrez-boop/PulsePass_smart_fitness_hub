@@ -5,6 +5,7 @@ import { Button, Typography, Card, kineticTokens } from '@pulsepass/ui';
 import { register } from '../../lib/auth';
 import { useAuthStore } from '../../stores/auth';
 import { api } from '../../lib/api';
+import { SocialLoginButtons } from '../../components/SocialLoginButtons';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -23,6 +24,21 @@ export default function RegisterScreen() {
     return null;
   }
 
+  async function finishAuth(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
+    const user = (await api.get('/users/me')) as {
+      id: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      role: string;
+    };
+    loginSuccess(tokens, user);
+  }
+
   async function handleRegister() {
     setError(null);
 
@@ -36,17 +52,27 @@ export default function RegisterScreen() {
 
     try {
       const tokens = await register({ email, password, firstName, lastName });
-      const user = (await api.get('/users/me')) as {
-        id: string;
-        email: string;
-        firstName: string | null;
-        lastName: string | null;
-        role: string;
-      };
-      loginSuccess(tokens, user);
+      await finishAuth(tokens);
       router.replace('/verify-email');
     } catch {
       setError("Impossible de créer le compte. L'email est peut-être déjà utilisé.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleSocialSuccess(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
+    setError(null);
+    setIsLoading(true);
+    try {
+      await finishAuth(tokens);
+      router.replace('/(tabs)');
+    } catch {
+      setError('Impossible de finaliser la connexion sociale.');
     } finally {
       setIsLoading(false);
     }
@@ -109,6 +135,8 @@ export default function RegisterScreen() {
             disabled={!email || !password}
           />
         </Card>
+
+        <SocialLoginButtons onSuccess={handleSocialSuccess} onError={setError} />
 
         <Button title="J'ai déjà un compte" onPress={() => router.push('/login')} variant="ghost" />
       </ScrollView>

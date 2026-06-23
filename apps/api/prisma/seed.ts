@@ -1,4 +1,6 @@
 import { PrismaClient, ActivityType } from '@prisma/client';
+import { hashPassword } from '../src/lib/passwords.js';
+import crypto from 'crypto';
 
 const prisma = new PrismaClient();
 
@@ -243,7 +245,7 @@ const BADGES = [
   },
   {
     name: 'Polyvalent',
-    description: 'Maîtrise 5 types d\'activités distincts.',
+    description: "Maîtrise 5 types d'activités distincts.",
     creditReward: 60,
     criteria: { type: 'ACTIVITY_VARIETY', value: 5 },
   },
@@ -267,17 +269,43 @@ async function main() {
   await prisma.badge.createMany({ data: BADGES });
   console.log(`Seeded ${BADGES.length} badges.`);
 
+  const partnerPassword = await hashPassword('partner123');
   const partner = await prisma.user.upsert({
     where: { email: 'partner@pulsepass.app' },
     create: {
       email: 'partner@pulsepass.app',
-      password: null,
+      password: partnerPassword,
       firstName: 'Partner',
       lastName: 'Demo',
       role: 'PARTNER',
       emailVerified: new Date(),
     },
-    update: {},
+    update: { password: partnerPassword },
+  });
+
+  const userPassword = await hashPassword('user123');
+  const demoUser = await prisma.user.upsert({
+    where: { email: 'user@pulsepass.app' },
+    create: {
+      email: 'user@pulsepass.app',
+      password: userPassword,
+      firstName: 'Demo',
+      lastName: 'User',
+      role: 'USER',
+      emailVerified: new Date(),
+      wallet: {
+        create: { balance: 100 },
+      },
+    },
+    update: {
+      password: userPassword,
+      wallet: {
+        upsert: {
+          create: { balance: 100 },
+          update: { balance: 100 },
+        },
+      },
+    },
   });
 
   const today = new Date();
@@ -333,6 +361,46 @@ async function main() {
   }
 
   console.log(`Seeded ${FACILITIES.length} facilities with slots.`);
+
+  // Create a demo booking for the demo user
+  const futureSlot = await prisma.timeSlot.findFirst({
+    where: {
+      startAt: { gt: new Date() },
+    },
+    orderBy: { startAt: 'asc' },
+  });
+
+  if (futureSlot) {
+    const existingBooking = await prisma.booking.findFirst({
+      where: {
+        userId: demoUser.id,
+        slotId: futureSlot.id,
+      },
+    });
+
+    if (existingBooking) {
+      await prisma.booking.update({
+        where: { id: existingBooking.id },
+        data: {
+          status: 'CONFIRMED',
+          qrToken: crypto.randomUUID(),
+          creditsDeducted: futureSlot.creditCost,
+        },
+      });
+    } else {
+      await prisma.booking.create({
+        data: {
+          userId: demoUser.id,
+          slotId: futureSlot.id,
+          status: 'CONFIRMED',
+          qrToken: crypto.randomUUID(),
+          creditsDeducted: futureSlot.creditCost,
+        },
+      });
+    }
+
+    console.log('Seeded 1 demo booking.');
+  }
 }
 
 main()

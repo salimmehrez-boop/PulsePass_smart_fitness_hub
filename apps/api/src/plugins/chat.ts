@@ -1,0 +1,66 @@
+import fp from 'fastify-plugin';
+import type { FastifyInstance } from 'fastify';
+import { Server, type Socket } from 'socket.io';
+import { loadJwtKeys } from '../lib/jwtKeys.js';
+import jwt from 'jsonwebtoken';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    io: Server;
+  }
+}
+
+interface SocketUser {
+  sub: string;
+  email: string;
+  role: string;
+}
+
+declare module 'socket.io' {
+  interface Socket {
+    user: SocketUser;
+  }
+}
+
+export const chatPlugin = fp(async (app: FastifyInstance) => {
+  const { publicKey } = loadJwtKeys();
+
+  const io = new Server(app.server, {
+    cors: { origin: true, credentials: true },
+    path: '/ws',
+  });
+
+  io.use((socket: Socket, next) => {
+    const token =
+      (socket.handshake.auth as Record<string, unknown>).token ??
+      socket.handshake.headers.authorization?.replace('Bearer ', '');
+
+    if (!token || typeof token !== 'string') {
+      return next(new Error('Authentication required'));
+    }
+
+    try {
+      const payload = jwt.verify(token, publicKey, { algorithms: ['RS256'] }) as SocketUser;
+      socket.user = payload;
+      next();
+    } catch {
+      next(new Error('Invalid token'));
+    }
+  });
+
+  io.on('connection', (socket: Socket) => {
+    // Each authenticated user joins their own userId room so we can reach them
+    socket.join(socket.user.sub);
+    app.log.debug({ userId: socket.user.sub }, 'socket connected');
+
+    socket.on('disconnect', () => {
+      app.log.debug({ userId: socket.user.sub }, 'socket disconnected');
+    });
+  });
+
+  app.decorate('io', io);
+
+  app.addHook('onClose', async () => {
+    await io.close();
+  });
+});

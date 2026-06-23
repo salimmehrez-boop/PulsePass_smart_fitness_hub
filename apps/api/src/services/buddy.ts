@@ -39,10 +39,26 @@ export function createBuddyService(prisma: PrismaClient): BuddyService {
 
       if (sessions.length === 0) return [];
 
+      // Hide users blocked by the requester or who have blocked the requester
+      const [blockedByMe, blockedMe] = await Promise.all([
+        prisma.userBlock.findMany({
+          where: { blockerId: excludeUserId },
+          select: { blockedId: true },
+        }),
+        prisma.userBlock.findMany({
+          where: { blockedId: excludeUserId },
+          select: { blockerId: true },
+        }),
+      ]);
+      const hiddenUserIds = [
+        ...blockedByMe.map(b => b.blockedId),
+        ...blockedMe.map(b => b.blockerId),
+      ];
+
       const bookings = await prisma.booking.findMany({
         where: {
           id: { in: sessions.map(s => s.bookingId) },
-          userId: { not: excludeUserId },
+          userId: { not: excludeUserId, notIn: hiddenUserIds },
           status: { in: ['CONFIRMED', 'CHECKED_IN'] },
           slot: { startAt: { gt: new Date() } },
         },
@@ -77,7 +93,7 @@ export function createBuddyService(prisma: PrismaClient): BuddyService {
             },
           };
         })
-        .filter((s) => s !== null) as BuddySessionItem[];
+        .filter(s => s !== null) as BuddySessionItem[];
     },
 
     async openSession(userId, bookingId) {

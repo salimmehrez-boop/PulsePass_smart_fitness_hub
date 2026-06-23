@@ -8,10 +8,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { Typography, kineticTokens } from '@pulsepass/ui';
-import { getConversation, sendMessage, type Message } from '../../lib/auth';
+import {
+  getConversation,
+  sendMessage,
+  blockUser,
+  reportUser,
+  type Message,
+  type ReportReason,
+} from '../../lib/auth';
+import { connectSocket, onNewMessage } from '../../lib/socket';
 import { useAuthStore } from '../../stores/auth';
 
 function formatTime(iso: string): string {
@@ -21,11 +30,77 @@ function formatTime(iso: string): string {
 export default function ConversationScreen() {
   const { id: otherUserId } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuthStore();
+  const navigation = useNavigation();
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const listRef = useRef<FlatList>(null);
+
+  // Header action menu: report / block
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity onPress={openModerationMenu} style={{ paddingRight: 16 }}>
+          <Typography variant="body" color={kineticTokens.colors['on-surface-variant']}>
+            ···
+          </Typography>
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, otherUserId]);
+
+  function openModerationMenu() {
+    Alert.alert('Options', undefined, [
+      { text: 'Signaler', onPress: openReportMenu },
+      { text: 'Bloquer', style: 'destructive', onPress: confirmBlock },
+      { text: 'Annuler', style: 'cancel' },
+    ]);
+  }
+
+  function openReportMenu() {
+    const REASONS: { label: string; value: ReportReason }[] = [
+      { label: 'Spam', value: 'SPAM' },
+      { label: 'Harcèlement', value: 'HARASSMENT' },
+      { label: 'Contenu inapproprié', value: 'INAPPROPRIATE_CONTENT' },
+      { label: 'Faux profil', value: 'FAKE_PROFILE' },
+      { label: 'Autre', value: 'OTHER' },
+    ];
+    Alert.alert(
+      'Signaler',
+      'Choisissez la raison :',
+      [
+        ...REASONS.map(r => ({
+          text: r.label,
+          onPress: () =>
+            reportUser(otherUserId!, r.value)
+              .then(() =>
+                Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
+              )
+              .catch(() => Alert.alert('Erreur', "Impossible d'envoyer le signalement.")),
+        })),
+        { text: 'Annuler', style: 'cancel' },
+      ]
+    );
+  }
+
+  function confirmBlock() {
+    Alert.alert(
+      'Bloquer cet utilisateur ?',
+      'Vous ne recevrez plus ses messages et il disparaîtra de vos buddy sessions.',
+      [
+        {
+          text: 'Bloquer',
+          style: 'destructive',
+          onPress: () =>
+            blockUser(otherUserId!)
+              .then(() => navigation.goBack())
+              .catch(() => Alert.alert('Erreur', "Impossible de bloquer cet utilisateur.")),
+        },
+        { text: 'Annuler', style: 'cancel' },
+      ]
+    );
+  }
 
   useEffect(() => {
     if (!otherUserId) return;
@@ -36,6 +111,29 @@ export default function ConversationScreen() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+  }, [otherUserId]);
+
+  useEffect(() => {
+    if (!otherUserId) return;
+
+    let cleanup: (() => void) | undefined;
+
+    connectSocket().then(() => {
+      cleanup = onNewMessage(incoming => {
+        // Only handle messages from the open conversation
+        if (incoming.senderId !== otherUserId) return;
+        setMessages(prev => {
+          // Deduplicate: the sender already appended optimistically
+          if (prev.some(m => m.id === incoming.id)) return prev;
+          return [...prev, incoming];
+        });
+        listRef.current?.scrollToEnd({ animated: true });
+      });
+    });
+
+    return () => {
+      cleanup?.();
+    };
   }, [otherUserId]);
 
   async function handleSend() {
@@ -82,7 +180,9 @@ export default function ConversationScreen() {
             <View style={[styles.bubble, isMine ? styles.bubbleMine : styles.bubbleOther]}>
               <Typography
                 variant="body"
-                color={isMine ? kineticTokens.colors['on-primary'] : kineticTokens.colors['on-surface']}
+                color={
+                  isMine ? kineticTokens.colors['on-primary'] : kineticTokens.colors['on-surface']
+                }
               >
                 {item.content}
               </Typography>

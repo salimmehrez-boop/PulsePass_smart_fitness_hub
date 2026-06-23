@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { StyleSheet, ScrollView, TextInput, View } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { StyleSheet, ScrollView, TextInput, View, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Typography, Button, Card, kineticTokens } from '@pulsepass/ui';
 import { api } from '../../lib/api';
+import { isNfcSupported, readPassFromNfcTag, cancelNfc } from '../../lib/nfc';
 
 interface NewBadge {
   name: string;
@@ -18,27 +19,60 @@ interface CheckInResponse {
 
 export default function PartnerCheckInScreen() {
   const [permission, requestPermission] = useCameraPermissions();
-  const [mode, setMode] = useState<'camera' | 'manual'>('camera');
-  const [qrToken, setQrToken] = useState('');
+  const [mode, setMode] = useState<'camera' | 'nfc' | 'manual'>('camera');
+  const [payload, setPayload] = useState('');
+  const [signature, setSignature] = useState('');
   const [result, setResult] = useState<CheckInResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scanned, setScanned] = useState(false);
+  const [nfcSupported, setNfcSupported] = useState(false);
+  const [nfcReading, setNfcReading] = useState(false);
+  const nfcPulse = useRef(new Animated.Value(1)).current;
 
-  async function handleCheckIn(token: string) {
-    const trimmed = token.trim();
-    if (!trimmed) return;
+  useEffect(() => {
+    isNfcSupported().then(setNfcSupported);
+  }, []);
+
+  useEffect(() => {
+    if (!nfcReading) {
+      nfcPulse.setValue(1);
+      return;
+    }
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(nfcPulse, { toValue: 1.2, duration: 800, useNativeDriver: true }),
+        Animated.timing(nfcPulse, { toValue: 1, duration: 800, useNativeDriver: true }),
+      ])
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [nfcReading, nfcPulse]);
+
+  function parseScan(data: string): { payload: string; signature: string } | null {
+    const trimmed = data.trim();
+    const separatorIndex = trimmed.lastIndexOf('|');
+    if (separatorIndex > 0) {
+      return {
+        payload: trimmed.slice(0, separatorIndex),
+        signature: trimmed.slice(separatorIndex + 1),
+      };
+    }
+    return null;
+  }
+
+  async function handleCheckIn(input: { payload: string; signature: string }) {
+    if (!input.payload.trim() || !input.signature.trim()) return;
 
     setIsSubmitting(true);
     setError(null);
     setResult(null);
 
     try {
-      const data = (await api.post('/bookings/check-in', {
-        qrToken: trimmed,
-      })) as CheckInResponse;
+      const data = (await api.post('/bookings/check-in', input)) as CheckInResponse;
       setResult(data);
-      setQrToken('');
+      setPayload('');
+      setSignature('');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Le check-in a échoué.';
       setError(message);
@@ -50,12 +84,43 @@ export default function PartnerCheckInScreen() {
 
   function handleBarcodeScan(scanningResult: { data: string }) {
     if (scanned || isSubmitting) return;
+    const parsed = parseScan(scanningResult.data);
+    if (!parsed) {
+      setError('QR code invalide. Veuillez réessayer ou saisir manuellement.');
+      return;
+    }
     setScanned(true);
-    handleCheckIn(scanningResult.data);
+    setPayload(parsed.payload);
+    setSignature(parsed.signature);
+    handleCheckIn(parsed);
   }
 
   function handleManualSubmit() {
-    handleCheckIn(qrToken);
+    handleCheckIn({ payload, signature });
+  }
+
+  async function handleNfcScan() {
+    setNfcReading(true);
+    setError(null);
+    const passString = await readPassFromNfcTag();
+    setNfcReading(false);
+    if (!passString) {
+      setError('Lecture NFC annulée ou tag invalide.');
+      return;
+    }
+    const parsed = parseScan(passString);
+    if (!parsed) {
+      setError('Tag NFC invalide. Demandez au membre de recharger son pass.');
+      return;
+    }
+    setPayload(parsed.payload);
+    setSignature(parsed.signature);
+    handleCheckIn(parsed);
+  }
+
+  function cancelNfcScan() {
+    cancelNfc();
+    setNfcReading(false);
   }
 
   function resetScan() {
@@ -80,6 +145,30 @@ export default function PartnerCheckInScreen() {
 
       {!permission?.granted && <Button title="Autoriser la caméra" onPress={requestPermission} />}
 
+      {/* Mode tabs */}
+      <View style={styles.modeTabs}>
+        <Button
+          title="QR"
+          onPress={() => { setMode('camera'); resetScan(); }}
+          variant={mode === 'camera' ? 'primary' : 'ghost'}
+          style={styles.modeTab}
+        />
+        {nfcSupported && (
+          <Button
+            title="NFC"
+            onPress={() => { setMode('nfc'); resetScan(); }}
+            variant={mode === 'nfc' ? 'primary' : 'ghost'}
+            style={styles.modeTab}
+          />
+        )}
+        <Button
+          title="Manuel"
+          onPress={() => { setMode('manual'); resetScan(); }}
+          variant={mode === 'manual' ? 'primary' : 'ghost'}
+          style={styles.modeTab}
+        />
+      </View>
+
       {permission?.granted && mode === 'camera' && (
         <View style={styles.cameraContainer}>
           <CameraView
@@ -94,14 +183,53 @@ export default function PartnerCheckInScreen() {
         </View>
       )}
 
-      {showManual && (
+      {mode === 'nfc' && nfcSupported && (
+        <Card style={styles.nfcCard}>
+          {nfcReading ? (
+            <>
+              <Animated.View style={[styles.nfcIcon, { transform: [{ scale: nfcPulse }] }]}>
+                <Typography variant="display" style={styles.nfcEmoji}>📶</Typography>
+              </Animated.View>
+              <Typography variant="title" style={styles.nfcHint}>
+                Approchez le tag NFC du membre…
+              </Typography>
+              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                Posez votre téléphone sur le tag NFC que le membre vous présente.
+              </Typography>
+              <Button title="Annuler" onPress={cancelNfcScan} variant="ghost" />
+            </>
+          ) : (
+            <>
+              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+                Le membre doit d'abord écrire son pass sur un tag NFC depuis son écran d'accès.
+              </Typography>
+              <Button
+                title={isSubmitting ? 'Validation...' : 'Scanner un tag NFC'}
+                onPress={handleNfcScan}
+                disabled={isSubmitting}
+              />
+            </>
+          )}
+        </Card>
+      )}
+
+      {(showManual || (mode === 'camera' && !permission?.granted)) && (
         <>
-          <Typography variant="body">Ou saisissez le QR token manuellement :</Typography>
+          <Typography variant="body">Ou saisissez le pass manuellement :</Typography>
           <TextInput
             style={styles.input}
-            value={qrToken}
-            onChangeText={setQrToken}
-            placeholder="QR token"
+            value={payload}
+            onChangeText={setPayload}
+            placeholder="Payload"
+            placeholderTextColor={kineticTokens.colors['on-surface-variant']}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <TextInput
+            style={styles.input}
+            value={signature}
+            onChangeText={setSignature}
+            placeholder="Signature"
             placeholderTextColor={kineticTokens.colors['on-surface-variant']}
             autoCapitalize="none"
             autoCorrect={false}
@@ -109,20 +237,9 @@ export default function PartnerCheckInScreen() {
           <Button
             title={isSubmitting ? 'Validation...' : 'Valider le check-in'}
             onPress={handleManualSubmit}
-            disabled={!qrToken.trim() || isSubmitting}
+            disabled={!payload.trim() || !signature.trim() || isSubmitting}
           />
         </>
-      )}
-
-      {permission?.granted && (
-        <Button
-          title={mode === 'camera' ? 'Passer en saisie manuelle' : 'Passer au scan QR'}
-          onPress={() => {
-            setMode(mode === 'camera' ? 'manual' : 'camera');
-            resetScan();
-          }}
-          variant="ghost"
-        />
       )}
 
       {error && (
@@ -186,6 +303,33 @@ const styles = StyleSheet.create({
   },
   camera: {
     flex: 1,
+  },
+  modeTabs: {
+    flexDirection: 'row',
+    gap: kineticTokens.spacing.sm,
+  },
+  modeTab: {
+    flex: 1,
+  },
+  nfcCard: {
+    gap: kineticTokens.spacing.md,
+    alignItems: 'center',
+    padding: kineticTokens.spacing.xl,
+  },
+  nfcIcon: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: kineticTokens.colors['surface-container-high'],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nfcEmoji: {
+    fontSize: 40,
+    lineHeight: 48,
+  },
+  nfcHint: {
+    textAlign: 'center',
   },
   input: {
     backgroundColor: kineticTokens.colors['surface-container-high'],

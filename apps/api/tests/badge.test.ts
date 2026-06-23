@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { buildApp } from '../src/app.js';
 import type { FastifyInstance } from 'fastify';
 import bcrypt from 'bcryptjs';
+import { generatePass } from './helpers.js';
 
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@pulsepass.app`;
@@ -63,13 +64,14 @@ async function performCheckin(
     payload: { slotId },
   });
   expect(bookRes.statusCode).toBe(201);
-  const { qrToken } = bookRes.json() as { qrToken: string };
+  const booking = bookRes.json() as { id: string };
+  const pass = await generatePass(app, userToken, booking.id);
 
   const checkIn = await app.inject({
     method: 'POST',
     url: '/bookings/check-in',
     headers: { authorization: `Bearer ${partnerToken}` },
-    payload: { qrToken },
+    payload: { payload: pass.payload, signature: pass.signature },
   });
   expect(checkIn.statusCode).toBe(200);
   return checkIn.json() as { newBadges: { name: string }[] };

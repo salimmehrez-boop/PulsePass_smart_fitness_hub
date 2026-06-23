@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { buildApp } from '../src/app.js';
 import type { FastifyInstance } from 'fastify';
 import bcrypt from 'bcryptjs';
+import { generatePass } from './helpers.js';
 
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@pulsepass.app`;
@@ -106,7 +107,7 @@ describe('Booking routes', () => {
     const booking = bookingResponse.json();
     expect(booking.status).toBe('CONFIRMED');
     expect(booking.creditsDeducted).toBe(5);
-    expect(booking.qrToken).toBeTruthy();
+    expect(booking.id).toBeTruthy();
     expect(booking.slot.id).toBe(slot.id);
 
     const walletResponse = await app.inject({
@@ -289,17 +290,19 @@ describe('Booking routes', () => {
     });
 
     expect(bookingResponse.statusCode).toBe(201);
-    const { qrToken } = bookingResponse.json();
+    const booking = bookingResponse.json() as { id: string };
 
     const partnerEmail = uniqueEmail('checkin-partner');
     await createUserWithRole(app, partnerEmail, 'PARTNER');
     const { accessToken: partnerToken } = await loginUser(app, partnerEmail);
 
+    const pass = await generatePass(app, userToken, booking.id);
+
     const checkInResponse = await app.inject({
       method: 'POST',
       url: '/bookings/check-in',
       headers: { authorization: `Bearer ${partnerToken}` },
-      payload: { qrToken },
+      payload: { payload: pass.payload, signature: pass.signature },
     });
 
     expect(checkInResponse.statusCode).toBe(200);
@@ -322,7 +325,7 @@ describe('Booking routes', () => {
       method: 'POST',
       url: '/bookings/check-in',
       headers: { authorization: `Bearer ${userToken}` },
-      payload: { qrToken: 'some-token' },
+      payload: { payload: 'some-token', signature: 'invalid-signature' },
     });
 
     expect(response.statusCode).toBe(403);
@@ -361,24 +364,26 @@ describe('Booking routes', () => {
       payload: { slotId: facility.slots[0].id },
     });
 
-    const { qrToken } = bookingResponse.json();
+    const booking = bookingResponse.json() as { id: string };
 
     const partnerEmail = uniqueEmail('checkin-dup-partner');
     await createUserWithRole(app, partnerEmail, 'PARTNER');
     const { accessToken: partnerToken } = await loginUser(app, partnerEmail);
 
+    const pass = await generatePass(app, userToken, booking.id);
+
     await app.inject({
       method: 'POST',
       url: '/bookings/check-in',
       headers: { authorization: `Bearer ${partnerToken}` },
-      payload: { qrToken },
+      payload: { payload: pass.payload, signature: pass.signature },
     });
 
     const duplicateResponse = await app.inject({
       method: 'POST',
       url: '/bookings/check-in',
       headers: { authorization: `Bearer ${partnerToken}` },
-      payload: { qrToken },
+      payload: { payload: pass.payload, signature: pass.signature },
     });
 
     expect(duplicateResponse.statusCode).toBe(400);

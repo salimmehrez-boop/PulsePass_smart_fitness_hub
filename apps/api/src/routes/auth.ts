@@ -26,8 +26,19 @@ const verifyEmailSchema = z.object({
   token: z.string().min(1),
 });
 
+const isTest = process.env.NODE_ENV === 'test';
+
+function strictRateLimit(app: FastifyInstance) {
+  return isTest
+    ? undefined
+    : app.rateLimit({
+        max: 10,
+        timeWindow: '1 minute',
+      });
+}
+
 export async function authRoutes(app: FastifyInstance) {
-  app.post('/register', async (request, reply) => {
+  app.post('/register', { preHandler: strictRateLimit(app) }, async (request, reply) => {
     const result = registerSchema.safeParse(request.body);
     if (!result.success) {
       return reply.status(400).send({ error: result.error.flatten() });
@@ -42,7 +53,7 @@ export async function authRoutes(app: FastifyInstance) {
     }
   });
 
-  app.post('/login', async (request, reply) => {
+  app.post('/login', { preHandler: strictRateLimit(app) }, async (request, reply) => {
     const result = loginSchema.safeParse(request.body);
     if (!result.success) {
       return reply.status(400).send({ error: result.error.flatten() });
@@ -122,7 +133,7 @@ export async function authRoutes(app: FastifyInstance) {
     email: z.string().email(),
   });
 
-  app.post('/forgot-password', async (request, reply) => {
+  app.post('/forgot-password', { preHandler: strictRateLimit(app) }, async (request, reply) => {
     const result = forgotPasswordSchema.safeParse(request.body);
     if (!result.success) {
       return reply.status(400).send({ error: result.error.flatten() });
@@ -137,7 +148,7 @@ export async function authRoutes(app: FastifyInstance) {
     password: z.string().min(8).regex(/[A-Z]/).regex(/[0-9]/),
   });
 
-  app.post('/reset-password', async (request, reply) => {
+  app.post('/reset-password', { preHandler: strictRateLimit(app) }, async (request, reply) => {
     const result = resetPasswordSchema.safeParse(request.body);
     if (!result.success) {
       return reply.status(400).send({ error: result.error.flatten() });

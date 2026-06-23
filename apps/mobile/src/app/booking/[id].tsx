@@ -128,16 +128,16 @@ export default function BookingScreen() {
           </Typography>
         </Card>
 
-        <Card style={styles.qrCard}>
-          <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-            Présente ce QR token à l'entrée
-          </Typography>
-          <Typography variant="body" style={styles.qrToken}>
-            {booking.qrToken}
-          </Typography>
-        </Card>
+        <Button
+          title="Afficher mon pass d'accès"
+          onPress={() => router.push(`/access-pass/${booking.id}`)}
+        />
 
-        <Button title="Retour à l'accueil" onPress={() => router.replace('/(tabs)')} />
+        <Button
+          title="Retour à l'accueil"
+          onPress={() => router.replace('/(tabs)')}
+          variant="ghost"
+        />
       </ScrollView>
     );
   }
@@ -244,10 +244,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  qrCard: {
-    gap: kineticTokens.spacing.sm,
-    alignItems: 'center',
-  },
   buddyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -257,9 +253,5 @@ const styles = StyleSheet.create({
   buddyText: {
     flex: 1,
     gap: kineticTokens.spacing.xs,
-  },
-  qrToken: {
-    fontFamily: kineticTokens.typography.label.fontFamily,
-    textAlign: 'center',
   },
 });

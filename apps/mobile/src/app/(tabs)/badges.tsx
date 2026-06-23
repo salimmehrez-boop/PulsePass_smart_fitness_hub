@@ -1,4 +1,11 @@
-import { View, StyleSheet, ScrollView, ActivityIndicator, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
 import { useEffect, useState } from 'react';
 import { getBadges, type Badge, type BadgeCriteriaType } from '../../lib/auth';
@@ -29,26 +36,42 @@ function BadgeCard({ badge }: { badge: Badge }) {
 
   return (
     <Card
-      style={badge.earned ? styles.badgeCard : ({ ...styles.badgeCard, ...styles.badgeCardLocked } as ViewStyle)}
+      style={
+        badge.earned
+          ? styles.badgeCard
+          : ({ ...styles.badgeCard, ...styles.badgeCardLocked } as ViewStyle)
+      }
     >
       <View style={styles.badgeHeader}>
         <Typography
           variant="headline"
-          style={badge.earned ? styles.badgeIcon : ({ ...styles.badgeIcon, ...styles.lockedIcon } as TextStyle)}
+          style={
+            badge.earned
+              ? styles.badgeIcon
+              : ({ ...styles.badgeIcon, ...styles.lockedIcon } as TextStyle)
+          }
         >
           {badge.earned ? icon : '🔒'}
         </Typography>
         <View style={styles.badgeTitleBlock}>
           <Typography
             variant="title"
-            color={badge.earned ? kineticTokens.colors['on-surface'] : kineticTokens.colors['on-surface-variant']}
+            color={
+              badge.earned
+                ? kineticTokens.colors['on-surface']
+                : kineticTokens.colors['on-surface-variant']
+            }
           >
             {badge.name}
           </Typography>
           {badge.creditReward > 0 && (
             <Typography
               variant="label"
-              color={badge.earned ? kineticTokens.colors.primary : kineticTokens.colors['on-surface-variant']}
+              color={
+                badge.earned
+                  ? kineticTokens.colors.primary
+                  : kineticTokens.colors['on-surface-variant']
+              }
             >
               +{badge.creditReward} crédits
             </Typography>
@@ -67,10 +90,7 @@ function BadgeCard({ badge }: { badge: Badge }) {
         {badge.description}
       </Typography>
 
-      <Typography
-        variant="label"
-        color={kineticTokens.colors['on-surface-variant']}
-      >
+      <Typography variant="label" color={kineticTokens.colors['on-surface-variant']}>
         Objectif : {criteriaLabel}
       </Typography>
 

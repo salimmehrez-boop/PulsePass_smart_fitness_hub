@@ -1,11 +1,5 @@
 import { useCallback, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
 import { getTransactions, type Transaction } from '../lib/auth';
@@ -160,10 +154,7 @@ export default function WalletHistoryScreen() {
       </Card>
 
       {loading ? (
-        <ActivityIndicator
-          color={kineticTokens.colors.primary}
-          style={styles.loader}
-        />
+        <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
       ) : (
         <FlatList
           data={transactions}

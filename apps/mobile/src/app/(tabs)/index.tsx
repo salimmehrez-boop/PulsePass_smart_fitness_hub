@@ -76,9 +76,15 @@ export default function HomeScreen() {
 
   useEffect(() => {
     Promise.all([
-      getWallet().then(w => setBalance(w.balance)).catch(() => {}),
-      getBookings().then(setBookings).catch(() => {}),
-      getBadges().then(setBadges).catch(() => {}),
+      getWallet()
+        .then(w => setBalance(w.balance))
+        .catch(() => {}),
+      getBookings()
+        .then(setBookings)
+        .catch(() => {}),
+      getBadges()
+        .then(setBadges)
+        .catch(() => {}),
     ]).finally(() => setLoading(false));
   }, [setBalance]);
 

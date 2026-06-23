@@ -38,9 +38,7 @@ function getIsoWeekKey(date: Date): string {
   const week1 = new Date(d.getFullYear(), 0, 4);
   const weekNum =
     1 +
-    Math.round(
-      ((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7
-    );
+    Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
   return `${d.getFullYear()}-${weekNum}`;
 }
 
@@ -68,9 +66,7 @@ export function createBadgeService(prisma: PrismaClient): BadgeService {
         select: { checkedInAt: true },
       });
 
-      const weeksWithActivity = new Set(
-        bookings.map(b => getIsoWeekKey(b.checkedInAt!))
-      );
+      const weeksWithActivity = new Set(bookings.map(b => getIsoWeekKey(b.checkedInAt!)));
 
       const now = new Date();
       for (let i = 0; i < criteria.value; i++) {

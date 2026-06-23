@@ -1,11 +1,42 @@
 import type { PrismaClient, BookingStatus, TimeSlotStatus } from '@prisma/client';
 import crypto from 'crypto';
 
+const QR_TTL_SECONDS = 15;
+
+const qrSecret = process.env.QR_SECRET ?? '';
+
+function signQrPayload(payload: string): string {
+  return crypto.createHmac('sha256', qrSecret).update(payload).digest('hex');
+}
+
+function parsePayload(payload: string): { bookingId: string; expiresAt: number; nonce: string } {
+  const parts = payload.split(':');
+  if (parts.length !== 3) {
+    throw new BookingError('Format du pass invalide.');
+  }
+  const [bookingId, expiresAtStr, nonce] = parts;
+  if (!bookingId || !expiresAtStr || !nonce) {
+    throw new BookingError('Format du pass invalide.');
+  }
+  return { bookingId, expiresAt: Number(expiresAtStr), nonce };
+}
+
+function verifyQrPayload(payload: string, signature: string): void {
+  const expected = signQrPayload(payload);
+  const expectedBuf = Buffer.from(expected, 'hex');
+  const providedBuf = Buffer.from(signature, 'hex');
+  if (
+    expectedBuf.length !== providedBuf.length ||
+    !crypto.timingSafeEqual(expectedBuf, providedBuf)
+  ) {
+    throw new BookingError('Signature du pass invalide.');
+  }
+}
+
 export interface BookingResponse {
   id: string;
   status: BookingStatus;
   creditsDeducted: number;
-  qrToken: string;
   createdAt: string;
   slot: {
     id: string;
@@ -16,6 +47,9 @@ export interface BookingResponse {
       id: string;
       name: string;
       address: string;
+      latitude: number;
+      longitude: number;
+      geofencingRadius: number;
     };
   };
 }
@@ -24,7 +58,6 @@ export interface BookingListItem {
   id: string;
   status: BookingStatus;
   creditsDeducted: number;
-  qrToken: string;
   checkedInAt: string | null;
   createdAt: string;
   slot: {
@@ -36,6 +69,9 @@ export interface BookingListItem {
       id: string;
       name: string;
       address: string;
+      latitude: number;
+      longitude: number;
+      geofencingRadius: number;
     };
   };
 }
@@ -51,11 +87,23 @@ export interface BookingCheckInResponse {
   checkedInAt: string;
 }
 
+export interface AccessPass {
+  payload: string;
+  signature: string;
+  expiresAt: string;
+}
+
+export interface CheckInInput {
+  payload: string;
+  signature: string;
+}
+
 export interface BookingService {
   createBooking(userId: string, input: BookingInput): Promise<BookingResponse>;
   listBookings(userId: string): Promise<BookingListItem[]>;
   cancelBooking(userId: string, bookingId: string): Promise<{ creditsRefunded: number }>;
-  checkIn(qrToken: string): Promise<BookingCheckInResponse>;
+  generateAccessPass(userId: string, bookingId: string): Promise<AccessPass>;
+  checkIn(input: CheckInInput): Promise<BookingCheckInResponse>;
 }
 
 export function createBookingService(prisma: PrismaClient): BookingService {
@@ -130,6 +178,9 @@ export function createBookingService(prisma: PrismaClient): BookingService {
                     id: true,
                     name: true,
                     address: true,
+                    latitude: true,
+                    longitude: true,
+                    geofencingRadius: true,
                   },
                 },
               },
@@ -144,7 +195,6 @@ export function createBookingService(prisma: PrismaClient): BookingService {
         id: booking.booking.id,
         status: booking.booking.status,
         creditsDeducted: booking.booking.creditsDeducted,
-        qrToken: booking.booking.qrToken ?? '',
         createdAt: booking.booking.createdAt.toISOString(),
         slot: {
           id: booking.booking.slot.id,
@@ -168,6 +218,9 @@ export function createBookingService(prisma: PrismaClient): BookingService {
                   id: true,
                   name: true,
                   address: true,
+                  latitude: true,
+                  longitude: true,
+                  geofencingRadius: true,
                 },
               },
             },
@@ -179,7 +232,6 @@ export function createBookingService(prisma: PrismaClient): BookingService {
         id: b.id,
         status: b.status,
         creditsDeducted: b.creditsDeducted,
-        qrToken: b.qrToken ?? '',
         checkedInAt: b.checkedInAt?.toISOString() ?? null,
         createdAt: b.createdAt.toISOString(),
         slot: {
@@ -212,11 +264,11 @@ export function createBookingService(prisma: PrismaClient): BookingService {
         }
 
         if (booking.status === 'CHECKED_IN') {
-          throw new BookingError('Impossible d\'annuler après le check-in.');
+          throw new BookingError("Impossible d'annuler après le check-in.");
         }
 
         if (new Date(booking.slot.startAt) <= new Date()) {
-          throw new BookingError('Impossible d\'annuler un créneau déjà commencé.');
+          throw new BookingError("Impossible d'annuler un créneau déjà commencé.");
         }
 
         await tx.booking.update({
@@ -253,10 +305,48 @@ export function createBookingService(prisma: PrismaClient): BookingService {
       });
     },
 
-    async checkIn(qrToken) {
+    async generateAccessPass(userId, bookingId) {
+      const booking = await prisma.booking.findUnique({
+        where: { id: bookingId },
+        include: { slot: true },
+      });
+
+      if (!booking || booking.userId !== userId) {
+        throw new BookingError('Réservation introuvable.');
+      }
+
+      if (booking.status === 'CANCELLED') {
+        throw new BookingError('Cette réservation est annulée.');
+      }
+
+      if (booking.status === 'CHECKED_IN') {
+        throw new BookingError('Cette réservation est déjà validée.');
+      }
+
+      if (booking.slot.status === 'CANCELLED') {
+        throw new BookingError('Le créneau est annulé.');
+      }
+
+      const now = Date.now();
+      const expiresAt = now + QR_TTL_SECONDS * 1000;
+      const nonce = crypto.randomBytes(8).toString('hex');
+      const payload = `${booking.id}:${expiresAt}:${nonce}`;
+      const signature = signQrPayload(payload);
+
+      return { payload, signature, expiresAt: new Date(expiresAt).toISOString() };
+    },
+
+    async checkIn(input) {
+      const { bookingId, expiresAt } = parsePayload(input.payload);
+      verifyQrPayload(input.payload, input.signature);
+
+      if (Date.now() > expiresAt) {
+        throw new BookingError('Ce pass a expiré.');
+      }
+
       const booking = await prisma.$transaction(async tx => {
-        const existing = await tx.booking.findFirst({
-          where: { qrToken },
+        const existing = await tx.booking.findUnique({
+          where: { id: bookingId },
           include: { slot: true },
         });
 

@@ -8,10 +8,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import MapView, { Marker, Callout, type Region } from 'react-native-maps';
 import * as Location from 'expo-location';
+import { MapView, Marker, Callout, type Region, type MapViewRef } from '../../components/MapView';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
-import { getFacilities, type Facility, type FacilityActivityType } from '../../lib/auth';
+import { type Facility, type FacilityActivityType } from '../../lib/auth';
+import { syncFacilities } from '../../lib/offlineApi';
 
 const ACTIVITIES: { value: FacilityActivityType; label: string }[] = [
   { value: 'YOGA', label: 'Yoga' },
@@ -36,7 +37,7 @@ type ViewMode = 'list' | 'map';
 
 export default function ExploreScreen() {
   const router = useRouter();
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<MapViewRef>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [activity, setActivity] = useState<FacilityActivityType | null>(null);
@@ -50,7 +51,7 @@ export default function ExploreScreen() {
     setError(null);
 
     try {
-      const data = await getFacilities({
+      const data = await syncFacilities({
         activity: activity ?? undefined,
         maxCredits: maxCredits ? Number(maxCredits) : undefined,
         lat: userLocation?.lat ?? PARIS.latitude,
@@ -59,8 +60,8 @@ export default function ExploreScreen() {
         limit: 30,
       });
       setFacilities(data);
-    } catch {
-      setError('Impossible de charger les salles.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossible de charger les salles.');
     } finally {
       setIsLoading(false);
     }
@@ -197,10 +198,7 @@ export default function ExploreScreen() {
       {viewMode === 'list' ? (
         <ScrollView contentContainerStyle={styles.listContent}>
           {isLoading && (
-            <ActivityIndicator
-              color={kineticTokens.colors.primary}
-              style={styles.loader}
-            />
+            <ActivityIndicator color={kineticTokens.colors.primary} style={styles.loader} />
           )}
           {error && (
             <Typography variant="caption" color={kineticTokens.colors.error}>
@@ -223,13 +221,9 @@ export default function ExploreScreen() {
                     </Typography>
                   </View>
                   <Typography variant="body">
-                    {facility.activities.join(' • ')} •{' '}
-                    {facility.distanceKm?.toFixed(1) ?? '-'} km
+                    {facility.activities.join(' • ')} • {facility.distanceKm?.toFixed(1) ?? '-'} km
                   </Typography>
-                  <Typography
-                    variant="caption"
-                    color={kineticTokens.colors['on-surface-variant']}
-                  >
+                  <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
                     {facility.address}
                   </Typography>
                 </Card>

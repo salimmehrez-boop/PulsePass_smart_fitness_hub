@@ -5,6 +5,7 @@ import { Button, Typography, Card, kineticTokens } from '@pulsepass/ui';
 import { login } from '../../lib/auth';
 import { useAuthStore } from '../../stores/auth';
 import { api } from '../../lib/api';
+import { SocialLoginButtons } from '../../components/SocialLoginButtons';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -14,23 +15,47 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  async function finishAuth(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
+    const user = (await api.get('/users/me')) as {
+      id: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      role: string;
+    };
+    loginSuccess(tokens, user);
+    router.replace('/(tabs)');
+  }
+
   async function handleLogin() {
     setError(null);
     setIsLoading(true);
 
     try {
       const tokens = await login({ email, password });
-      const user = (await api.get('/users/me')) as {
-        id: string;
-        email: string;
-        firstName: string | null;
-        lastName: string | null;
-        role: string;
-      };
-      loginSuccess(tokens, user);
-      router.replace('/(tabs)');
+      await finishAuth(tokens);
     } catch {
       setError('Email ou mot de passe invalide.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleSocialSuccess(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
+    setError(null);
+    setIsLoading(true);
+    try {
+      await finishAuth(tokens);
+    } catch {
+      setError('Impossible de finaliser la connexion sociale.');
     } finally {
       setIsLoading(false);
     }
@@ -79,6 +104,8 @@ export default function LoginScreen() {
             disabled={!email || !password}
           />
         </Card>
+
+        <SocialLoginButtons onSuccess={handleSocialSuccess} onError={setError} />
 
         <Button title="Créer un compte" onPress={() => router.push('/register')} variant="ghost" />
         <Button

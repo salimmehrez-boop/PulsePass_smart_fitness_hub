@@ -22,6 +22,8 @@ export async function messageRoutes(app: FastifyInstance) {
         result.data.receiverId,
         result.data.content
       );
+      // Push to receiver's personal room in real-time
+      app.io.to(result.data.receiverId).emit('message:new', message);
       return reply.status(201).send(message);
     } catch (error) {
       if (error instanceof MessageError) {

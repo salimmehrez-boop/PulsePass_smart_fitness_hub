@@ -3,10 +3,15 @@ import { kineticTokens } from '@pulsepass/ui';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import * as Notifications from 'expo-notifications';
 import { useAuthStore } from '../stores/auth';
 import { useAuthInit } from '../hooks/useAuthInit';
+import { useHealthSync } from '../hooks/useHealthSync';
 import { requestNotificationPermissions } from '../lib/notifications';
+import { setupGeofenceNotificationCategory, startGeofencing } from '../lib/geofencing';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { registerBackgroundHealthSync, unregisterBackgroundHealthSync } from '../lib/backgroundSync';
 
 const queryClient = new QueryClient();
 
@@ -29,6 +34,18 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, isLoading, segments, router]);
 
+  useHealthSync();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      setupGeofenceNotificationCategory().catch(() => {});
+      startGeofencing().catch(() => {});
+      registerBackgroundHealthSync().catch(() => {});
+    } else {
+      unregisterBackgroundHealthSync().catch(() => {});
+    }
+  }, [isAuthenticated]);
+
   if (isLoading) {
     return null;
   }
@@ -37,14 +54,35 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+  const router = useRouter();
+  const responseListener = useRef<Notifications.Subscription | null>(null);
+
   useEffect(() => {
     requestNotificationPermissions().catch(() => {});
-  }, []);
+    setupGeofenceNotificationCategory().catch(() => {});
+
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+      const data = response.notification.request.content.data as
+        | { bookingId?: string; screen?: string }
+        | undefined;
+
+      if (data?.screen === 'access-pass' && data.bookingId) {
+        router.push(`/access-pass/${data.bookingId}`);
+      }
+    });
+
+    return () => {
+      if (responseListener.current) {
+        Notifications.removeNotificationSubscription(responseListener.current);
+      }
+    };
+  }, [router]);
 
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthGuard>
+          <OfflineBanner />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="login" options={{ title: 'Connexion' }} />
             <Stack.Screen name="register" options={{ title: 'Inscription' }} />
@@ -60,14 +98,45 @@ export default function RootLayout() {
             <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
             <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
             <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
+            <Stack.Screen name="access-pass/[id]" options={{ title: "Pass d'accès" }} />
             <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
+            <Stack.Screen name="partner/dashboard" options={{ title: 'Dashboard partenaire' }} />
+            <Stack.Screen name="partner/slots" options={{ title: 'Créneaux partenaire' }} />
+            <Stack.Screen name="partner/check-ins" options={{ title: 'Check-ins partenaire' }} />
+            <Stack.Screen name="partner/payouts" options={{ title: 'Versements partenaire' }} />
+            <Stack.Screen name="partner/facilities" options={{ title: 'Paramètres salles' }} />
             <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
             <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
+            <Stack.Screen
+              name="wearables"
+              options={{
+                title: 'Appareils connectés',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
             <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
             <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
             <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
-            <Stack.Screen name="wallet-history" options={{ title: 'Mon wallet', headerShown: true, headerStyle: { backgroundColor: kineticTokens.colors.background }, headerTintColor: kineticTokens.colors['on-surface'] }} />
-            <Stack.Screen name="my-bookings" options={{ title: 'Mes réservations', headerShown: true, headerStyle: { backgroundColor: kineticTokens.colors.background }, headerTintColor: kineticTokens.colors['on-surface'] }} />
+            <Stack.Screen
+              name="wallet-history"
+              options={{
+                title: 'Mon wallet',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
+            <Stack.Screen
+              name="my-bookings"
+              options={{
+                title: 'Mes réservations',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
             <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>

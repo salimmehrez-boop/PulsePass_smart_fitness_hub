@@ -1,11 +1,15 @@
 import fastify from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
+import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import { Redis } from 'ioredis';
 import { prismaPlugin } from './plugins/prisma.js';
+import { loadJwtKeys } from './lib/jwtKeys.js';
 import { authPlugin } from './plugins/auth.js';
 import { fitnessProfilePlugin } from './plugins/fitnessProfile.js';
+import { wearablePlugin } from './plugins/wearable.js';
 import { walletPlugin } from './plugins/wallet.js';
 import { facilityPlugin } from './plugins/facility.js';
 import { bookingPlugin } from './plugins/booking.js';
@@ -13,17 +17,25 @@ import { badgePlugin } from './plugins/badge.js';
 import { notificationPlugin } from './plugins/notification.js';
 import { buddyPlugin } from './plugins/buddy.js';
 import { messagePlugin } from './plugins/message.js';
+import { partnerPlugin } from './plugins/partner.js';
+import { chatPlugin } from './plugins/chat.js';
+import { moderationPlugin } from './plugins/moderation.js';
+import { queuePlugin } from './plugins/queue.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
+import { oauthRoutes } from './routes/oauth.js';
 import { userRoutes } from './routes/users.js';
 import { fitnessProfileRoutes } from './routes/fitnessProfile.js';
+import { wearableRoutes } from './routes/wearable.js';
 import { walletRoutes } from './routes/wallet.js';
 import { facilityRoutes } from './routes/facility.js';
 import { bookingRoutes } from './routes/booking.js';
 import { badgeRoutes } from './routes/badge.js';
 import { buddyRoutes } from './routes/buddy.js';
 import { messageRoutes } from './routes/message.js';
+import { partnerRoutes } from './routes/partner.js';
 import { adminRoutes } from './routes/admin.js';
+import { moderationRoutes } from './routes/moderation.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -37,9 +49,33 @@ export async function buildApp() {
     credentials: true,
   });
 
+  const jwtKeys = loadJwtKeys();
+
   await app.register(jwt, {
-    secret: process.env.JWT_SECRET ?? 'change-me-in-production',
+    secret: {
+      private: jwtKeys.privateKey,
+      public: jwtKeys.publicKey,
+    },
+    sign: {
+      algorithm: 'RS256',
+      expiresIn: '15m',
+    },
+    verify: {
+      algorithms: ['RS256'],
+    },
   });
+
+  if (process.env.NODE_ENV !== 'test') {
+    const redisClient = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : undefined;
+
+    await app.register(rateLimit, {
+      max: 100,
+      timeWindow: '1 minute',
+      redis: redisClient,
+      keyGenerator: req => (req.headers['x-forwarded-for'] as string) ?? req.ip,
+      skipOnError: true,
+    });
+  }
 
   await app.register(swagger, {
     openapi: {
@@ -58,6 +94,7 @@ export async function buildApp() {
   await app.register(prismaPlugin);
   await app.register(authPlugin);
   await app.register(fitnessProfilePlugin);
+  await app.register(wearablePlugin);
   await app.register(walletPlugin);
   await app.register(facilityPlugin);
   await app.register(bookingPlugin);
@@ -65,6 +102,10 @@ export async function buildApp() {
   await app.register(notificationPlugin);
   await app.register(buddyPlugin);
   await app.register(messagePlugin);
+  await app.register(partnerPlugin);
+  await app.register(moderationPlugin);
+  await app.register(queuePlugin);
+  await app.register(chatPlugin);
 
   app.setErrorHandler((error, _request, reply) => {
     const err = error as Error & { statusCode?: number; code?: string };
@@ -77,15 +118,19 @@ export async function buildApp() {
 
   await app.register(healthRoutes, { prefix: '/health' });
   await app.register(authRoutes, { prefix: '/auth' });
+  await app.register(oauthRoutes, { prefix: '/auth/oauth' });
   await app.register(userRoutes, { prefix: '/users' });
   await app.register(fitnessProfileRoutes, { prefix: '/fitness-profile' });
+  await app.register(wearableRoutes, { prefix: '/wearables' });
   await app.register(walletRoutes, { prefix: '/wallet' });
   await app.register(facilityRoutes, { prefix: '/facilities' });
   await app.register(bookingRoutes, { prefix: '/bookings' });
   await app.register(badgeRoutes, { prefix: '/badges' });
   await app.register(buddyRoutes, { prefix: '/buddy-sessions' });
   await app.register(messageRoutes, { prefix: '/messages' });
+  await app.register(partnerRoutes, { prefix: '/partner' });
   await app.register(adminRoutes, { prefix: '/admin' });
+  await app.register(moderationRoutes, { prefix: '/users' });
 
   return app;
 }

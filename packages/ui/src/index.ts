@@ -1,8 +1,12 @@
 export { Button } from './components/Button';
 export { Card } from './components/Card';
+export { Icon } from './components/Icon';
+export { Input } from './components/Input';
 export { Typography } from './components/Typography';
 export { kineticTokens } from './theme/tokens';
 export type { ButtonProps, ButtonVariant } from './components/Button';
 export type { CardProps } from './components/Card';
+export type { IconProps, IconName } from './components/Icon';
+export type { InputProps } from './components/Input';
 export type { TypographyProps, TypographyVariant } from './components/Typography';
 export type { KineticTokens } from './theme/tokens';

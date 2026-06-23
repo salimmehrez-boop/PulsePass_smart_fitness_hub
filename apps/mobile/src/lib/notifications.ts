@@ -69,9 +69,7 @@ export async function getExpoPushToken(): Promise<string | null> {
     const projectId =
       (extra?.eas as Record<string, string> | undefined)?.projectId ??
       Constants.easConfig?.projectId;
-    const token = await Notifications.getExpoPushTokenAsync(
-      projectId ? { projectId } : undefined
-    );
+    const token = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
     return token.data;
   } catch {
     return null;

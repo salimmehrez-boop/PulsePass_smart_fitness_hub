@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
-import { getBuddySessions, type BuddySession } from '../lib/auth';
+import { getBuddySessions, blockUser, reportUser, type BuddySession, type ReportReason } from '../lib/auth';
 
 const ACTIVITY_LABELS: Record<string, string> = {
   YOGA: 'Yoga',
@@ -19,7 +19,11 @@ const ACTIVITY_LABELS: Record<string, string> = {
 function formatSlot(startAt: string, endAt: string): string {
   const start = new Date(startAt);
   const end = new Date(endAt);
-  const day = start.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const day = start.toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
   const time = `${start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} – ${end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
   return `${day}, ${time}`;
 }
@@ -45,6 +49,69 @@ export default function BuddySessionsScreen() {
     router.push({ pathname: '/messages/[id]', params: { id: otherUserId } });
   }
 
+  function handleLongPress(session: BuddySession) {
+    const userName = session.user.firstName ?? 'cet utilisateur';
+    Alert.alert(userName, 'Que souhaitez-vous faire ?', [
+      { text: 'Contacter', onPress: () => handleContact(session.user.id) },
+      {
+        text: 'Signaler',
+        onPress: () => handleReport(session.user.id, userName),
+      },
+      {
+        text: 'Bloquer',
+        style: 'destructive',
+        onPress: () => handleBlock(session),
+      },
+      { text: 'Annuler', style: 'cancel' },
+    ]);
+  }
+
+  function handleReport(userId: string, userName: string) {
+    const REASONS: { label: string; value: ReportReason }[] = [
+      { label: 'Spam', value: 'SPAM' },
+      { label: 'Harcèlement', value: 'HARASSMENT' },
+      { label: 'Contenu inapproprié', value: 'INAPPROPRIATE_CONTENT' },
+      { label: 'Faux profil', value: 'FAKE_PROFILE' },
+      { label: 'Autre', value: 'OTHER' },
+    ];
+
+    Alert.alert(
+      `Signaler ${userName}`,
+      'Choisissez la raison du signalement :',
+      [
+        ...REASONS.map(r => ({
+          text: r.label,
+          onPress: () =>
+            reportUser(userId, r.value)
+              .then(() =>
+                Alert.alert('Signalement envoyé', 'Notre équipe examinera votre signalement.')
+              )
+              .catch(() => Alert.alert('Erreur', 'Impossible d\'envoyer le signalement.')),
+        })),
+        { text: 'Annuler', style: 'cancel' },
+      ]
+    );
+  }
+
+  function handleBlock(session: BuddySession) {
+    const userName = session.user.firstName ?? 'cet utilisateur';
+    Alert.alert(
+      `Bloquer ${userName} ?`,
+      'Vous ne verrez plus ses sessions buddy ni ses messages.',
+      [
+        {
+          text: 'Bloquer',
+          style: 'destructive',
+          onPress: () =>
+            blockUser(session.user.id)
+              .then(() => setSessions(prev => prev.filter(s => s.id !== session.id)))
+              .catch(() => Alert.alert('Erreur', 'Impossible de bloquer cet utilisateur.')),
+        },
+        { text: 'Annuler', style: 'cancel' },
+      ]
+    );
+  }
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Typography variant="headline">Buddies disponibles</Typography>
@@ -68,6 +135,8 @@ export default function BuddySessionsScreen() {
           <TouchableOpacity
             key={session.id}
             onPress={() => handleContact(session.user.id)}
+            onLongPress={() => handleLongPress(session)}
+            delayLongPress={400}
             activeOpacity={0.85}
           >
             <Card style={styles.card}>

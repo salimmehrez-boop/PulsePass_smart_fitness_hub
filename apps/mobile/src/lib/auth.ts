@@ -246,7 +246,6 @@ export interface Booking {
   id: string;
   status: string;
   creditsDeducted: number;
-  qrToken: string;
   createdAt: string;
   checkedInAt?: string | null;
   slot: TimeSlot & {
@@ -254,6 +253,9 @@ export interface Booking {
       id: string;
       name: string;
       address: string;
+      latitude?: number;
+      longitude?: number;
+      geofencingRadius?: number;
     };
   };
 }
@@ -272,6 +274,16 @@ export async function getBookings(): Promise<Booking[]> {
 
 export async function cancelBooking(bookingId: string): Promise<{ creditsRefunded: number }> {
   return (await api.patch(`/bookings/${bookingId}/cancel`, {})) as { creditsRefunded: number };
+}
+
+export interface AccessPass {
+  payload: string;
+  signature: string;
+  expiresAt: string;
+}
+
+export async function generateAccessPass(bookingId: string): Promise<AccessPass> {
+  return (await api.get(`/bookings/${bookingId}/pass`)) as AccessPass;
 }
 
 export type BadgeCriteriaType = 'CHECKIN_COUNT' | 'ACTIVITY_VARIETY' | 'WEEK_STREAK';
@@ -361,6 +373,31 @@ export async function getBuddySessionStatus(bookingId: string): Promise<{ isOpen
   return (await api.get(`/buddy-sessions/${bookingId}/status`)) as { isOpen: boolean };
 }
 
+// ─── Modération ───────────────────────────────────────────────────────────────
+
+export type ReportReason =
+  | 'SPAM'
+  | 'HARASSMENT'
+  | 'INAPPROPRIATE_CONTENT'
+  | 'FAKE_PROFILE'
+  | 'OTHER';
+
+export async function blockUser(userId: string): Promise<void> {
+  await api.post(`/users/${userId}/block`);
+}
+
+export async function unblockUser(userId: string): Promise<void> {
+  await api.delete(`/users/${userId}/block`);
+}
+
+export async function reportUser(
+  userId: string,
+  reason: ReportReason,
+  details?: string
+): Promise<void> {
+  await api.post(`/users/${userId}/report`, { reason, details });
+}
+
 // ─── Messagerie ───────────────────────────────────────────────────────────────
 
 export interface Message {
@@ -390,4 +427,178 @@ export async function getConversation(otherUserId: string): Promise<Message[]> {
 
 export async function sendMessage(receiverId: string, content: string): Promise<Message> {
   return (await api.post('/messages', { receiverId, content })) as Message;
+}
+
+// ─── Partner space ────────────────────────────────────────────────────────────
+
+export interface PartnerDashboardMetric {
+  facilityId: string;
+  facilityName: string;
+  revenueCredits: number;
+  checkedInBookings: number;
+  totalBookings: number;
+  fillRate: number;
+  noShows: number;
+  activeMembers: number;
+  upcomingSlots: number;
+}
+
+export interface PartnerDashboard {
+  periodStart: string;
+  periodEnd: string;
+  metrics: PartnerDashboardMetric[];
+}
+
+export interface PartnerSlot {
+  id: string;
+  facilityId: string;
+  facilityName: string;
+  activityType: FacilityActivityType;
+  startAt: string;
+  endAt: string;
+  capacity: number;
+  currentBookings: number;
+  creditCost: number;
+  status: 'OPEN' | 'FULL' | 'CANCELLED';
+}
+
+export interface PartnerCheckIn {
+  id: string;
+  user: { id: string; firstName: string | null; lastName: string | null; email: string };
+  facility: { id: string; name: string };
+  activityType: FacilityActivityType;
+  checkedInAt: string;
+  creditsDeducted: number;
+}
+
+export interface PartnerPayout {
+  facilityId: string;
+  facilityName: string;
+  totalCredits: number;
+  checkedInBookings: number;
+}
+
+export interface PartnerFacility {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string;
+  amenities: string[];
+  openingHours: Record<string, unknown>;
+  geofencingRadius: number;
+}
+
+export interface PartnerFacilityUpdateInput {
+  name?: string;
+  description?: string;
+  address?: string;
+  amenities?: string[];
+  openingHours?: Record<string, unknown>;
+  geofencingRadius?: number;
+}
+
+export interface PartnerSlotInput {
+  facilityId: string;
+  activityType: FacilityActivityType;
+  startAt: string;
+  endAt: string;
+  capacity: number;
+  creditCost: number;
+}
+
+export interface PartnerSlotUpdateInput {
+  activityType?: FacilityActivityType;
+  startAt?: string;
+  endAt?: string;
+  capacity?: number;
+  creditCost?: number;
+  status?: 'OPEN' | 'FULL';
+}
+
+export async function getPartnerDashboard(): Promise<PartnerDashboard> {
+  return (await api.get('/partner/dashboard')) as PartnerDashboard;
+}
+
+export async function getPartnerSlots(facilityId?: string): Promise<PartnerSlot[]> {
+  const params = facilityId ? `?facilityId=${facilityId}` : '';
+  return (await api.get(`/partner/slots${params}`)) as PartnerSlot[];
+}
+
+export async function createPartnerSlot(input: PartnerSlotInput): Promise<PartnerSlot> {
+  return (await api.post('/partner/slots', input)) as PartnerSlot;
+}
+
+export async function updatePartnerSlot(
+  slotId: string,
+  input: PartnerSlotUpdateInput
+): Promise<PartnerSlot> {
+  return (await api.patch(`/partner/slots/${slotId}`, input)) as PartnerSlot;
+}
+
+export async function cancelPartnerSlot(slotId: string): Promise<void> {
+  await api.delete(`/partner/slots/${slotId}`);
+}
+
+export async function getPartnerCheckIns(facilityId?: string): Promise<PartnerCheckIn[]> {
+  const params = facilityId ? `?facilityId=${facilityId}` : '';
+  return (await api.get(`/partner/check-ins${params}`)) as PartnerCheckIn[];
+}
+
+export async function getPartnerPayouts(): Promise<PartnerPayout[]> {
+  return (await api.get('/partner/payouts')) as PartnerPayout[];
+}
+
+export interface PartnerDailyCheckIn {
+  date: string;
+  count: number;
+  revenue: number;
+}
+
+export interface PartnerActivityBreakdown {
+  activityType: string;
+  count: number;
+  percentage: number;
+}
+
+export interface PartnerFacilityPerf {
+  id: string;
+  name: string;
+  checkIns: number;
+  revenue: number;
+}
+
+export interface PartnerAnalytics {
+  period: { start: string; end: string; days: number };
+  dailyCheckIns: PartnerDailyCheckIn[];
+  activityBreakdown: PartnerActivityBreakdown[];
+  facilities: PartnerFacilityPerf[];
+  trends: { checkInsChange: number; revenueChange: number };
+}
+
+export async function getPartnerAnalytics(days = 30): Promise<PartnerAnalytics> {
+  return (await api.get(`/partner/analytics?days=${days}`)) as PartnerAnalytics;
+}
+
+export async function exportPartnerPayoutsCsv(): Promise<string> {
+  return (await api.get('/partner/payouts/export')) as string;
+}
+
+export async function getPartnerFacilities(): Promise<PartnerFacility[]> {
+  return (await api.get('/partner/facilities')) as PartnerFacility[];
+}
+
+export async function updatePartnerFacility(
+  facilityId: string,
+  input: PartnerFacilityUpdateInput
+): Promise<PartnerFacility> {
+  return (await api.patch(`/partner/facilities/${facilityId}`, input)) as PartnerFacility;
+}
+
+export async function sendPartnerPush(input: {
+  facilityId?: string;
+  title: string;
+  body: string;
+  data?: Record<string, unknown>;
+}): Promise<{ sent: number }> {
+  return (await api.post('/partner/push', input)) as { sent: number };
 }

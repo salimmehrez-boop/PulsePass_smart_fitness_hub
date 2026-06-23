@@ -75,10 +75,41 @@ enum PayoutStatus {
   FAILED
 }
 
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+}
+
+enum WearableProvider {
+  APPLE_HEALTH
+  GOOGLE_HEALTH_CONNECT
+  GARMIN
+  FITBIT
+}
+
+enum WearableMetric {
+  STEPS
+  ACTIVE_MINUTES
+  CALORIES_BURNED
+  WORKOUTS
+  DISTANCE_METERS
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  INAPPROPRIATE_CONTENT
+  FAKE_PROFILE
+  OTHER
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
   password      String?
+  provider      AuthProvider @default(EMAIL)
+  providerId    String?
   firstName     String?
   lastName      String?
   phone         String?
@@ -103,6 +134,12 @@ model User {
   sentMessages     Message[] @relation("SentMessages")
   receivedMessages Message[] @relation("ReceivedMessages")
   ownedFacilities  Facility[]
+  wearableConnections WearableConnection[]
+  wearableDataPoints WearableDataPoint[]
+  blocksGiven     UserBlock[]   @relation("BlockerRelation")
+  blocksReceived  UserBlock[]   @relation("BlockedRelation")
+  reportsGiven    UserReport[]  @relation("ReporterRelation")
+  reportsReceived UserReport[]  @relation("ReportedRelation")
 
   @@index([email])
   @@index([role])
@@ -326,4 +363,73 @@ model Message {
   @@index([senderId])
   @@index([receiverId])
   @@map("messages")
+}
+
+model WearableConnection {
+  id           String           @id @default(uuid())
+  userId       String
+  provider     WearableProvider
+  connected    Boolean          @default(false)
+  accessToken  String?
+  refreshToken String?
+  scopes       Json             @default("[]")
+  lastSyncedAt DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@index([userId])
+  @@map("wearable_connections")
+}
+
+model WearableDataPoint {
+  id        String          @id @default(uuid())
+  userId    String
+  provider  WearableProvider
+  date      String
+  metric    WearableMetric
+  value     Float
+  source    String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider, date, metric])
+  @@index([userId])
+  @@index([date])
+  @@map("wearable_data_points")
+}
+
+model UserBlock {
+  id        String   @id @default(uuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlockerRelation", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedRelation", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@map("user_blocks")
+}
+
+model UserReport {
+  id         String       @id @default(uuid())
+  reporterId String
+  reportedId String
+  reason     ReportReason
+  details    String?
+  resolvedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  reporter User @relation("ReporterRelation", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported User @relation("ReportedRelation", fields: [reportedId], references: [id], onDelete: Cascade)
+
+  @@index([reporterId])
+  @@index([reportedId])
+  @@map("user_reports")
 }
