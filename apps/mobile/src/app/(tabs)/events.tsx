@@ -105,7 +105,13 @@ function EventCard({ event, onPress }: { event: Event; onPress: () => void }) {
   const placesColor = isFull ? RED : event.placesLeft <= 5 ? RED : accent;
 
   return (
-    <TouchableOpacity style={cardStyles.root} onPress={onPress} activeOpacity={0.9}>
+    <TouchableOpacity
+      style={cardStyles.root}
+      onPress={onPress}
+      activeOpacity={0.9}
+      accessibilityRole="button"
+      accessibilityLabel={`Voir l'événement ${event.title}`}
+    >
       {/* Image area */}
       <View style={cardStyles.imageWrap}>
         <CardImage category={event.category} />
@@ -163,12 +169,14 @@ function EventCard({ event, onPress }: { event: Event; onPress: () => void }) {
           <TouchableOpacity
             style={[cardStyles.cta, { backgroundColor: isFull ? 'transparent' : accent, borderColor: accent, borderWidth: isFull ? 1 : 0 }]}
             onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={isFull ? "Rejoindre la liste d'attente" : "Réserver cet événement"}
           >
             <Text style={[cardStyles.ctaText, { color: isFull ? accent : (accent === LIME ? '#000' : '#fff') }]}>
               {isFull ? 'LISTE D\'ATTENTE' : 'RÉSERVER'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={cardStyles.iconBtn} onPress={onPress}>
+          <TouchableOpacity style={cardStyles.iconBtn} onPress={onPress} accessibilityRole="button" accessibilityLabel="Partager cet événement">
             <MaterialIcons name="share" size={20} color={ON_SURFACE} />
           </TouchableOpacity>
         </View>

@@ -140,6 +140,8 @@ export default function HomeScreen() {
           <Typography variant="title">Prochaine séance</Typography>
           {nextBooking ? (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Voir la réservation pour ${nextBooking.slot.facility.name}`}
               onPress={() =>
                 router.push({
                   pathname: '/booking/[id]',
@@ -189,7 +191,7 @@ export default function HomeScreen() {
       {latestBadge && (
         <View style={styles.section}>
           <Typography variant="title">Dernier badge</Typography>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/badges')}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voir tous les badges" onPress={() => router.push('/(tabs)/badges')}>
             <Card style={styles.badgeCard}>
               <View style={styles.row}>
                 <Typography variant="headline" style={styles.badgeEmoji}>

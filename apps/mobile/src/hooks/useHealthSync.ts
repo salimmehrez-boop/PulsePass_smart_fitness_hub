@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import * as BackgroundFetch from 'expo-background-fetch';
 import { useAuthStore } from '../stores/auth';
 import {
   getWearableConnections,
@@ -68,13 +69,29 @@ export function useHealthSync(): UseHealthSyncResult {
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    syncRef.current().catch(() => {});
+    let interval: ReturnType<typeof setInterval> | null = null;
 
-    const interval = setInterval(() => {
-      syncRef.current().catch(() => {});
-    }, SYNC_INTERVAL_MS);
+    // Don't start foreground polling if background sync is already registered —
+    // the OS-managed background task handles periodic syncs.
+    BackgroundFetch.getStatusAsync()
+      .then(status => {
+        if (status === BackgroundFetch.BackgroundFetchStatus.Available) return;
+        syncRef.current().catch(() => {});
+        interval = setInterval(() => {
+          syncRef.current().catch(() => {});
+        }, SYNC_INTERVAL_MS);
+      })
+      .catch(() => {
+        // Background fetch unavailable (web / simulator) — run foreground polling
+        syncRef.current().catch(() => {});
+        interval = setInterval(() => {
+          syncRef.current().catch(() => {});
+        }, SYNC_INTERVAL_MS);
+      });
 
-    return () => clearInterval(interval);
+    return () => {
+      if (interval !== null) clearInterval(interval);
+    };
   }, [isAuthenticated]);
 
   return { sync, isLoading, lastSyncAt, error };

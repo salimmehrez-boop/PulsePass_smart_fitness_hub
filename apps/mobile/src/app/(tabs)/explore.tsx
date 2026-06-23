@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -48,7 +48,7 @@ export default function ExploreScreen() {
   const [error, setError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-  async function loadFacilities() {
+  const loadFacilities = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
@@ -67,7 +67,7 @@ export default function ExploreScreen() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [activity, maxCredits, userLocation]);
 
   useEffect(() => {
     Location.requestForegroundPermissionsAsync()
@@ -87,7 +87,7 @@ export default function ExploreScreen() {
 
   useEffect(() => {
     loadFacilities();
-  }, [activity, maxCredits, userLocation]);
+  }, [loadFacilities]);
 
   function centerOnUser() {
     if (!userLocation || !mapRef.current) return;
@@ -214,6 +214,8 @@ export default function ExploreScreen() {
           }
           renderItem={({ item: facility }) => (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Voir la salle ${facility.name}`}
               onPress={() =>
                 router.push({ pathname: '/facility/[id]', params: { id: facility.id } })
               }
