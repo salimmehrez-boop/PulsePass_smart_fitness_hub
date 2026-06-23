@@ -3,7 +3,15 @@ import crypto from 'crypto';
 
 const QR_TTL_SECONDS = 15;
 
-const qrSecret = process.env.QR_SECRET ?? '';
+function loadQrSecret(): string {
+  const secret = process.env.QR_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('QR_SECRET environment variable must be set in production');
+  }
+  return 'dev-qr-secret-not-for-production';
+}
+const qrSecret = loadQrSecret();
 
 function signQrPayload(payload: string): string {
   return crypto.createHmac('sha256', qrSecret).update(payload).digest('hex');

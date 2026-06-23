@@ -1,7 +1,15 @@
-import type { PrismaClient, ActivityType, TimeSlotStatus } from '@prisma/client';
+import type {
+  PrismaClient,
+  ActivityType,
+  TimeSlotStatus,
+  EquipmentType,
+  AmenityType,
+} from '@prisma/client';
 
 export interface FacilityFilters {
   activity?: ActivityType;
+  equipment?: EquipmentType;
+  amenity?: AmenityType;
   lat?: number;
   lng?: number;
   maxDistanceKm?: number;
@@ -19,7 +27,9 @@ export interface FacilityListItem {
   latitude: number;
   longitude: number;
   photos: string[];
-  amenities: string[];
+  equipment: EquipmentType[];
+  amenities: AmenityType[];
+  superficie: number | null;
   activities: ActivityType[];
   distanceKm: number | null;
   minCredits: number | null;
@@ -67,10 +77,6 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
   return EARTH_RADIUS_KM * c;
 }
 
-function pickRating(): number {
-  const base = 3.5 + Math.random() * 1.5;
-  return Math.round(base * 10) / 10;
-}
 
 export function createFacilityService(prisma: PrismaClient) {
   return {
@@ -105,12 +111,14 @@ export function createFacilityService(prisma: PrismaClient) {
           latitude: facility.latitude,
           longitude: facility.longitude,
           photos: facility.photos,
+          equipment: facility.equipment,
           amenities: facility.amenities,
+          superficie: facility.superficie,
           activities,
           distanceKm,
           minCredits,
-          rating: pickRating(),
-          reviewCount: Math.floor(Math.random() * 200),
+          rating: 0,
+          reviewCount: 0,
         };
       });
 
@@ -118,6 +126,14 @@ export function createFacilityService(prisma: PrismaClient) {
 
       if (filters.activity) {
         result = result.filter(f => f.activities.includes(filters.activity!));
+      }
+
+      if (filters.equipment) {
+        result = result.filter(f => f.equipment.includes(filters.equipment!));
+      }
+
+      if (filters.amenity) {
+        result = result.filter(f => f.amenities.includes(filters.amenity!));
       }
 
       if (
@@ -179,12 +195,14 @@ export function createFacilityService(prisma: PrismaClient) {
         latitude: facility.latitude,
         longitude: facility.longitude,
         photos: facility.photos,
+        equipment: facility.equipment,
         amenities: facility.amenities,
+        superficie: facility.superficie,
         activities,
         distanceKm: null,
         minCredits,
-        rating: pickRating(),
-        reviewCount: Math.floor(Math.random() * 200),
+        rating: 0,
+        reviewCount: 0,
         openingHours: (facility.openingHours as Record<string, unknown>) ?? {},
       };
     },

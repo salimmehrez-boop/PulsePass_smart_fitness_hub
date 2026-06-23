@@ -3,6 +3,8 @@ import type {
   ActivityType,
   TimeSlotStatus,
   BookingStatus,
+  EquipmentType,
+  AmenityType,
   Prisma,
 } from '@prisma/client';
 
@@ -76,7 +78,9 @@ export interface PartnerFacility {
   name: string;
   description: string | null;
   address: string;
-  amenities: string[];
+  equipment: EquipmentType[];
+  amenities: AmenityType[];
+  superficie: number | null;
   openingHours: Record<string, unknown>;
   geofencingRadius: number;
 }
@@ -85,7 +89,9 @@ export interface PartnerFacilityUpdateInput {
   name?: string;
   description?: string;
   address?: string;
-  amenities?: string[];
+  equipment?: EquipmentType[];
+  amenities?: AmenityType[];
+  superficie?: number;
   openingHours?: Record<string, unknown>;
   geofencingRadius?: number;
 }
@@ -182,29 +188,38 @@ export function createPartnerService(
 
       const facilities = await prisma.facility.findMany({
         where: { partnerId },
-        include: {
+        select: {
+          id: true,
+          name: true,
           slots: {
-            include: { bookings: true },
+            select: {
+              capacity: true,
+              startAt: true,
+              status: true,
+              // Only fetch bookings within the requested period with minimal fields
+              bookings: {
+                where: { createdAt: { gte: start, lte: end } },
+                select: { status: true, userId: true, creditsDeducted: true },
+              },
+            },
           },
         },
       });
 
+      const now = new Date();
       const metrics: PartnerDashboardMetric[] = facilities.map(facility => {
-        const allBookings = facility.slots.flatMap(s => s.bookings);
-        const periodBookings = allBookings.filter(
-          b => new Date(b.createdAt) >= start && new Date(b.createdAt) <= end
-        );
+        const periodBookings = facility.slots.flatMap(s => s.bookings);
         const checkedIn = periodBookings.filter(b => b.status === 'CHECKED_IN');
         const noShows = periodBookings.filter(b => b.status === 'NO_SHOW');
         const uniqueUsers = new Set(checkedIn.map(b => b.userId));
 
         const totalCapacity = facility.slots.reduce((sum, s) => sum + s.capacity, 0);
-        const totalBookingsCount = allBookings.filter(b => b.status !== 'CANCELLED').length;
+        const totalBookingsCount = periodBookings.filter(b => b.status !== 'CANCELLED').length;
         const fillRate =
           totalCapacity > 0 ? Math.round((totalBookingsCount / totalCapacity) * 100) : 0;
 
         const upcomingSlots = facility.slots.filter(
-          s => s.status !== 'CANCELLED' && new Date(s.startAt) > new Date()
+          s => s.status !== 'CANCELLED' && new Date(s.startAt) > now
         ).length;
 
         return {
@@ -212,7 +227,7 @@ export function createPartnerService(
           facilityName: facility.name,
           revenueCredits: checkedIn.reduce((sum, b) => sum + b.creditsDeducted, 0),
           checkedInBookings: checkedIn.length,
-          totalBookings: periodBookings.filter(b => b.status !== 'CANCELLED').length,
+          totalBookings: totalBookingsCount,
           fillRate,
           noShows: noShows.length,
           activeMembers: uniqueUsers.size,
@@ -257,12 +272,8 @@ export function createPartnerService(
         },
       });
 
-      const current = bookings.filter(
-        b => b.checkedInAt! >= start && b.checkedInAt! <= end
-      );
-      const previous = bookings.filter(
-        b => b.checkedInAt! >= prevStart && b.checkedInAt! < start
-      );
+      const current = bookings.filter(b => b.checkedInAt! >= start && b.checkedInAt! <= end);
+      const previous = bookings.filter(b => b.checkedInAt! >= prevStart && b.checkedInAt! < start);
 
       // Daily check-ins — fill all days with 0 if no data
       const dailyMap = new Map<string, { count: number; revenue: number }>();
@@ -304,9 +315,7 @@ export function createPartnerService(
         entry.revenue += b.creditsDeducted;
         facilityMap.set(id, entry);
       }
-      const facilities = Array.from(facilityMap.values()).sort(
-        (a, b) => b.checkIns - a.checkIns
-      );
+      const facilities = Array.from(facilityMap.values()).sort((a, b) => b.checkIns - a.checkIns);
 
       // Trends vs previous period
       const prevCheckIns = previous.length;
@@ -345,7 +354,15 @@ export function createPartnerService(
       });
 
       const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
-      const header = ['Salle', 'Activité', 'Date séance', 'Membre', 'Email', 'Crédits', 'Check-in'].join(',');
+      const header = [
+        'Salle',
+        'Activité',
+        'Date séance',
+        'Membre',
+        'Email',
+        'Crédits',
+        'Check-in',
+      ].join(',');
       const rows = payouts.map(b =>
         [
           escape(b.slot.facility.name),
@@ -604,7 +621,9 @@ export function createPartnerService(
         name: f.name,
         description: f.description,
         address: f.address,
+        equipment: f.equipment,
         amenities: f.amenities,
+        superficie: f.superficie,
         openingHours: (f.openingHours as Record<string, unknown>) ?? {},
         geofencingRadius: f.geofencingRadius,
       }));
@@ -626,7 +645,9 @@ export function createPartnerService(
           name: input.name,
           description: input.description,
           address: input.address,
+          equipment: input.equipment,
           amenities: input.amenities,
+          superficie: input.superficie,
           openingHours: input.openingHours as Prisma.InputJsonValue | undefined,
           geofencingRadius: input.geofencingRadius,
         },
@@ -637,7 +658,9 @@ export function createPartnerService(
         name: updated.name,
         description: updated.description,
         address: updated.address,
+        equipment: updated.equipment,
         amenities: updated.amenities,
+        superficie: updated.superficie,
         openingHours: (updated.openingHours as Record<string, unknown>) ?? {},
         geofencingRadius: updated.geofencingRadius,
       };

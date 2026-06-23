@@ -13,8 +13,13 @@ export class PassError extends Error {
 
 const PASS_TTL_MS = 24 * 60 * 60 * 1000; // 24 h
 
-function passSecret() {
-  return process.env.PASS_SECRET ?? 'dev-pass-secret-change-in-production';
+function passSecret(): string {
+  const secret = process.env.PASS_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('PASS_SECRET environment variable must be set in production');
+  }
+  return 'dev-pass-secret-not-for-production';
 }
 
 interface PassClaims {
@@ -95,7 +100,7 @@ export function createPassService(prisma: PrismaClient) {
     if (!reg) throw new PassError('Inscription introuvable.', 'NOT_FOUND');
     if (reg.status !== 'CONFIRMED') {
       throw new PassError(
-        'Le pass n\'est disponible que pour les inscriptions confirmées.',
+        "Le pass n'est disponible que pour les inscriptions confirmées.",
         'FORBIDDEN'
       );
     }
@@ -146,7 +151,7 @@ export function createPassService(prisma: PrismaClient) {
     }
 
     if (reg.status !== 'CONFIRMED') {
-      throw new PassError('L\'inscription n\'est pas confirmée.', 'INVALID');
+      throw new PassError("L'inscription n'est pas confirmée.", 'INVALID');
     }
 
     if (reg.checkedInAt) {

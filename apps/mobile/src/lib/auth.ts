@@ -1,5 +1,5 @@
 import { api } from './api';
-import { saveTokens, clearTokens } from './secureStorage';
+import { saveTokens, clearTokens, getRefreshToken } from './secureStorage';
 
 export interface RegisterInput {
   email: string;
@@ -32,7 +32,7 @@ export async function login(input: LoginInput): Promise<AuthTokens> {
 }
 
 export async function logout(): Promise<void> {
-  const refreshToken = null; // Optional: retrieve from secure storage if needed
+  const refreshToken = await getRefreshToken();
   if (refreshToken) {
     await api.post('/auth/logout', { refreshToken }).catch(() => {});
   }
@@ -126,7 +126,7 @@ export interface CreditPackage {
 }
 
 export interface PurchaseIntent {
-  clientSecret: string;
+  paymentUrl: string;
   packageId: string;
 }
 

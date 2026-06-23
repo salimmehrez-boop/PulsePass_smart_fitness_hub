@@ -71,8 +71,13 @@ export async function buildApp() {
     },
   });
 
+  const allowedOrigin =
+    process.env.NODE_ENV === 'production'
+      ? (process.env.APP_URL ?? false)
+      : true;
+
   await app.register(cors, {
-    origin: true,
+    origin: allowedOrigin,
     credentials: true,
   });
 
@@ -150,8 +155,13 @@ export async function buildApp() {
   app.setErrorHandler((error, _request, reply) => {
     const err = error as Error & { statusCode?: number; code?: string };
     app.log.error(err);
-    reply.status(err.statusCode ?? 500).send({
-      error: err.message,
+    const statusCode = err.statusCode ?? 500;
+    const isInternalError = statusCode >= 500;
+    reply.status(statusCode).send({
+      error:
+        isInternalError && process.env.NODE_ENV === 'production'
+          ? 'Internal Server Error'
+          : err.message,
       code: err.code,
     });
   });

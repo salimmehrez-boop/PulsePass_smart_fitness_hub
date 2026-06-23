@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useAuthStore } from '../stores/auth';
 import { useAuthInit } from '../hooks/useAuthInit';
@@ -16,7 +17,14 @@ import {
   unregisterBackgroundHealthSync,
 } from '../lib/backgroundSync';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+    },
+  },
+});
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -31,7 +39,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/login');
+      router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
@@ -50,7 +58,13 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated]);
 
   if (isLoading) {
-    return null;
+    return (
+      <View
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: kineticTokens.colors.background }}
+      >
+        <ActivityIndicator size="large" color={kineticTokens.colors.primary} />
+      </View>
+    );
   }
 
   return <>{children}</>;
@@ -87,86 +101,76 @@ export default function RootLayout() {
         <AuthGuard>
           <OfflineBanner />
           <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="login" options={{ title: 'Connexion' }} />
-              <Stack.Screen name="register" options={{ title: 'Inscription' }} />
-              <Stack.Screen name="forgot-password" options={{ title: 'Mot de passe oublié' }} />
-              <Stack.Screen name="reset-password" options={{ title: 'Nouveau mot de passe' }} />
-              <Stack.Screen name="verify-email" options={{ title: 'Vérification email' }} />
-              <Stack.Screen name="onboarding-goals" options={{ title: 'Objectifs' }} />
-              <Stack.Screen name="onboarding-activities" options={{ title: 'Activités' }} />
-              <Stack.Screen name="onboarding-level" options={{ title: 'Niveau' }} />
-              <Stack.Screen name="onboarding-frequency" options={{ title: 'Fréquence' }} />
-              <Stack.Screen name="purchase-credits" options={{ title: 'Recharger' }} />
-              <Stack.Screen name="checkout" options={{ title: 'Paiement' }} />
-              <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
-              <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
-              <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
-              <Stack.Screen name="access-pass/[id]" options={{ title: "Pass d'accès" }} />
-              <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
-              <Stack.Screen name="partner/dashboard" options={{ title: 'Dashboard partenaire' }} />
-              <Stack.Screen name="partner/slots" options={{ title: 'Créneaux partenaire' }} />
-              <Stack.Screen name="partner/check-ins" options={{ title: 'Check-ins partenaire' }} />
-              <Stack.Screen name="partner/payouts" options={{ title: 'Versements partenaire' }} />
-              <Stack.Screen name="partner/facilities" options={{ title: 'Paramètres salles' }} />
-              <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
-              <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
-              <Stack.Screen
-                name="wearables"
-                options={{
-                  title: 'Appareils connectés',
-                  headerShown: true,
-                  headerStyle: { backgroundColor: kineticTokens.colors.background },
-                  headerTintColor: kineticTokens.colors['on-surface'],
-                }}
-              />
-              <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
-              <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
-              <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
-              <Stack.Screen
-                name="wallet-history"
-                options={{
-                  title: 'Mon wallet',
-                  headerShown: true,
-                  headerStyle: { backgroundColor: kineticTokens.colors.background },
-                  headerTintColor: kineticTokens.colors['on-surface'],
-                }}
-              />
-              <Stack.Screen
-                name="my-bookings"
-                options={{
-                  title: 'Mes réservations',
-                  headerShown: true,
-                  headerStyle: { backgroundColor: kineticTokens.colors.background },
-                  headerTintColor: kineticTokens.colors['on-surface'],
-                }}
-              />
-              <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="events/[id]/index"
-                options={{ title: 'Événement', headerShown: false }}
-              />
-              <Stack.Screen
-                name="events/[id]/register"
-                options={{ title: 'Inscription', headerShown: false }}
-              />
-              <Stack.Screen
-                name="events/[id]/pass"
-                options={{ title: 'Mon Pass', headerShown: false }}
-              />
-              <Stack.Screen
-                name="events/[id]/wall"
-                options={{ title: 'Mur communautaire', headerShown: false }}
-              />
-              <Stack.Screen
-                name="events/[id]/carpool"
-                options={{ title: 'Covoiturage', headerShown: false }}
-              />
-              <Stack.Screen name="strava" options={{ title: 'Strava', headerShown: false }} />
-            </Stack>
-          </AuthGuard>
+            <Stack.Screen name="(auth)/login" options={{ title: 'Connexion' }} />
+            <Stack.Screen name="(auth)/register" options={{ title: 'Inscription' }} />
+            <Stack.Screen name="(auth)/forgot-password" options={{ title: 'Mot de passe oublié' }} />
+            <Stack.Screen name="(auth)/reset-password" options={{ title: 'Nouveau mot de passe' }} />
+            <Stack.Screen name="(auth)/onboarding-goals" options={{ title: 'Objectifs' }} />
+            <Stack.Screen name="(auth)/onboarding-activities" options={{ title: 'Activités' }} />
+            <Stack.Screen name="(auth)/onboarding-level" options={{ title: 'Niveau' }} />
+            <Stack.Screen name="(auth)/onboarding-frequency" options={{ title: 'Fréquence' }} />
+            <Stack.Screen name="(auth)/purchase-credits" options={{ title: 'Recharger' }} />
+            <Stack.Screen name="(auth)/checkout" options={{ title: 'Paiement' }} />
+            <Stack.Screen name="(auth)/purchase-success" options={{ title: 'Succès' }} />
+            <Stack.Screen name="verify-email" options={{ title: 'Vérification email' }} />
+            <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="facility/[id]" options={{ title: 'Détail' }} />
+            <Stack.Screen name="booking/[id]" options={{ title: 'Réservation' }} />
+            <Stack.Screen name="access-pass/[id]" options={{ title: "Pass d'accès" }} />
+            <Stack.Screen name="partner/check-in" options={{ title: 'Check-in partenaire' }} />
+            <Stack.Screen name="partner/dashboard" options={{ title: 'Dashboard partenaire' }} />
+            <Stack.Screen name="partner/slots" options={{ title: 'Créneaux partenaire' }} />
+            <Stack.Screen name="partner/check-ins" options={{ title: 'Check-ins partenaire' }} />
+            <Stack.Screen name="partner/payouts" options={{ title: 'Versements partenaire' }} />
+            <Stack.Screen name="partner/facilities" options={{ title: 'Paramètres salles' }} />
+            <Stack.Screen name="edit-profile" options={{ title: 'Modifier le profil' }} />
+            <Stack.Screen name="edit-fitness" options={{ title: 'Profil fitness' }} />
+            <Stack.Screen
+              name="wearables"
+              options={{
+                title: 'Appareils connectés',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
+            <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
+            <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
+            <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
+            <Stack.Screen
+              name="wallet-history"
+              options={{
+                title: 'Mon wallet',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
+            <Stack.Screen
+              name="my-bookings"
+              options={{
+                title: 'Mes réservations',
+                headerShown: true,
+                headerStyle: { backgroundColor: kineticTokens.colors.background },
+                headerTintColor: kineticTokens.colors['on-surface'],
+              }}
+            />
+            <Stack.Screen name="strava" options={{ title: 'Strava', headerShown: false }} />
+            <Stack.Screen name="events/[id]/index" options={{ title: 'Événement', headerShown: false }} />
+            <Stack.Screen name="events/[id]/register" options={{ title: 'Inscription', headerShown: false }} />
+            <Stack.Screen name="events/[id]/pass" options={{ title: 'Mon Pass', headerShown: false }} />
+            <Stack.Screen name="events/[id]/wall" options={{ title: 'Mur communautaire', headerShown: false }} />
+            <Stack.Screen name="events/[id]/carpool" options={{ title: 'Covoiturage', headerShown: false }} />
+            <Stack.Screen name="events/[id]/training-pack" options={{ title: 'Pack Entraînement', headerShown: false }} />
+            <Stack.Screen name="tournaments/index" options={{ title: 'Ligues & Tournois', headerShown: false }} />
+            <Stack.Screen name="tournaments/create" options={{ title: 'Créer un tournoi', headerShown: false }} />
+            <Stack.Screen name="tournaments/[id]" options={{ title: 'Tournoi', headerShown: false }} />
+            <Stack.Screen name="tournaments/[id]/score" options={{ title: 'Saisir score', headerShown: false }} />
+          </Stack>
           <StatusBar style="light" />
-        </QueryClientProvider>
+        </AuthGuard>
+      </QueryClientProvider>
       </SafeAreaProvider>
   );
 }

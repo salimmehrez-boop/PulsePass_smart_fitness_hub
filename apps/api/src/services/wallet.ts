@@ -80,7 +80,6 @@ export function createWalletService(prisma: PrismaClient, cmi: CmiService): Wall
       }
 
       const orderId = crypto.randomUUID();
-      const baseUrl = process.env.CMI_BASE_URL ?? 'http://localhost:3000';
 
       // Pre-create the transaction record so /cmi/pay/:orderId can find it
       const wallet = await prisma.wallet.upsert({
@@ -135,6 +134,16 @@ export function createWalletService(prisma: PrismaClient, cmi: CmiService): Wall
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: { increment: totalCredits } },
+        });
+
+        await tx.transaction.create({
+          data: {
+            walletId: wallet.id,
+            type: 'CREDIT',
+            amount: totalCredits,
+            currency: pkg.currency.toUpperCase(),
+            cmiOrderId,
+          },
         });
       });
     },
