@@ -55,6 +55,8 @@ export interface EventFilters {
   level?: EventLevel;
   activityType?: EventActivityType;
   status?: EventStatus;
+  search?: string;
+  sortBy?: EventSortBy;
   lat?: number;
   lng?: number;
   radiusKm?: number;

@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { type Event, type EventFilters } from '../types/events';
-import { apiClient } from '../lib/auth';
+import { api } from '../lib/api';
 import { connectSocket } from '../lib/socket';
 
 interface EventsFeedState {
@@ -56,9 +56,7 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
       }));
 
       try {
-        const data = await apiClient<{ items: Event[]; nextCursor: string | null }>(
-          buildUrl(cursor)
-        );
+        const data = (await api.get(buildUrl(cursor))) as { items: Event[]; nextCursor: string | null };
 
         setState(prev => ({
           ...prev,
@@ -70,7 +68,7 @@ export function useEventsFeed(filters: Omit<EventFilters, 'cursor' | 'limit'>) {
         }));
 
         return data.items.map(e => e.id);
-      } catch {
+      } catch (_e: unknown) {
         setState(prev => ({
           ...prev,
           loading: false,

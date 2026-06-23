@@ -1,0 +1,124 @@
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import { z } from 'zod';
+import { RegistrationError } from '../services/registration.js';
+
+function handleRegistrationError(error: unknown, reply: FastifyReply): never {
+  if (error instanceof RegistrationError) {
+    const statusMap = {
+      NOT_FOUND: 404,
+      FORBIDDEN: 403,
+      CONFLICT: 409,
+      FULL: 409,
+      INVALID: 400,
+    } as const;
+    reply.status(statusMap[error.code]).send({ error: error.message });
+    throw error;
+  }
+  throw error;
+}
+
+const registerSchema = z.object({
+  formAnswers: z.record(z.unknown()).optional(),
+});
+
+const updateSchema = z.object({
+  status: z
+    .enum([
+      'PENDING_DOCUMENTS',
+      'PENDING_PAYMENT',
+      'CONFIRMED',
+      'WAITLISTED',
+      'CANCELLED',
+    ])
+    .optional(),
+  bibNumber: z.string().max(20).optional(),
+  waveGroup: z.string().max(50).optional(),
+  medicalDocUrl: z.string().url().optional(),
+});
+
+const confirmPaymentSchema = z.object({
+  stripePaymentIntentId: z.string().min(1),
+});
+
+export async function registrationRoutes(app: FastifyInstance) {
+  const auth = { preHandler: [app.authenticate] };
+  const svc = app.registrationService;
+
+  // POST /events/:eventId/register
+  app.post('/:eventId/register', auth, async (req, reply) => {
+    const { eventId } = req.params as { eventId: string };
+    const body = registerSchema.parse(req.body);
+    const userId = (req.user as { sub: string }).sub;
+
+    try {
+      const result = await svc.register(userId, eventId, body);
+      return reply.status(201).send(result);
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
+  // GET /events/:eventId/my-registration
+  app.get('/:eventId/my-registration', auth, async (req, reply) => {
+    const { eventId } = req.params as { eventId: string };
+    const userId = (req.user as { sub: string }).sub;
+
+    try {
+      return await svc.getMyRegistration(userId, eventId);
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
+  // GET /events/:eventId/registrations  (organizer / admin)
+  app.get('/:eventId/registrations', auth, async (req, reply) => {
+    const { eventId } = req.params as { eventId: string };
+    const user = req.user as { sub: string; role: string };
+
+    try {
+      return await svc.listRegistrations(user.sub, eventId, user.role === 'ADMIN');
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
+  // DELETE /events/:eventId/registrations/:regId
+  app.delete('/:eventId/registrations/:regId', auth, async (req, reply) => {
+    const { regId } = req.params as { eventId: string; regId: string };
+    const user = req.user as { sub: string; role: string };
+
+    try {
+      await svc.cancelRegistration(user.sub, regId, user.role === 'ADMIN');
+      return reply.status(204).send();
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
+  // PATCH /events/:eventId/registrations/:regId  (organizer / admin)
+  app.patch('/:eventId/registrations/:regId', auth, async (req, reply) => {
+    const { regId } = req.params as { eventId: string; regId: string };
+    const body = updateSchema.parse(req.body);
+    const user = req.user as { sub: string; role: string };
+
+    try {
+      return await svc.updateRegistration(user.sub, regId, body, user.role === 'ADMIN');
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
+  // POST /events/:eventId/registrations/:regId/confirm-payment
+  app.post('/:eventId/registrations/:regId/confirm-payment', auth, async (req, reply) => {
+    const { regId } = req.params as { eventId: string; regId: string };
+    const { stripePaymentIntentId } = confirmPaymentSchema.parse(req.body);
+    const userId = (req.user as { sub: string }).sub;
+
+    try {
+      const reg = await svc.confirmPayment(userId, regId, stripePaymentIntentId);
+      return reply.status(200).send(reg);
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+}

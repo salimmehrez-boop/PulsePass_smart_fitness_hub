@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Text, TextStyle, StyleSheet } from 'react-native';
+import { Text, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import { kineticTokens } from '../theme/tokens';
 
 export type TypographyVariant = 'display' | 'headline' | 'title' | 'body' | 'label' | 'caption';
@@ -7,13 +7,21 @@ export type TypographyVariant = 'display' | 'headline' | 'title' | 'body' | 'lab
 export interface TypographyProps {
   variant?: TypographyVariant;
   children: React.ReactNode;
-  style?: TextStyle;
+  style?: StyleProp<TextStyle>;
   color?: string;
+  numberOfLines?: number;
+  onPress?: () => void;
 }
 
-export const Typography: FC<TypographyProps> = ({ variant = 'body', children, style, color }) => {
+export const Typography: FC<TypographyProps> = ({ variant = 'body', children, style, color, numberOfLines, onPress }) => {
   return (
-    <Text style={[styles.base, styles[variant], color ? { color } : null, style]}>{children}</Text>
+    <Text
+      style={[styles.base, styles[variant], color ? { color } : null, style]}
+      numberOfLines={numberOfLines}
+      onPress={onPress}
+    >
+      {children}
+    </Text>
   );
 };
 

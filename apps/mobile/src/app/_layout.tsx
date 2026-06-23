@@ -1,4 +1,5 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { StripeProvider } from '@stripe/stripe-react-native';
 import { kineticTokens } from '@pulsepass/ui';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -79,6 +80,7 @@ export default function RootLayout() {
   }, [router]);
 
   return (
+    <StripeProvider publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''}>
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthGuard>
@@ -139,10 +141,13 @@ export default function RootLayout() {
             />
             <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="events/[id]/index" options={{ title: 'Événement', headerShown: false }} />
+            <Stack.Screen name="events/[id]/register" options={{ title: 'Inscription', headerShown: false }} />
           </Stack>
         </AuthGuard>
         <StatusBar style="light" />
       </QueryClientProvider>
     </SafeAreaProvider>
+    </StripeProvider>
   );
 }

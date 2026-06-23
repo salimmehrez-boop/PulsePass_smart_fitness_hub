@@ -1,0 +1,301 @@
+import { type PrismaClient, type RegistrationStatus } from '@prisma/client';
+import type { Server as SocketServer } from 'socket.io';
+import type Stripe from 'stripe';
+import { emitPlacesUpdate } from './event.js';
+
+export class RegistrationError extends Error {
+  constructor(
+    message: string,
+    public readonly code: 'NOT_FOUND' | 'FORBIDDEN' | 'CONFLICT' | 'FULL' | 'INVALID' = 'INVALID'
+  ) {
+    super(message);
+    this.name = 'RegistrationError';
+  }
+}
+
+export interface RegisterInput {
+  formAnswers?: Record<string, unknown>;
+}
+
+export interface UpdateRegistrationInput {
+  status?: RegistrationStatus;
+  bibNumber?: string;
+  waveGroup?: string;
+  medicalDocUrl?: string;
+}
+
+function formatRegistration(reg: {
+  id: string;
+  eventId: string;
+  userId: string;
+  status: RegistrationStatus;
+  formAnswers: unknown;
+  medicalDocUrl: string | null;
+  bibNumber: string | null;
+  waveGroup: string | null;
+  stripePaymentId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}) {
+  return {
+    id: reg.id,
+    eventId: reg.eventId,
+    userId: reg.userId,
+    status: reg.status,
+    formAnswers: reg.formAnswers,
+    medicalDocUrl: reg.medicalDocUrl,
+    bibNumber: reg.bibNumber,
+    waveGroup: reg.waveGroup,
+    stripePaymentId: reg.stripePaymentId,
+    createdAt: reg.createdAt,
+    updatedAt: reg.updatedAt,
+  };
+}
+
+export function createRegistrationService(
+  prisma: PrismaClient,
+  stripe: Stripe | null,
+  io: SocketServer | null
+) {
+  async function register(userId: string, eventId: string, input: RegisterInput) {
+    const event = await prisma.event.findUnique({ where: { id: eventId } });
+    if (!event) throw new RegistrationError('Événement introuvable.', 'NOT_FOUND');
+    if (event.status === 'CANCELLED') {
+      throw new RegistrationError('Cet événement est annulé.', 'INVALID');
+    }
+    if (event.status === 'COMPLETED') {
+      throw new RegistrationError('Cet événement est terminé.', 'INVALID');
+    }
+    if (event.status === 'DRAFT') {
+      throw new RegistrationError("Cet événement n'est pas encore publié.", 'INVALID');
+    }
+
+    // Duplicate check
+    const existing = await prisma.eventRegistration.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+    });
+    if (existing) {
+      throw new RegistrationError('Vous êtes déjà inscrit à cet événement.', 'CONFLICT');
+    }
+
+    const isFull = event.registeredCount >= event.capacity;
+
+    // Waitlist path
+    if (isFull) {
+      const reg = await prisma.eventRegistration.create({
+        data: {
+          eventId,
+          userId,
+          status: 'WAITLISTED',
+          formAnswers: (input.formAnswers ?? {}) as object,
+        },
+      });
+      return { registration: formatRegistration(reg), clientSecret: null };
+    }
+
+    // Determine initial status
+    let initialStatus: RegistrationStatus;
+    let clientSecret: string | null = null;
+    let stripePaymentId: string | null = null;
+
+    if (event.requiresMedical) {
+      initialStatus = 'PENDING_DOCUMENTS';
+    } else if (event.price > 0) {
+      initialStatus = 'PENDING_PAYMENT';
+      if (stripe) {
+        const pi = await stripe.paymentIntents.create({
+          amount: event.price,
+          currency: 'eur',
+          automatic_payment_methods: { enabled: true },
+          metadata: { eventId, userId },
+        });
+        clientSecret = pi.client_secret;
+        stripePaymentId = pi.id;
+      }
+    } else {
+      initialStatus = 'CONFIRMED';
+    }
+
+    const willBeFull = event.registeredCount + 1 >= event.capacity;
+
+    // Create registration + update event atomically when confirmed
+    const reg = await prisma.$transaction(async tx => {
+      const created = await tx.eventRegistration.create({
+        data: {
+          eventId,
+          userId,
+          status: initialStatus,
+          formAnswers: (input.formAnswers ?? {}) as object,
+          stripePaymentId,
+        },
+      });
+
+      if (initialStatus === 'CONFIRMED') {
+        await tx.event.update({
+          where: { id: eventId },
+          data: {
+            registeredCount: { increment: 1 },
+            ...(willBeFull && { status: 'FULL' }),
+          },
+        });
+      }
+
+      return created;
+    });
+
+    // Emit real-time update after confirming
+    if (initialStatus === 'CONFIRMED' && io) {
+      emitPlacesUpdate(io, {
+        id: eventId,
+        capacity: event.capacity,
+        registeredCount: event.registeredCount + 1,
+        status: willBeFull ? 'FULL' : event.status,
+      });
+    }
+
+    return { registration: formatRegistration(reg), clientSecret };
+  }
+
+  async function getMyRegistration(userId: string, eventId: string) {
+    const reg = await prisma.eventRegistration.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+    });
+    if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
+    return formatRegistration(reg);
+  }
+
+  async function cancelRegistration(userId: string, registrationId: string, isAdmin = false) {
+    const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
+    if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
+    if (!isAdmin && reg.userId !== userId) {
+      throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
+    }
+    if (reg.status === 'CANCELLED') {
+      throw new RegistrationError('Cette inscription est déjà annulée.', 'INVALID');
+    }
+
+    const wasConfirmed = reg.status === 'CONFIRMED';
+
+    await prisma.$transaction(async tx => {
+      await tx.eventRegistration.update({ where: { id: registrationId }, data: { status: 'CANCELLED' } });
+
+      if (wasConfirmed) {
+        const event = await tx.event.update({
+          where: { id: reg.eventId },
+          data: {
+            registeredCount: { decrement: 1 },
+            // Reopen if was FULL
+            status: 'PUBLISHED',
+          },
+        });
+
+        if (io) {
+          emitPlacesUpdate(io, {
+            id: reg.eventId,
+            capacity: event.capacity,
+            registeredCount: event.registeredCount,
+            status: event.status,
+          });
+        }
+      }
+    });
+  }
+
+  async function listRegistrations(
+    userId: string,
+    eventId: string,
+    isAdmin: boolean
+  ) {
+    // Only organizer or admin can list all registrations
+    if (!isAdmin) {
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      if (!event) throw new RegistrationError('Événement introuvable.', 'NOT_FOUND');
+      if (event.organizerId !== userId) {
+        throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
+      }
+    }
+
+    const regs = await prisma.eventRegistration.findMany({
+      where: { eventId },
+      include: { user: { select: { id: true, email: true, firstName: true, lastName: true, avatarUrl: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return regs.map(r => ({ ...formatRegistration(r), user: r.user }));
+  }
+
+  async function confirmPayment(
+    userId: string,
+    registrationId: string,
+    stripePaymentIntentId: string
+  ) {
+    const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
+    if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
+    if (reg.userId !== userId) throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
+    if (reg.status !== 'PENDING_PAYMENT') {
+      throw new RegistrationError('Paiement non attendu pour cette inscription.', 'INVALID');
+    }
+
+    const event = await prisma.event.findUnique({ where: { id: reg.eventId } });
+    if (!event) throw new RegistrationError('Événement introuvable.', 'NOT_FOUND');
+
+    const willBeFull = event.registeredCount + 1 >= event.capacity;
+
+    await prisma.$transaction(async tx => {
+      await tx.eventRegistration.update({
+        where: { id: registrationId },
+        data: { status: 'CONFIRMED', stripePaymentId: stripePaymentIntentId },
+      });
+
+      await tx.event.update({
+        where: { id: reg.eventId },
+        data: {
+          registeredCount: { increment: 1 },
+          ...(willBeFull && { status: 'FULL' }),
+        },
+      });
+    });
+
+    if (io) {
+      emitPlacesUpdate(io, {
+        id: reg.eventId,
+        capacity: event.capacity,
+        registeredCount: event.registeredCount + 1,
+        status: willBeFull ? 'FULL' : event.status,
+      });
+    }
+
+    return getMyRegistration(userId, reg.eventId);
+  }
+
+  async function updateRegistration(
+    userId: string,
+    registrationId: string,
+    input: UpdateRegistrationInput,
+    isAdmin: boolean
+  ) {
+    const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
+    if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
+
+    if (!isAdmin) {
+      const event = await prisma.event.findUnique({ where: { id: reg.eventId } });
+      if (event?.organizerId !== userId) throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
+    }
+
+    const updated = await prisma.eventRegistration.update({
+      where: { id: registrationId },
+      data: {
+        ...(input.status && { status: input.status }),
+        ...(input.bibNumber !== undefined && { bibNumber: input.bibNumber }),
+        ...(input.waveGroup !== undefined && { waveGroup: input.waveGroup }),
+        ...(input.medicalDocUrl !== undefined && { medicalDocUrl: input.medicalDocUrl }),
+      },
+    });
+
+    return formatRegistration(updated);
+  }
+
+  return { register, getMyRegistration, cancelRegistration, listRegistrations, confirmPayment, updateRegistration };
+}
+
+export type RegistrationService = ReturnType<typeof createRegistrationService>;
