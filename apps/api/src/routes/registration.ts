@@ -38,6 +38,17 @@ export async function registrationRoutes(app: FastifyInstance) {
   const auth = { preHandler: [app.authenticate] };
   const svc = app.registrationService;
 
+  // GET /events/me/registrations — liste les inscriptions de l'utilisateur courant
+  app.get('/me/registrations', auth, async (req, reply) => {
+    const userId = (req.user as { sub: string }).sub;
+    try {
+      const registrations = await svc.getUserRegistrations(userId);
+      return reply.send({ registrations });
+    } catch (e) {
+      return handleRegistrationError(e, reply);
+    }
+  });
+
   // POST /events/:eventId/register
   app.post('/:eventId/register', auth, async (req, reply) => {
     const { eventId } = req.params as { eventId: string };

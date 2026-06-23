@@ -147,6 +147,31 @@ export function createRegistrationService(
     return { registration: formatRegistration(reg), paymentUrl };
   }
 
+  async function getUserRegistrations(userId: string) {
+    const regs = await prisma.eventRegistration.findMany({
+      where: { userId, status: { not: 'CANCELLED' } },
+      include: {
+        event: {
+          select: {
+            id: true,
+            title: true,
+            startAt: true,
+            address: true,
+            category: true,
+            coverPhotoUrl: true,
+            status: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    return regs.map(r => ({
+      ...formatRegistration(r),
+      event: r.event,
+    }));
+  }
+
   async function getMyRegistration(userId: string, eventId: string) {
     const reg = await prisma.eventRegistration.findUnique({
       where: { eventId_userId: { eventId, userId } },
@@ -285,6 +310,7 @@ export function createRegistrationService(
 
   return {
     register,
+    getUserRegistrations,
     getMyRegistration,
     cancelRegistration,
     listRegistrations,
