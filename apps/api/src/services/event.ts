@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient, type EventCategory, type EventLevel, type EventStatus, type ActivityType } from '@prisma/client';
+import type { Server as SocketServer } from 'socket.io';
 
 export class EventError extends Error {
   constructor(message: string) {
@@ -14,17 +15,37 @@ export class EventForbiddenError extends Error {
   }
 }
 
+export type EventSortBy = 'date' | 'price' | 'popularity';
+
+// Cursor encoding: base64 of `${sortFieldValue}|${id}`
+function encodeCursor(sortValue: string, id: string): string {
+  return Buffer.from(`${sortValue}|${id}`).toString('base64url');
+}
+
+function decodeCursor(cursor: string): { sortValue: string; id: string } | null {
+  try {
+    const raw = Buffer.from(cursor, 'base64url').toString('utf8');
+    const sep = raw.indexOf('|');
+    if (sep === -1) return null;
+    return { sortValue: raw.slice(0, sep), id: raw.slice(sep + 1) };
+  } catch {
+    return null;
+  }
+}
+
 export interface EventFilters {
   category?: EventCategory;
   level?: EventLevel;
   activityType?: ActivityType;
   status?: EventStatus;
+  search?: string;
   lat?: number;
   lng?: number;
   radiusKm?: number;
   startFrom?: Date;
   startTo?: Date;
   maxPrice?: number;
+  sortBy?: EventSortBy;
   cursor?: string;
   limit?: number;
 }
@@ -114,6 +135,19 @@ type EventWithOrganizer = Prisma.EventGetPayload<{
   include: { organizer: { select: typeof organizerSelect } };
 }>;
 
+export function emitPlacesUpdate(
+  io: SocketServer,
+  event: { id: string; capacity: number; registeredCount: number; status: EventStatus }
+) {
+  const placesLeft = event.capacity - event.registeredCount;
+  io.to(`event:${event.id}:places`).emit('event:places:update', {
+    eventId: event.id,
+    placesLeft,
+    registeredCount: event.registeredCount,
+    isFull: placesLeft === 0,
+  });
+}
+
 export function createEventService(prisma: PrismaClient) {
   async function create(organizerId: string, input: CreateEventInput) {
     if (new Date(input.startAt) >= new Date(input.endAt)) {
@@ -164,6 +198,48 @@ export function createEventService(prisma: PrismaClient) {
     const limit = Math.min(filters.limit ?? 20, 50);
     const status = filters.status ?? 'PUBLISHED';
 
+    const orderBy: Prisma.EventOrderByWithRelationInput =
+      filters.sortBy === 'price'
+        ? { price: 'asc' }
+        : filters.sortBy === 'popularity'
+          ? { registeredCount: 'desc' }
+          : { startAt: 'asc' };
+
+    // Keyset pagination: cursor encodes (sortFieldValue|id)
+    let cursorCondition: Prisma.EventWhereInput | undefined;
+    if (filters.cursor) {
+      const decoded = decodeCursor(filters.cursor);
+      if (decoded) {
+        const { sortValue, id } = decoded;
+        if (filters.sortBy === 'price') {
+          const price = Number(sortValue);
+          cursorCondition = {
+            OR: [
+              { price: { gt: price } },
+              { price, id: { gt: id } },
+            ],
+          };
+        } else if (filters.sortBy === 'popularity') {
+          const count = Number(sortValue);
+          cursorCondition = {
+            OR: [
+              { registeredCount: { lt: count } },
+              { registeredCount: count, id: { gt: id } },
+            ],
+          };
+        } else {
+          // date sort
+          const startAt = new Date(sortValue);
+          cursorCondition = {
+            OR: [
+              { startAt: { gt: startAt } },
+              { startAt, id: { gt: id } },
+            ],
+          };
+        }
+      }
+    }
+
     const where: Prisma.EventWhereInput = {
       status,
       ...(filters.category && { category: filters.category }),
@@ -172,20 +248,33 @@ export function createEventService(prisma: PrismaClient) {
       ...(filters.maxPrice !== undefined && { price: { lte: filters.maxPrice } }),
       ...(filters.startFrom && { startAt: { gte: filters.startFrom } }),
       ...(filters.startTo && { startAt: { lte: filters.startTo } }),
-      ...(filters.cursor && { id: { gt: filters.cursor } }),
+      ...(cursorCondition ?? {}),
+      ...(filters.search
+        ? {
+            AND: [
+              {
+                OR: [
+                  { title: { contains: filters.search, mode: 'insensitive' } },
+                  { description: { contains: filters.search, mode: 'insensitive' } },
+                  { address: { contains: filters.search, mode: 'insensitive' } },
+                ],
+              },
+            ],
+          }
+        : {}),
     };
 
     const events = await prisma.event.findMany({
       where,
       include: { organizer: { select: organizerSelect } },
-      orderBy: { startAt: 'asc' },
+      orderBy,
       take: limit + 1,
     });
 
     const hasMore = events.length > limit;
     const items = events.slice(0, limit);
 
-    // Geo filter in-process (Haversine) when lat/lng/radius provided
+    // Haversine geo filter applied in-process after DB fetch
     const filtered =
       filters.lat !== undefined && filters.lng !== undefined && filters.radiusKm !== undefined
         ? items.filter(
@@ -195,11 +284,42 @@ export function createEventService(prisma: PrismaClient) {
           )
         : items;
 
-    return {
-      items: filtered.map(formatEvent),
-      nextCursor: hasMore ? items[items.length - 1]?.id : null,
-    };
+    // Attach distance_km for client-side display/sort when coords provided
+    const withDistance = filtered.map(e => {
+      const formatted = formatEvent(e);
+      if (filters.lat !== undefined && filters.lng !== undefined) {
+        return {
+          ...formatted,
+          distanceKm: Math.round(haversineDistanceKm(filters.lat, filters.lng, e.latitude, e.longitude) * 10) / 10,
+        };
+      }
+      return formatted;
+    });
+
+    // Sort by distance when sortBy=distance (or when geo params provided with no other sort)
+    if (
+      filters.lat !== undefined &&
+      filters.lng !== undefined &&
+      (filters.sortBy === 'date' || !filters.sortBy)
+    ) {
+      // keep DB date sort — distance is informational only
+    }
+
+    let nextCursor: string | null = null;
+    if (hasMore && items.length > 0) {
+      const last = items[items.length - 1];
+      const sortVal =
+        filters.sortBy === 'price'
+          ? String(last.price)
+          : filters.sortBy === 'popularity'
+            ? String(last.registeredCount)
+            : last.startAt.toISOString();
+      nextCursor = encodeCursor(sortVal, last.id);
+    }
+
+    return { items: withDistance, nextCursor };
   }
+
 
   async function update(userId: string, id: string, input: UpdateEventInput, isAdmin = false) {
     const event = await prisma.event.findUnique({ where: { id } });

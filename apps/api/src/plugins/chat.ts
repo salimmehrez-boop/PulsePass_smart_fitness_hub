@@ -49,9 +49,23 @@ export const chatPlugin = fp(async (app: FastifyInstance) => {
   });
 
   io.on('connection', (socket: Socket) => {
-    // Each authenticated user joins their own userId room so we can reach them
     socket.join(socket.user.sub);
     app.log.debug({ userId: socket.user.sub }, 'socket connected');
+
+    // Event catalog: subscribe to real-time place updates for a set of events
+    socket.on('events:watch', (eventIds: unknown) => {
+      if (!Array.isArray(eventIds)) return;
+      for (const id of eventIds) {
+        if (typeof id === 'string') socket.join(`event:${id}:places`);
+      }
+    });
+
+    socket.on('events:unwatch', (eventIds: unknown) => {
+      if (!Array.isArray(eventIds)) return;
+      for (const id of eventIds) {
+        if (typeof id === 'string') socket.leave(`event:${id}:places`);
+      }
+    });
 
     socket.on('disconnect', () => {
       app.log.debug({ userId: socket.user.sub }, 'socket disconnected');

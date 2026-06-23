@@ -1,4 +1,5 @@
 export type EventCategory = 'OFFICIAL_COMPETITION' | 'SOCIAL_LEISURE';
+export type EventSortBy = 'date' | 'price' | 'popularity';
 export type EventLevel = 'BEGINNER' | 'INTERMEDIATE' | 'EXPERT';
 export type EventStatus = 'DRAFT' | 'PUBLISHED' | 'FULL' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
 export type RegistrationStatus =
