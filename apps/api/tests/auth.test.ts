@@ -9,7 +9,7 @@ function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@pulsepass.app`;
 }
 
-function createVerificationToken(userId: string) {
+function createVerificationToken(_userId: string) {
   const rawToken = crypto.randomBytes(48).toString('hex');
   const tokenHash = hashToken(rawToken);
   return { rawToken, tokenHash };

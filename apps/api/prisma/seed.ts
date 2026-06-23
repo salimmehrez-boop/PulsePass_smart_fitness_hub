@@ -1,20 +1,9 @@
-import { PrismaClient, ActivityType } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+import type { ActivityType } from '@prisma/client';
 import { hashPassword } from '../src/lib/passwords.js';
 import crypto from 'crypto';
 
 const prisma = new PrismaClient();
-
-const ACTIVITIES: ActivityType[] = [
-  'YOGA',
-  'PADEL',
-  'SWIMMING',
-  'CROSSFIT',
-  'RUNNING',
-  'PILATES',
-  'MUSCULATION',
-  'BOXING',
-  'DANCE',
-];
 
 const PARIS_CENTER = { lat: 48.8566, lng: 2.3522 };
 

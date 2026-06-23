@@ -159,7 +159,7 @@ describe('Dynamic QR access pass', () => {
   });
 
   it('rejects check-in with an expired pass', async () => {
-    const { userToken, partnerToken, booking } = await setupBooking();
+    const { userToken: _userToken, partnerToken, booking } = await setupBooking();
     const expiredAt = Date.now() - 1000;
     const nonce = 'deadbeef';
     const payload = `${booking.id}:${expiredAt}:${nonce}`;

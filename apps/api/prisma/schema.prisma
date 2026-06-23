@@ -104,6 +104,12 @@ enum ReportReason {
   OTHER
 }
 
+enum BrandMemberRole {
+  OWNER
+  ADMIN
+  STAFF
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -140,6 +146,7 @@ model User {
   blocksReceived  UserBlock[]   @relation("BlockedRelation")
   reportsGiven    UserReport[]  @relation("ReporterRelation")
   reportsReceived UserReport[]  @relation("ReportedRelation")
+  brandMemberships BrandMember[]
 
   @@index([email])
   @@index([role])
@@ -246,9 +253,41 @@ model Transaction {
   @@map("transactions")
 }
 
+model Brand {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  logoUrl     String?
+  website     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  facilities  Facility[]
+  members     BrandMember[]
+
+  @@map("brands")
+}
+
+model BrandMember {
+  id        String          @id @default(uuid())
+  brandId   String
+  userId    String
+  role      BrandMemberRole @default(STAFF)
+  createdAt DateTime        @default(now())
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, userId])
+  @@index([brandId])
+  @@index([userId])
+  @@map("brand_members")
+}
+
 model Facility {
   id          String   @id @default(uuid())
   partnerId   String
+  brandId     String?
   name        String
   description String?
   address     String
@@ -262,9 +301,11 @@ model Facility {
   updatedAt   DateTime @updatedAt
 
   partner User      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  brand   Brand?    @relation(fields: [brandId], references: [id], onDelete: SetNull)
   slots   TimeSlot[]
 
   @@index([partnerId])
+  @@index([brandId])
   @@map("facilities")
 }
 
