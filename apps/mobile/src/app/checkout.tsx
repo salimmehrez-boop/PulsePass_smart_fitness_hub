@@ -8,8 +8,8 @@ import {
   simulatePurchase,
   getCreditPackages,
   type CreditPackage,
-} from '../../lib/auth';
-import { useWalletStore } from '../../stores/wallet';
+} from '../lib/auth';
+import { useWalletStore } from '../stores/wallet';
 
 export default function CheckoutScreen() {
   const router = useRouter();

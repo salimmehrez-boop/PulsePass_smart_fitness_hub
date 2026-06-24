@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { StyleSheet, ScrollView, View } from 'react-native';
 import { Button, Typography, Card, kineticTokens } from '@pulsepass/ui';
-import { getCreditPackages, type CreditPackage } from '../../lib/auth';
+import { getCreditPackages, type CreditPackage } from '../lib/auth';
 
 function formatPrice(price: number, currency: string): string {
   const value = price / 100;

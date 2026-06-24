@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Button, Typography, kineticTokens } from '@pulsepass/ui';
-import { useWalletStore } from '../../stores/wallet';
+import { useWalletStore } from '../stores/wallet';
 
 export default function PurchaseSuccessScreen() {
   const router = useRouter();
