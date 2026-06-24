@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import * as SplashScreen from 'expo-splash-screen';
 import { useAuthStore } from '../stores/auth';
 import { useAuthInit } from '../hooks/useAuthInit';
 import { useHealthSync } from '../hooks/useHealthSync';
@@ -17,6 +18,8 @@ import {
   registerBackgroundHealthSync,
   unregisterBackgroundHealthSync,
 } from '../lib/backgroundSync';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +60,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       unregisterBackgroundHealthSync().catch(() => {});
     }
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [isLoading]);
 
   if (isLoading) {
     return (
