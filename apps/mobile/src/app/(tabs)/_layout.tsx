@@ -8,9 +8,9 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="events" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="badges" />
+      <Tabs.Screen name="community" />
       <Tabs.Screen name="profile" />
     </Tabs>
   );

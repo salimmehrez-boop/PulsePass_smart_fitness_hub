@@ -20,9 +20,9 @@ type TabDef = {
 
 const TAB_DEFS: TabDef[] = [
   { route: 'index', label: 'Home', icon: 'home' },
-  { route: 'events', label: 'Événements', icon: 'event-available' },
-  { route: 'explore', label: 'Social', icon: 'group' },
-  { route: 'badges', label: 'Tickets', icon: 'confirmation-number' },
+  { route: 'explore', label: 'Explorer', icon: 'explore' },
+  { route: 'badges', label: 'Pass', icon: 'qr-code' },
+  { route: 'community', label: 'Communauté', icon: 'group' },
   { route: 'profile', label: 'Profil', icon: 'person' },
 ];
 

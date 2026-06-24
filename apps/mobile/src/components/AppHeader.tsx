@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
+import type React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const BG = '#131313';
-const STROKE = '#333333';
-const WHITE = '#e5e2e1';
+const BG = '#031427';
+const STROKE = '#1b2b3f';
+const WHITE = '#d3e4fe';
 
 interface AppHeaderProps {
   title?: string;
@@ -13,9 +14,10 @@ interface AppHeaderProps {
   onBack?: () => void;
   onSearch?: () => void;
   rightAction?: ReactNode;
+  rightIcon?: React.ComponentProps<typeof MaterialIcons>['name'];
 }
 
-export function AppHeader({ title = 'PULSEPASS', showBack, onBack, onSearch, rightAction }: AppHeaderProps) {
+export function AppHeader({ title = 'PULSEPASS', showBack, onBack, onSearch, rightAction, rightIcon }: AppHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -36,7 +38,7 @@ export function AppHeader({ title = 'PULSEPASS', showBack, onBack, onSearch, rig
         <View style={styles.rightSlot}>
           {rightAction ?? (
             <TouchableOpacity style={styles.iconBtn} onPress={onSearch} activeOpacity={0.7}>
-              <MaterialIcons name="search" size={24} color={WHITE} />
+              <MaterialIcons name={rightIcon ?? 'search'} size={24} color={WHITE} />
             </TouchableOpacity>
           )}
         </View>

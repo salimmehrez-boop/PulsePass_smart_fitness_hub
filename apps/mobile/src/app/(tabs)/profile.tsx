@@ -1,25 +1,58 @@
-import { View, StyleSheet, ScrollView, FlatList } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
+import { MaterialIcons } from '@expo/vector-icons';
 import { AppHeader } from '../../components/AppHeader';
 import { useAuthStore } from '../../stores/auth';
-import { logout, getWallet, getBookings } from '../../lib/auth';
+import { logout, getWallet, getBookings, getBadges } from '../../lib/auth';
 import { useWalletStore } from '../../stores/wallet';
 import { useEffect, useState } from 'react';
-import type { Booking } from '../../lib/auth';
+import type { Booking, Badge } from '../../lib/auth';
 
-function formatDate(iso: string): string {
-  const date = new Date(iso);
-  return date.toLocaleDateString('fr-FR', {
-    weekday: 'short',
+const BG = '#031427';
+const SURFACE = '#0b1c30';
+const SURFACE_HIGH = '#1b2b3f';
+const LIME = '#c3f400';
+const ON_PRIMARY = '#1a2400';
+const ON_SURFACE = '#d3e4fe';
+const ON_VARIANT = '#8a95a8';
+const ERROR = '#ffb4ab';
+
+const ACTIVITY_LABELS: Record<string, string> = {
+  YOGA: 'Yoga',
+  PADEL: 'Padel',
+  SWIMMING: 'Natation',
+  CROSSFIT: 'CrossFit',
+  RUNNING: 'Running',
+  PILATES: 'Pilates',
+  MUSCULATION: 'Musculation',
+  BOXING: 'Boxe',
+  DANCE: 'Danse',
+};
+
+const ACTIVITY_ICONS: Record<string, string> = {
+  YOGA: '🧘',
+  PADEL: '🏓',
+  SWIMMING: '🏊',
+  CROSSFIT: '💪',
+  RUNNING: '🏃',
+  PILATES: '🤸',
+  MUSCULATION: '🏋️',
+  BOXING: '🥊',
+  DANCE: '💃',
+};
+
+function formatShortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
   });
 }
 
-function formatTime(iso: string): string {
-  const date = new Date(iso);
-  return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+function memberSince(createdAt?: string | null): string {
+  if (!createdAt) return '';
+  const d = new Date(createdAt);
+  return `Membre depuis ${d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}`;
 }
 
 export default function ProfileScreen() {
@@ -27,17 +60,14 @@ export default function ProfileScreen() {
   const { user, logout: logoutStore } = useAuthStore();
   const { balance, setBalance } = useWalletStore();
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [isLoadingBookings, setIsLoadingBookings] = useState(true);
+  const [badges, setBadges] = useState<Badge[]>([]);
 
   useEffect(() => {
-    getWallet()
-      .then(wallet => setBalance(wallet.balance))
-      .catch(() => {});
-
-    getBookings()
-      .then(data => setBookings(data))
-      .catch(() => {})
-      .finally(() => setIsLoadingBookings(false));
+    Promise.all([
+      getWallet().then(w => setBalance(w.balance)).catch(() => {}),
+      getBookings().then(setBookings).catch(() => {}),
+      getBadges().then(setBadges).catch(() => {}),
+    ]);
   }, [setBalance]);
 
   async function handleLogout() {
@@ -46,162 +76,524 @@ export default function ProfileScreen() {
     router.replace('/login');
   }
 
+  const firstName = user?.firstName ?? '';
+  const lastName = user?.lastName ?? '';
+  const fullName = [firstName, lastName].filter(Boolean).join(' ') || user?.email?.split('@')[0] || 'Sportif';
+  const initials = ([firstName.charAt(0), lastName.charAt(0)].filter(Boolean).join('') || '?').toUpperCase();
+  const earnedBadges = badges.filter(b => b.earned);
+  const checkedIn = bookings.filter(b => b.status === 'CHECKED_IN');
+  const recentActivity = [...checkedIn]
+    .sort((a, b) => new Date(b.slot.startAt).getTime() - new Date(a.slot.startAt).getTime())
+    .slice(0, 4);
+  const totalWorkouts = checkedIn.length;
+  const activeMinutes = totalWorkouts * 55;
+  const calories = totalWorkouts * 420;
+
   return (
     <View style={styles.screen}>
-      <AppHeader title="PROFIL" />
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <AppHeader title="PulsePass" rightIcon="notifications-none" />
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-      <Card style={styles.profileCard}>
-        <Typography variant="title">{user?.firstName ?? user?.email ?? 'Utilisateur'}</Typography>
-        <Typography variant="caption">{user?.email}</Typography>
-      </Card>
-
-      <View style={styles.statsRow}>
-        <Card style={styles.statCard}>
-          <Typography variant="display" style={styles.statValue}>
-            {bookings.length}
-          </Typography>
-          <Typography variant="caption">Séances</Typography>
-        </Card>
-        <Card style={styles.statCard}>
-          <Typography variant="display" style={styles.statValue}>
-            {balance}
-          </Typography>
-          <Typography variant="caption">Crédits</Typography>
-        </Card>
-      </View>
-
-      <Typography variant="title">Réservations</Typography>
-
-      {isLoadingBookings ? (
-        <Typography variant="caption">Chargement...</Typography>
-      ) : bookings.length === 0 ? (
-        <Typography variant="caption">Aucune réservation pour le moment.</Typography>
-      ) : (
-        <FlatList
-          data={bookings}
-          keyExtractor={item => item.id}
-          scrollEnabled={false}
-          nestedScrollEnabled
-          renderItem={({ item: booking }) => (
-            <Card style={styles.bookingCard}>
-              <View style={styles.bookingHeader}>
-                <Typography variant="body">{booking.slot.facility.name}</Typography>
-                <Typography
-                  variant="label"
-                  color={
-                    booking.status === 'CHECKED_IN'
-                      ? kineticTokens.colors.success
-                      : kineticTokens.colors.primary
-                  }
-                >
-                  {booking.status}
-                </Typography>
+        {/* Profile header */}
+        <View style={styles.profileHeader}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
+          <View style={styles.eliteBadge}>
+            <MaterialIcons name="star" size={10} color={LIME} />
+            <Text style={styles.eliteBadgeText}>ELITE</Text>
+          </View>
+          <Text style={styles.profileName}>{fullName}</Text>
+          <View style={styles.profileMeta}>
+            <View style={styles.metaItem}>
+              <MaterialIcons name="email" size={12} color={ON_VARIANT} />
+              <Text style={styles.metaText}>{user?.email ?? ''}</Text>
+            </View>
+            {(user as any)?.createdAt && (
+              <View style={styles.metaItem}>
+                <MaterialIcons name="calendar-today" size={12} color={ON_VARIANT} />
+                <Text style={styles.metaText}>{memberSince((user as any).createdAt)}</Text>
               </View>
-              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-                {booking.slot.activityType} • {formatDate(booking.slot.startAt)}{' '}
-                {formatTime(booking.slot.startAt)}
-              </Typography>
-              <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
-                {booking.creditsDeducted} crédits
-              </Typography>
-              {booking.status === 'CONFIRMED' && (
-                <Button
-                  title="Voir le QR"
-                  variant="secondary"
-                  onPress={() =>
-                    router.push({
-                      pathname: '/booking/[id]',
-                      params: { id: booking.slot.id, facilityId: booking.slot.facility.id },
-                    })
-                  }
-                />
-              )}
-            </Card>
-          )}
-          ItemSeparatorComponent={() => <View style={{ height: kineticTokens.spacing.lg }} />}
-        />
-      )}
+            )}
+          </View>
+          <View style={styles.profileActions}>
+            <TouchableOpacity style={styles.editBtn} onPress={() => router.push('/edit-profile')}>
+              <Text style={styles.editBtnText}>EDIT PROFILE</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.shareBtn}>
+              <MaterialIcons name="share" size={18} color={ON_SURFACE} />
+            </TouchableOpacity>
+          </View>
+        </View>
 
-      <Button title="Recharger mes crédits" onPress={() => router.push('/purchase-credits')} />
-      <Button
-        title="Historique wallet"
-        onPress={() => router.push('/wallet-history')}
-        variant="secondary"
-      />
-      <Button
-        title="Mes réservations"
-        onPress={() => router.push('/my-bookings')}
-        variant="secondary"
-      />
-      <Button
-        title="Buddies disponibles"
-        onPress={() => router.push('/buddy-sessions')}
-        variant="secondary"
-      />
-      <Button title="Mes messages" onPress={() => router.push('/messages')} variant="secondary" />
-      <Button
-        title="Modifier le profil"
-        onPress={() => router.push('/edit-profile')}
-        variant="secondary"
-      />
-      <Button
-        title="Profil fitness"
-        onPress={() => router.push('/edit-fitness')}
-        variant="secondary"
-      />
-      <Button
-        title="Appareils connectés"
-        onPress={() => router.push('/wearables')}
-        variant="secondary"
-      />
-      {(user?.role === 'PARTNER' || user?.role === 'ADMIN') && (
-        <Button
-          title="Espace partenaire"
-          onPress={() => router.push('/partner/dashboard')}
-          variant="secondary"
-        />
-      )}
-      <Button title="Se déconnecter" onPress={handleLogout} variant="ghost" />
-    </ScrollView>
+        {/* Fitness Statistics */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionAccent} />
+            <Text style={styles.sectionTitle}>FITNESS STATISTICS</Text>
+            <Text style={styles.sectionPeriod}>Last 30 Days</Text>
+          </View>
+
+          {[
+            { icon: 'fitness-center', label: 'Total Workouts', value: totalWorkouts.toString(), unit: '' },
+            { icon: 'local-fire-department', label: 'Calories Burned', value: calories.toLocaleString('fr-FR'), unit: 'KCAL' },
+            { icon: 'timer', label: 'Active Minutes', value: activeMinutes.toLocaleString('fr-FR'), unit: 'MINS' },
+          ].map(stat => (
+            <View key={stat.label} style={styles.statCard}>
+              <View style={styles.statIconWrap}>
+                <MaterialIcons name={stat.icon as any} size={20} color={LIME} />
+              </View>
+              <Text style={styles.statLabel}>{stat.label}</Text>
+              <View style={styles.statValueRow}>
+                <Text style={styles.statValue}>{stat.value}</Text>
+                {stat.unit ? <Text style={styles.statUnit}>{stat.unit}</Text> : null}
+              </View>
+              <View style={styles.miniBarRow}>
+                {[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 1.0].map((h, i) => (
+                  <View key={i} style={[styles.miniBar, { height: h * 32, opacity: i === 6 ? 1 : 0.35 + h * 0.3 }]} />
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Credit balance */}
+        <View style={styles.creditRow}>
+          <View style={styles.creditIcon}><Text style={styles.creditIconText}>⚡</Text></View>
+          <View style={styles.creditInfo}>
+            <Text style={styles.creditLabel}>Solde Actuel</Text>
+            <Text style={styles.creditValue}>{balance} Crédits</Text>
+          </View>
+          <TouchableOpacity style={styles.rechargeBtn} onPress={() => router.push('/purchase-credits')}>
+            <Text style={styles.rechargeBtnText}>Recharger</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Achievements & Badges */}
+        {earnedBadges.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionAccent} />
+              <Text style={styles.sectionTitle}>ACHIEVEMENTS & BADGES</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll}>
+              {earnedBadges.map(badge => (
+                <View key={badge.id} style={styles.badgeCard}>
+                  <View style={styles.badgeIcon}><Text style={styles.badgeEmoji}>🏅</Text></View>
+                  <Text style={styles.badgeName}>{badge.name}</Text>
+                  <Text style={styles.badgeDesc} numberOfLines={2}>{badge.description}</Text>
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Recent Activity */}
+        {recentActivity.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionAccent} />
+              <Text style={styles.sectionTitle}>RECENT ACTIVITY</Text>
+              <TouchableOpacity onPress={() => router.push('/my-bookings')}>
+                <Text style={styles.viewAll}>VIEW ALL HISTORY</Text>
+              </TouchableOpacity>
+            </View>
+            {recentActivity.map(b => (
+              <View key={b.id} style={styles.activityItem}>
+                <View style={styles.activityIcon}>
+                  <Text style={styles.activityEmoji}>{ACTIVITY_ICONS[b.slot.activityType] ?? '🏃'}</Text>
+                </View>
+                <View style={styles.activityInfo}>
+                  <Text style={styles.activityType}>
+                    {ACTIVITY_LABELS[b.slot.activityType] ?? b.slot.activityType}
+                  </Text>
+                  <Text style={styles.activityFacility}>📍 {b.slot.facility.name}</Text>
+                  <View style={styles.activityMeta}>
+                    <Text style={styles.activityMetaText}>Durée: 60 Mins</Text>
+                    <Text style={styles.activityMetaText}>Date: {formatShortDate(b.slot.startAt)}</Text>
+                  </View>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Settings */}
+        <View style={styles.settingsSection}>
+          {([
+            { label: 'Profil fitness', icon: 'fitness-center', route: '/edit-fitness' },
+            { label: 'Appareils connectés', icon: 'watch', route: '/wearables' },
+            { label: 'Mes messages', icon: 'message', route: '/messages' },
+            { label: 'Historique wallet', icon: 'account-balance-wallet', route: '/wallet-history' },
+            { label: 'Mes réservations', icon: 'event-note', route: '/my-bookings' },
+            ...(user?.role === 'PARTNER' || user?.role === 'ADMIN'
+              ? [{ label: 'Espace partenaire', icon: 'business', route: '/partner/dashboard' }]
+              : []),
+          ] as const).map((item, i, arr) => (
+            <TouchableOpacity
+              key={item.route}
+              style={[styles.settingsItem, i === arr.length - 1 && styles.settingsItemLast]}
+              onPress={() => router.push(item.route as never)}
+            >
+              <MaterialIcons name={item.icon as any} size={20} color={ON_VARIANT} />
+              <Text style={styles.settingsLabel}>{item.label}</Text>
+              <MaterialIcons name="chevron-right" size={20} color={ON_VARIANT} />
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+          <MaterialIcons name="logout" size={18} color={ERROR} />
+          <Text style={styles.logoutText}>Se déconnecter</Text>
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: kineticTokens.colors.background,
-  },
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: kineticTokens.spacing.lg,
-    gap: kineticTokens.spacing.lg,
-    paddingBottom: kineticTokens.spacing.xl * 2,
-  },
-  profileCard: {
-    gap: kineticTokens.spacing.xs,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: kineticTokens.spacing.md,
-  },
-  statCard: {
-    flex: 1,
+  screen: { flex: 1, backgroundColor: BG },
+  scroll: { flex: 1 },
+  content: { paddingBottom: 80, gap: 20 },
+
+  profileHeader: {
     alignItems: 'center',
-    gap: kineticTokens.spacing.xs,
+    paddingTop: 24,
+    paddingHorizontal: 20,
+    gap: 8,
+  },
+  avatar: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: '#1b2b3f',
+    borderWidth: 3,
+    borderColor: LIME,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontFamily: 'Montserrat',
+    fontSize: 32,
+    fontWeight: '800',
+    color: LIME,
+  },
+  eliteBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#1a2400',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: LIME,
+    alignSelf: 'flex-end',
+    marginTop: -20,
+    marginRight: -60,
+  },
+  eliteBadgeText: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 10,
+    fontWeight: '700',
+    color: LIME,
+    letterSpacing: 1.5,
+  },
+  profileName: {
+    fontFamily: 'Montserrat',
+    fontSize: 22,
+    fontWeight: '800',
+    color: ON_SURFACE,
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  profileMeta: {
+    gap: 4,
+    alignItems: 'center',
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metaText: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: ON_VARIANT,
+  },
+  profileActions: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 8,
+  },
+  editBtn: {
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: LIME,
+  },
+  editBtnText: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    fontWeight: '700',
+    color: ON_PRIMARY,
+    letterSpacing: 1,
+  },
+  shareBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: SURFACE_HIGH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  section: { paddingHorizontal: 20, gap: 12 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sectionAccent: {
+    width: 4,
+    height: 18,
+    backgroundColor: LIME,
+    borderRadius: 2,
+  },
+  sectionTitle: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 12,
+    fontWeight: '700',
+    color: ON_SURFACE,
+    letterSpacing: 1.5,
+    flex: 1,
+  },
+  sectionPeriod: {
+    fontFamily: 'Inter',
+    fontSize: 11,
+    color: ON_VARIANT,
+  },
+  viewAll: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 9,
+    fontWeight: '600',
+    color: LIME,
+    letterSpacing: 1,
+  },
+
+  statCard: {
+    backgroundColor: SURFACE,
+    borderRadius: 16,
+    padding: 16,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: SURFACE_HIGH,
+  },
+  statIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#1a2400',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: ON_VARIANT,
+  },
+  statValueRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
   },
   statValue: {
-    color: kineticTokens.colors.primary,
+    fontFamily: 'Montserrat',
+    fontSize: 28,
+    fontWeight: '800',
+    color: ON_SURFACE,
+    lineHeight: 36,
   },
-  bookingCard: {
-    gap: kineticTokens.spacing.sm,
+  statUnit: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    color: ON_VARIANT,
+    letterSpacing: 0.5,
   },
-  bookingHeader: {
+  miniBarRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    gap: 4,
+    height: 36,
+    marginTop: 8,
+  },
+  miniBar: {
+    flex: 1,
+    backgroundColor: LIME,
+    borderRadius: 2,
+  },
+
+  creditRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: SURFACE,
+    borderRadius: 16,
+    padding: 16,
+    marginHorizontal: 20,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: SURFACE_HIGH,
+  },
+  creditIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#1a2400',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  creditIconText: { fontSize: 20 },
+  creditInfo: { flex: 1 },
+  creditLabel: { fontFamily: 'Inter', fontSize: 11, color: ON_VARIANT },
+  creditValue: { fontFamily: 'Montserrat', fontSize: 16, fontWeight: '700', color: LIME },
+  rechargeBtn: {
+    backgroundColor: LIME,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  rechargeBtnText: {
+    fontFamily: 'Montserrat',
+    fontSize: 12,
+    fontWeight: '700',
+    color: ON_PRIMARY,
+  },
+
+  hScroll: {
+    marginHorizontal: -20,
+    paddingHorizontal: 20,
+  },
+  badgeCard: {
+    backgroundColor: SURFACE,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    gap: 8,
+    width: 120,
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#7a4f00',
+  },
+  badgeIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#2a1500',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#ffa500',
+  },
+  badgeEmoji: { fontSize: 24 },
+  badgeName: {
+    fontFamily: 'Montserrat',
+    fontSize: 12,
+    fontWeight: '700',
+    color: ON_SURFACE,
+    textAlign: 'center',
+  },
+  badgeDesc: {
+    fontFamily: 'Inter',
+    fontSize: 10,
+    color: ON_VARIANT,
+    textAlign: 'center',
+  },
+
+  activityItem: {
+    flexDirection: 'row',
+    backgroundColor: SURFACE,
+    borderRadius: 14,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: SURFACE_HIGH,
+  },
+  activityIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#1a2400',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activityEmoji: { fontSize: 20 },
+  activityInfo: { flex: 1, gap: 2 },
+  activityType: {
+    fontFamily: 'Montserrat',
+    fontSize: 14,
+    fontWeight: '700',
+    color: ON_SURFACE,
+  },
+  activityFacility: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: ON_VARIANT,
+  },
+  activityMeta: {
+    flexDirection: 'row',
+    gap: 16,
+    marginTop: 4,
+  },
+  activityMetaText: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 10,
+    color: ON_VARIANT,
+    letterSpacing: 0.3,
+  },
+
+  settingsSection: {
+    marginHorizontal: 20,
+    backgroundColor: SURFACE,
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: SURFACE_HIGH,
+  },
+  settingsItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: SURFACE_HIGH,
+  },
+  settingsItemLast: {
+    borderBottomWidth: 0,
+  },
+  settingsLabel: {
+    flex: 1,
+    fontFamily: 'Inter',
+    fontSize: 14,
+    color: ON_SURFACE,
+  },
+
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#3d1515',
+  },
+  logoutText: {
+    fontFamily: 'Montserrat',
+    fontSize: 14,
+    fontWeight: '600',
+    color: ERROR,
   },
 });

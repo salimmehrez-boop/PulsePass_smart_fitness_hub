@@ -41,10 +41,13 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     if (isLoading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
+    const onWelcome = !segments[0] || segments[0] === 'index';
 
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/login');
+    if (!isAuthenticated && !inAuthGroup && !onWelcome) {
+      router.replace('/');
     } else if (isAuthenticated && inAuthGroup) {
+      router.replace('/(tabs)');
+    } else if (isAuthenticated && onWelcome) {
       router.replace('/(tabs)');
     }
   }, [isAuthenticated, isLoading, segments, router]);
@@ -147,6 +150,7 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen name="buddy-sessions" options={{ title: 'Buddies disponibles' }} />
+            <Stack.Screen name="(tabs)/events" options={{ title: 'Événements', headerShown: false }} />
             <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
             <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
             <Stack.Screen
