@@ -39,6 +39,7 @@ export default function AccessPassScreen() {
   const appState = useRef(AppState.currentState);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const passRef = useRef<AccessPass | null>(null);
 
   // Check NFC availability once
   useEffect(() => {
@@ -95,6 +96,7 @@ export default function AccessPassScreen() {
     try {
       setIsOffline(false);
       const fresh = await generateAccessPass(id);
+      passRef.current = fresh;
       setPass(fresh);
       setError(null);
 
@@ -105,14 +107,14 @@ export default function AccessPassScreen() {
       const message = err instanceof Error ? err.message : 'Impossible de générer le pass.';
       setError(message);
 
-      if (pass) {
+      if (passRef.current) {
         setIsOffline(true);
-        const expiry = new Date(pass.expiresAt).getTime();
+        const expiry = new Date(passRef.current.expiresAt).getTime();
         const remaining = Math.max(0, Math.ceil((expiry - Date.now()) / 1000));
         setSecondsLeft(remaining);
       }
     }
-  }, [id, pass]);
+  }, [id]);
 
   useEffect(() => {
     async function init() {
