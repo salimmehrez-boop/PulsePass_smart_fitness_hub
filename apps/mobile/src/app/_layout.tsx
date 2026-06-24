@@ -120,9 +120,9 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)/onboarding-activities" options={{ title: 'Activités' }} />
             <Stack.Screen name="(auth)/onboarding-level" options={{ title: 'Niveau' }} />
             <Stack.Screen name="(auth)/onboarding-frequency" options={{ title: 'Fréquence' }} />
-            <Stack.Screen name="(auth)/purchase-credits" options={{ title: 'Recharger' }} />
-            <Stack.Screen name="(auth)/checkout" options={{ title: 'Paiement' }} />
-            <Stack.Screen name="(auth)/purchase-success" options={{ title: 'Succès' }} />
+            <Stack.Screen name="purchase-credits" options={{ title: 'Recharger' }} />
+            <Stack.Screen name="checkout" options={{ title: 'Paiement' }} />
+            <Stack.Screen name="purchase-success" options={{ title: 'Succès' }} />
             <Stack.Screen name="verify-email" options={{ title: 'Vérification email' }} />
             <Stack.Screen name="index" options={{ title: 'Bienvenue' }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
