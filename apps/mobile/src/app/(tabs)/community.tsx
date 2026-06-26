@@ -76,22 +76,15 @@ export default function CommunityScreen() {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [liveSessions, setLiveSessions] = useState<BuddySession[]>([]);
-  const [suggestions, setSuggestions] = useState<BuddySuggestion[]>([]);
-  const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [suggestions] = useState<BuddySuggestion[]>([]);
+  const [challenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
-      const [sessionsData, suggestionsData, challengesData] = await Promise.allSettled([
-        api.get('/buddy-sessions?status=OPEN&limit=10') as Promise<BuddySession[]>,
-        api.get('/buddy-sessions/suggestions?limit=4') as Promise<BuddySuggestion[]>,
-        api.get('/challenges?limit=5') as Promise<Challenge[]>,
-      ]);
-
-      if (sessionsData.status === 'fulfilled') setLiveSessions(sessionsData.value);
-      if (suggestionsData.status === 'fulfilled') setSuggestions(suggestionsData.value);
-      if (challengesData.status === 'fulfilled') setChallenges(challengesData.value);
+      const sessions = await (api.get('/buddy-sessions') as Promise<BuddySession[]>);
+      setLiveSessions(sessions);
     } catch {
       // fail silently, show empty state
     } finally {

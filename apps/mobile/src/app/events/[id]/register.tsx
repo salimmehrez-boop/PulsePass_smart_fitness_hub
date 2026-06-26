@@ -177,10 +177,11 @@ function StepForm({
 }) {
   const canContinue = fields.every(f => !f.required || (answers[f.key] ?? '').trim().length > 0);
 
-  if (fields.length === 0) {
-    onNext();
-    return null;
-  }
+  useEffect(() => {
+    if (fields.length === 0) onNext();
+  }, [fields.length, onNext]);
+
+  if (fields.length === 0) return null;
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>
@@ -245,10 +246,11 @@ function StepDocuments({
   onNext: () => void;
   onBack: () => void;
 }) {
-  if (!requiresMedical) {
-    onNext();
-    return null;
-  }
+  useEffect(() => {
+    if (!requiresMedical) onNext();
+  }, [requiresMedical, onNext]);
+
+  if (!requiresMedical) return null;
 
   return (
     <ScrollView contentContainerStyle={stepStyles.content}>

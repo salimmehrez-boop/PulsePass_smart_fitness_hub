@@ -142,15 +142,7 @@ export default function HomeScreen() {
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel={`Voir la réservation pour ${nextBooking.slot.facility.name}`}
-              onPress={() =>
-                router.push({
-                  pathname: '/booking/[id]',
-                  params: {
-                    id: nextBooking.slot.id,
-                    facilityId: nextBooking.slot.facility.id,
-                  },
-                })
-              }
+              onPress={() => router.push(`/access-pass/${nextBooking.id}` as never)}
             >
               <Card style={styles.nextBookingCard}>
                 <View style={styles.row}>

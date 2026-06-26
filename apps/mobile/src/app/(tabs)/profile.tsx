@@ -73,7 +73,7 @@ export default function ProfileScreen() {
   async function handleLogout() {
     await logout();
     logoutStore();
-    router.replace('/login');
+    router.replace('/(auth)/login');
   }
 
   const firstName = user?.firstName ?? '';
