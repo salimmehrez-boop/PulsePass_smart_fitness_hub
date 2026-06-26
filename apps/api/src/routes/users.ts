@@ -61,6 +61,51 @@ export async function userRoutes(app: FastifyInstance) {
     return user;
   });
 
+  app.get('/search', { preHandler: [app.authenticate] }, async (request, reply) => {
+    const authUser = getAuthUser(request);
+    const { q, limit } = request.query as { q?: string; limit?: string };
+    if (!q || q.trim().length < 2) {
+      return reply.status(400).send({ error: 'Query must be at least 2 characters' });
+    }
+
+    const take = Math.min(Number(limit) || 20, 50);
+    const users = await app.prisma.user.findMany({
+      where: {
+        id: { not: authUser.sub },
+        OR: [
+          { firstName: { contains: q.trim(), mode: 'insensitive' } },
+          { lastName: { contains: q.trim(), mode: 'insensitive' } },
+        ],
+      },
+      select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+      take,
+    });
+
+    // Enrich with connection status
+    const connections = await app.prisma.buddyConnection.findMany({
+      where: {
+        OR: [
+          { requesterId: authUser.sub, addresseeId: { in: users.map(u => u.id) } },
+          { requesterId: { in: users.map(u => u.id) }, addresseeId: authUser.sub },
+        ],
+      },
+    });
+
+    const enriched = users.map(u => {
+      const conn = connections.find(c => c.requesterId === u.id || c.addresseeId === u.id);
+      let connectionStatus: 'NONE' | 'PENDING_SENT' | 'PENDING_RECEIVED' | 'ACCEPTED' | 'BLOCKED' = 'NONE';
+      if (conn) {
+        if (conn.status === 'ACCEPTED') connectionStatus = 'ACCEPTED';
+        else if (conn.status === 'BLOCKED') connectionStatus = 'BLOCKED';
+        else if (conn.requesterId === authUser.sub) connectionStatus = 'PENDING_SENT';
+        else connectionStatus = 'PENDING_RECEIVED';
+      }
+      return { ...u, connectionStatus, connectionId: conn?.id ?? null };
+    });
+
+    return { users: enriched };
+  });
+
   app.post('/me/push-token', { preHandler: [app.authenticate] }, async (request, reply) => {
     const authUser = getAuthUser(request);
     const result = pushTokenSchema.safeParse(request.body);

@@ -22,6 +22,7 @@ const TAB_DEFS: TabDef[] = [
   { route: 'index', label: 'Home', icon: 'home' },
   { route: 'explore', label: 'Explorer', icon: 'explore' },
   { route: 'badges', label: 'Pass', icon: 'qr-code' },
+  { route: 'activities', label: 'Activités', icon: 'sports' },
   { route: 'community', label: 'Communauté', icon: 'group' },
   { route: 'profile', label: 'Profil', icon: 'person' },
 ];

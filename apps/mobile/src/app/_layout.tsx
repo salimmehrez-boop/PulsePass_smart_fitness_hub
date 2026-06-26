@@ -93,11 +93,15 @@ export default function RootLayout() {
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
       const data = response.notification.request.content.data as
-        | { bookingId?: string; screen?: string }
+        | { bookingId?: string; screen?: string; activityId?: string; connectionId?: string; type?: string }
         | undefined;
 
       if (data?.screen === 'access-pass' && data.bookingId) {
         router.push(`/access-pass/${data.bookingId}`);
+      } else if (data?.activityId && (data.type === 'ACTIVITY_INVITED' || data.type === 'ACTIVITY_ACCEPTED' || data.type === 'ACTIVITY_JOINED' || data.type === 'ACTIVITY_JOIN_REQUEST' || data.type === 'ACTIVITY_APPROVED' || data.type === 'ACTIVITY_CANCELLED')) {
+        router.push(`/activities/${data.activityId}` as never);
+      } else if (data?.type === 'BUDDY_REQUEST' || data?.type === 'BUDDY_ACCEPTED') {
+        router.push('/buddy-connections' as never);
       }
     });
 
@@ -182,6 +186,11 @@ export default function RootLayout() {
             <Stack.Screen name="tournaments/create" options={{ title: 'Créer un tournoi', headerShown: false }} />
             <Stack.Screen name="tournaments/[id]" options={{ title: 'Tournoi', headerShown: false }} />
             <Stack.Screen name="tournaments/[id]/score" options={{ title: 'Saisir score', headerShown: false }} />
+            <Stack.Screen name="activities/create" options={{ headerShown: false }} />
+            <Stack.Screen name="activities/[id]/index" options={{ headerShown: false }} />
+            <Stack.Screen name="activities/[id]/participants" options={{ headerShown: false }} />
+            <Stack.Screen name="buddy-connections/index" options={{ headerShown: false }} />
+            <Stack.Screen name="buddy-connections/search" options={{ headerShown: false }} />
           </Stack>
           <StatusBar style="light" />
         </AuthGuard>

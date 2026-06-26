@@ -10,6 +10,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="badges" />
+      <Tabs.Screen name="activities" />
       <Tabs.Screen name="community" />
       <Tabs.Screen name="profile" />
     </Tabs>
