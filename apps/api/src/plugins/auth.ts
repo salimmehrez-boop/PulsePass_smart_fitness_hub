@@ -5,7 +5,7 @@ import {
   createEmailVerificationService,
   type EmailVerificationService,
 } from '../services/emailVerification.js';
-import { createEmailService } from '../services/email.js';
+import { createEmailService, type EmailService } from '../services/email.js';
 import {
   createPasswordResetService,
   type PasswordResetService,
@@ -16,6 +16,7 @@ declare module 'fastify' {
     authService: AuthService;
     emailVerificationService: EmailVerificationService;
     passwordResetService: PasswordResetService;
+    emailService: EmailService;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
     authorize: (
       allowedRoles: string[]
@@ -61,4 +62,5 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
   app.decorate('authService', createAuthService(app, app.prisma, emailVerificationService, app.redis));
   app.decorate('emailVerificationService', emailVerificationService);
   app.decorate('passwordResetService', passwordResetService);
+  app.decorate('emailService', emailService);
 });

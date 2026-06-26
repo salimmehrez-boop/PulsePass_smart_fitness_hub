@@ -23,6 +23,26 @@ export async function bookingRoutes(app: FastifyInstance) {
 
     try {
       const booking = await app.bookingService.createBooking(authUser.sub, result.data);
+
+      // Non-blocking booking confirmation email
+      app.prisma.user
+        .findUnique({ where: { id: authUser.sub }, select: { email: true, firstName: true } })
+        .then(user => {
+          if (!user) return;
+          const startAt = new Date(booking.slot.startAt).toLocaleString('fr-MA', {
+            timeZone: 'Africa/Casablanca',
+            dateStyle: 'full',
+            timeStyle: 'short',
+          });
+          return app.emailService.send({
+            to: user.email,
+            subject: 'Réservation confirmée — PulsePass',
+            text: `Bonjour ${user.firstName ?? ''},\n\nTa réservation pour "${booking.slot.activityType}" chez ${booking.slot.facility.name} le ${startAt} est confirmée.\n\nL'équipe PulsePass`,
+            html: `<div style="font-family: Montserrat, sans-serif; color: #d3e4fe; background: #031427; padding: 32px; max-width: 480px;"><h1 style="color: #c3f400;">PulsePass</h1><p>Bonjour ${user.firstName ?? ''},</p><p>Ta réservation pour <strong>${booking.slot.activityType}</strong> chez <strong>${booking.slot.facility.name}</strong> le <strong>${startAt}</strong> est confirmée.</p><p style="font-size:12px;color:#7a9abf;">Pour accéder à ta séance, présente ton QR code dans l'app.</p></div>`,
+          });
+        })
+        .catch(() => {});
+
       return reply.status(201).send(booking);
     } catch (error) {
       if (error instanceof BookingError) {

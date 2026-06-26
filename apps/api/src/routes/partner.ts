@@ -64,6 +64,19 @@ const amenityTypeSchema = z.enum([
   'PHYSIO',
 ]);
 
+const createFacilitySchema = z.object({
+  name: z.string().min(1),
+  address: z.string().min(1),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  description: z.string().optional(),
+  equipment: z.array(equipmentTypeSchema).optional(),
+  amenities: z.array(amenityTypeSchema).optional(),
+  superficie: z.number().int().positive().optional(),
+  openingHours: z.record(z.unknown()).optional(),
+  geofencingRadius: z.number().int().min(10).max(500).optional(),
+});
+
 const updateFacilitySchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().optional(),
@@ -186,6 +199,25 @@ export async function partnerRoutes(app: FastifyInstance) {
     const authUser = getAuthUser(request);
     const facilities = await app.partnerService.listFacilities(authUser.sub);
     return reply.send(facilities);
+  });
+
+  app.post('/facilities', { preHandler: partnerGuard }, async (request, reply) => {
+    const authUser = getAuthUser(request);
+    const result = createFacilitySchema.safeParse(request.body);
+
+    if (!result.success) {
+      return reply.status(400).send({ error: result.error.flatten() });
+    }
+
+    try {
+      const facility = await app.partnerService.createFacility(authUser.sub, result.data);
+      return reply.status(201).send(facility);
+    } catch (error) {
+      if (error instanceof PartnerError) {
+        return reply.status(400).send({ error: error.message });
+      }
+      throw error;
+    }
   });
 
   app.patch('/facilities/:id', { preHandler: partnerGuard }, async (request, reply) => {

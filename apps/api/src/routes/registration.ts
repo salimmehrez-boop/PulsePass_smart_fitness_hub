@@ -57,6 +57,29 @@ export async function registrationRoutes(app: FastifyInstance) {
 
     try {
       const result = await svc.register(userId, eventId, body);
+
+      if (result.registration.status === 'CONFIRMED') {
+        Promise.all([
+          app.prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true } }),
+          app.prisma.event.findUnique({ where: { id: eventId }, select: { title: true, startAt: true, address: true } }),
+        ])
+          .then(([user, event]) => {
+            if (!user || !event) return;
+            const startAt = event.startAt.toLocaleString('fr-MA', {
+              timeZone: 'Africa/Casablanca',
+              dateStyle: 'full',
+              timeStyle: 'short',
+            });
+            return app.emailService.send({
+              to: user.email,
+              subject: `Inscription confirmée — ${event.title}`,
+              text: `Bonjour ${user.firstName ?? ''},\n\nTa place pour "${event.title}" le ${startAt} à ${event.address} est confirmée.\n\nL'équipe PulsePass`,
+              html: `<div style="font-family: Montserrat, sans-serif; color: #d3e4fe; background: #031427; padding: 32px; max-width: 480px;"><h1 style="color: #c3f400;">PulsePass</h1><p>Bonjour ${user.firstName ?? ''},</p><p>Ta place pour <strong>${event.title}</strong> le <strong>${startAt}</strong> à ${event.address} est confirmée.</p></div>`,
+            });
+          })
+          .catch(() => {});
+      }
+
       return reply.status(201).send(result);
     } catch (e) {
       return handleRegistrationError(e, reply);
@@ -89,11 +112,38 @@ export async function registrationRoutes(app: FastifyInstance) {
 
   // DELETE /events/:eventId/registrations/:regId
   app.delete('/:eventId/registrations/:regId', auth, async (req, reply) => {
-    const { regId } = req.params as { eventId: string; regId: string };
+    const { eventId, regId } = req.params as { eventId: string; regId: string };
     const user = req.user as { sub: string; role: string };
 
     try {
-      await svc.cancelRegistration(user.sub, regId, user.role === 'ADMIN');
+      const result = await svc.cancelRegistration(user.sub, regId, user.role === 'ADMIN');
+
+      if (result?.promoted) {
+        const { userId: promotedUserId, paymentUrl } = result.promoted;
+        Promise.all([
+          app.prisma.user.findUnique({ where: { id: promotedUserId }, select: { email: true, firstName: true } }),
+          app.prisma.event.findUnique({ where: { id: eventId }, select: { title: true, startAt: true } }),
+        ])
+          .then(([promotedUser, event]) => {
+            if (!promotedUser || !event) return;
+            const startAt = event.startAt.toLocaleString('fr-MA', {
+              timeZone: 'Africa/Casablanca',
+              dateStyle: 'full',
+              timeStyle: 'short',
+            });
+            const paymentLine = paymentUrl
+              ? `\n\nComplète ton paiement ici : ${paymentUrl}`
+              : '';
+            return app.emailService.send({
+              to: promotedUser.email,
+              subject: `Place disponible — ${event.title}`,
+              text: `Bonjour ${promotedUser.firstName ?? ''},\n\nUne place s'est libérée pour "${event.title}" le ${startAt}. Tu es maintenant sorti de la liste d'attente !${paymentLine}\n\nL'équipe PulsePass`,
+              html: `<div style="font-family: Montserrat, sans-serif; color: #d3e4fe; background: #031427; padding: 32px; max-width: 480px;"><h1 style="color: #c3f400;">PulsePass</h1><p>Bonjour ${promotedUser.firstName ?? ''},</p><p>Une place s'est libérée pour <strong>${event.title}</strong> le <strong>${startAt}</strong>. Tu es maintenant sorti de la liste d'attente !</p>${paymentUrl ? `<a href="${paymentUrl}" style="display:inline-block;background:#c3f400;color:#001428;padding:14px 24px;border-radius:9999px;text-decoration:none;font-weight:700;margin:16px 0;">Finaliser le paiement</a>` : ''}</div>`,
+            });
+          })
+          .catch(() => {});
+      }
+
       return reply.status(204).send();
     } catch (e) {
       return handleRegistrationError(e, reply);

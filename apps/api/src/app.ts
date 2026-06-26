@@ -63,6 +63,7 @@ import { stravaRoutes } from './routes/strava.js';
 import { tournamentRoutes } from './routes/tournament.js';
 import { trainingPackRoutes } from './routes/trainingPack.js';
 import { cmiRoutes } from './routes/cmi.js';
+import { notificationRoutes } from './routes/notification.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -191,6 +192,7 @@ export async function buildApp() {
   await app.register(tournamentRoutes, { prefix: '/tournaments' });
   await app.register(trainingPackRoutes, { prefix: '/events' });
   await app.register(cmiRoutes, { prefix: '/cmi' });
+  await app.register(notificationRoutes, { prefix: '/notifications' });
 
   return app;
 }

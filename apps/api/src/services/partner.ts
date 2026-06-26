@@ -137,6 +137,19 @@ export interface PartnerAnalytics {
   trends: { checkInsChange: number; revenueChange: number };
 }
 
+export interface PartnerFacilityCreateInput {
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  description?: string;
+  equipment?: EquipmentType[];
+  amenities?: AmenityType[];
+  superficie?: number;
+  openingHours?: Record<string, unknown>;
+  geofencingRadius?: number;
+}
+
 export interface PartnerService {
   getDashboard(partnerId: string, days?: number): Promise<PartnerDashboard>;
   getAnalytics(partnerId: string, days?: number): Promise<PartnerAnalytics>;
@@ -152,6 +165,7 @@ export interface PartnerService {
   listCheckIns(partnerId: string, facilityId?: string): Promise<PartnerCheckInItem[]>;
   listPayouts(partnerId: string): Promise<PartnerPayoutItem[]>;
   listFacilities(partnerId: string): Promise<PartnerFacility[]>;
+  createFacility(partnerId: string, input: PartnerFacilityCreateInput): Promise<PartnerFacility>;
   updateFacility(
     partnerId: string,
     facilityId: string,
@@ -627,6 +641,47 @@ export function createPartnerService(
         openingHours: (f.openingHours as Record<string, unknown>) ?? {},
         geofencingRadius: f.geofencingRadius,
       }));
+    },
+
+    async createFacility(partnerId, input) {
+      if (!input.name || !input.address) {
+        throw new PartnerError("Le nom et l'adresse sont requis.");
+      }
+
+      if (
+        input.geofencingRadius !== undefined &&
+        (input.geofencingRadius < 10 || input.geofencingRadius > 500)
+      ) {
+        throw new PartnerError('Le rayon de geofencing doit être compris entre 10 et 500 mètres.');
+      }
+
+      const created = await prisma.facility.create({
+        data: {
+          partnerId,
+          name: input.name,
+          address: input.address,
+          latitude: input.latitude,
+          longitude: input.longitude,
+          description: input.description,
+          equipment: input.equipment ?? [],
+          amenities: input.amenities ?? [],
+          superficie: input.superficie,
+          openingHours: (input.openingHours as Prisma.InputJsonValue | undefined) ?? {},
+          geofencingRadius: input.geofencingRadius,
+        },
+      });
+
+      return {
+        id: created.id,
+        name: created.name,
+        description: created.description,
+        address: created.address,
+        equipment: created.equipment,
+        amenities: created.amenities,
+        superficie: created.superficie,
+        openingHours: (created.openingHours as Record<string, unknown>) ?? {},
+        geofencingRadius: created.geofencingRadius,
+      };
     },
 
     async updateFacility(partnerId, facilityId, input) {

@@ -113,14 +113,27 @@ export function createAuthService(
     });
 
     if (deviceInfo) {
-      await prisma.device.create({
-        data: {
-          userId: user.id,
-          platform: 'unknown',
-          userAgent: deviceInfo.userAgent,
-          ipAddress: deviceInfo.ipAddress,
-        },
-      });
+      const existing = deviceInfo.userAgent
+        ? await prisma.device.findFirst({
+            where: { userId: user.id, userAgent: deviceInfo.userAgent },
+          })
+        : null;
+
+      if (existing) {
+        await prisma.device.update({
+          where: { id: existing.id },
+          data: { lastActiveAt: new Date(), ipAddress: deviceInfo.ipAddress },
+        });
+      } else {
+        await prisma.device.create({
+          data: {
+            userId: user.id,
+            platform: 'unknown',
+            userAgent: deviceInfo.userAgent,
+            ipAddress: deviceInfo.ipAddress,
+          },
+        });
+      }
     }
 
     return {
