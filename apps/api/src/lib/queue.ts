@@ -16,6 +16,10 @@ export interface TrainingPackCompletionJob {
   subscriptionId: string;
 }
 
+export interface CompleteActivitiesJob {
+  _trigger: 'cron';
+}
+
 // Plain connection options — BullMQ creates its own ioredis connection internally,
 // avoiding the version conflict between the project's ioredis and BullMQ's bundled one.
 // Disabled in test environment so tests use the synchronous fallback path.
@@ -28,6 +32,7 @@ let _badgeQueue: Queue<EvaluateBadgesJob> | null = null;
 let _wallArchiveQueue: Queue<ArchiveWallJob> | null = null;
 let _trainingPackReminderQueue: Queue<TrainingPackReminderJob> | null = null;
 let _trainingPackCompletionQueue: Queue<TrainingPackCompletionJob> | null = null;
+let _completeActivitiesQueue: Queue<CompleteActivitiesJob> | null = null;
 
 export function getBadgeQueue(): Queue<EvaluateBadgesJob> | null {
   const connection = getConnectionOptions();
@@ -70,6 +75,17 @@ export function getTrainingPackCompletionQueue(): Queue<TrainingPackCompletionJo
   return _trainingPackCompletionQueue;
 }
 
+export function getCompleteActivitiesQueue(): Queue<CompleteActivitiesJob> | null {
+  const connection = getConnectionOptions();
+  if (!connection) return null;
+  if (!_completeActivitiesQueue) {
+    _completeActivitiesQueue = new Queue<CompleteActivitiesJob>('complete-activities', {
+      connection,
+    });
+  }
+  return _completeActivitiesQueue;
+}
+
 export function getBullMQConnection(): { url: string; maxRetriesPerRequest: null } | null {
   return getConnectionOptions();
 }
@@ -90,5 +106,9 @@ export async function closeQueue(): Promise<void> {
   if (_trainingPackCompletionQueue) {
     await _trainingPackCompletionQueue.close();
     _trainingPackCompletionQueue = null;
+  }
+  if (_completeActivitiesQueue) {
+    await _completeActivitiesQueue.close();
+    _completeActivitiesQueue = null;
   }
 }

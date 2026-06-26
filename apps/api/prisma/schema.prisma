@@ -36,6 +36,37 @@ enum ActivityType {
   HIKING
   TENNIS
   FOOTBALL
+  BASKETBALL
+  VOLLEYBALL
+  FISHING
+  OTHER
+}
+
+enum BuddyConnectionStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+enum ActivityVisibility {
+  PRIVATE
+  FRIENDS
+  PUBLIC
+}
+
+enum CasualActivityStatus {
+  OPEN
+  FULL
+  CANCELLED
+  COMPLETED
+}
+
+enum ParticipantStatus {
+  INVITED
+  ACCEPTED
+  DECLINED
+  JOINED
+  REMOVED
 }
 
 enum EventCategory {
@@ -259,6 +290,10 @@ model User {
   createdTournaments Tournament[]      @relation("TournamentCreator")
   tournamentParticipations TournamentParticipant[]
   trainingPackSubscriptions TrainingPackSubscription[]
+  sentConnections      BuddyConnection[] @relation("SentConnections")
+  receivedConnections  BuddyConnection[] @relation("ReceivedConnections")
+  organizedActivities  CasualActivity[]  @relation("OrganizedActivities")
+  activityParticipations CasualActivityParticipant[]
 
   @@index([email])
   @@index([role])
@@ -850,4 +885,68 @@ model TrainingPackSession {
 
   @@index([subscriptionId])
   @@map("training_pack_sessions")
+}
+
+model BuddyConnection {
+  id          String                @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      BuddyConnectionStatus @default(PENDING)
+  message     String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  requester User @relation("SentConnections", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("ReceivedConnections", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId])
+  @@index([addresseeId])
+  @@map("buddy_connections")
+}
+
+model CasualActivity {
+  id                  String               @id @default(uuid())
+  organizerId         String
+  activityType        ActivityType?
+  customActivityLabel String?
+  title               String
+  description         String?
+  startAt             DateTime
+  endAt               DateTime?
+  address             String?
+  latitude            Float?
+  longitude           Float?
+  maxParticipants     Int?
+  visibility          ActivityVisibility   @default(PRIVATE)
+  status              CasualActivityStatus @default(OPEN)
+  coverPhotoUrl       String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  organizer    User                       @relation("OrganizedActivities", fields: [organizerId], references: [id], onDelete: Cascade)
+  participants CasualActivityParticipant[]
+
+  @@index([organizerId])
+  @@index([startAt])
+  @@index([status])
+  @@index([visibility])
+  @@map("casual_activities")
+}
+
+model CasualActivityParticipant {
+  id          String            @id @default(uuid())
+  activityId  String
+  userId      String
+  status      ParticipantStatus @default(INVITED)
+  invitedAt   DateTime          @default(now())
+  respondedAt DateTime?
+
+  activity CasualActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, userId])
+  @@index([activityId])
+  @@index([userId])
+  @@map("casual_activity_participants")
 }

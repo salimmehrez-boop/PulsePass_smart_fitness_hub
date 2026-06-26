@@ -38,6 +38,8 @@ import { stravaPlugin } from './plugins/strava.js';
 import { tournamentPlugin } from './plugins/tournament.js';
 import { trainingPackPlugin } from './plugins/trainingPack.js';
 import { cmiPlugin } from './plugins/cmi.js';
+import { buddyConnectionPlugin } from './plugins/buddyConnection.js';
+import { casualActivityPlugin } from './plugins/casualActivity.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { oauthRoutes } from './routes/oauth.js';
@@ -64,6 +66,8 @@ import { tournamentRoutes } from './routes/tournament.js';
 import { trainingPackRoutes } from './routes/trainingPack.js';
 import { cmiRoutes } from './routes/cmi.js';
 import { notificationRoutes } from './routes/notification.js';
+import { buddyConnectionRoutes } from './routes/buddyConnection.js';
+import { casualActivityRoutes } from './routes/casualActivity.js';
 
 export async function buildApp() {
   const app = fastify({
@@ -152,6 +156,8 @@ export async function buildApp() {
   await app.register(stravaPlugin);
   await app.register(tournamentPlugin);
   await app.register(trainingPackPlugin);
+  await app.register(buddyConnectionPlugin);
+  await app.register(casualActivityPlugin);
 
   app.setErrorHandler((error, _request, reply) => {
     const err = error as Error & { statusCode?: number; code?: string };
@@ -193,6 +199,8 @@ export async function buildApp() {
   await app.register(trainingPackRoutes, { prefix: '/events' });
   await app.register(cmiRoutes, { prefix: '/cmi' });
   await app.register(notificationRoutes, { prefix: '/notifications' });
+  await app.register(buddyConnectionRoutes, { prefix: '/buddy-connections' });
+  await app.register(casualActivityRoutes, { prefix: '/activities' });
 
   return app;
 }
