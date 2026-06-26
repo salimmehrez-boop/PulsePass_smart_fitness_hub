@@ -1,11 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   RefreshControl, ActivityIndicator, Pressable,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
 import { AppHeader } from '../../components/AppHeader';
+import { MapView, Marker, Callout } from '../../components/MapView';
 import { api } from '../../lib/api';
 
 const BG = '#031427';
@@ -19,6 +21,8 @@ const ON_VARIANT = '#8a95a8';
 type ActivityStatus = 'OPEN' | 'FULL' | 'CANCELLED' | 'COMPLETED';
 type ParticipantStatus = 'INVITED' | 'ACCEPTED' | 'DECLINED' | 'JOINED' | 'REMOVED';
 
+interface BuddyUser { id: string; firstName: string | null; lastName: string | null }
+
 interface Activity {
   id: string;
   title: string;
@@ -27,11 +31,14 @@ interface Activity {
   startAt: string;
   endAt: string | null;
   address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   maxParticipants: number | null;
   participantCount: number;
   status: ActivityStatus;
   visibility: 'PRIVATE' | 'FRIENDS' | 'PUBLIC';
   organizer: { id: string; firstName: string | null; lastName: string | null };
+  buddyParticipants?: BuddyUser[];
 }
 
 interface Participant {
@@ -77,6 +84,7 @@ function ActivityCard({ activity, onPress, myStatus }: {
     : activity.customActivityLabel ?? 'Activité';
   const icon = activity.activityType ? (TYPE_ICONS[activity.activityType] ?? '🏅') : '🏅';
   const isFull = activity.status === 'FULL';
+  const buddies = activity.buddyParticipants ?? [];
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
@@ -85,13 +93,23 @@ function ActivityCard({ activity, onPress, myStatus }: {
         <View style={styles.cardMeta}>
           <Text style={styles.cardLabel}>{label.toUpperCase()}</Text>
           {myStatus === 'INVITED' && (
-            <View style={styles.invitedBadge}>
-              <Text style={styles.invitedBadgeText}>INVITÉ</Text>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>INVITÉ</Text>
             </View>
           )}
           {isFull && (
-            <View style={[styles.invitedBadge, { backgroundColor: '#3a1f1f' }]}>
-              <Text style={[styles.invitedBadgeText, { color: '#ff7070' }]}>COMPLET</Text>
+            <View style={[styles.badge, { backgroundColor: '#3a1f1f' }]}>
+              <Text style={[styles.badgeText, { color: '#ff7070' }]}>COMPLET</Text>
+            </View>
+          )}
+          {buddies.length > 0 && (
+            <View style={[styles.badge, { backgroundColor: '#0a2a1a', borderColor: '#2a8a5a' }]}>
+              <MaterialIcons name="people" size={10} color="#22c55e" />
+              <Text style={[styles.badgeText, { color: '#22c55e' }]}>
+                {buddies.length === 1
+                  ? (buddies[0].firstName ?? 'Buddy')
+                  : `${buddies.length} buddies`}
+              </Text>
             </View>
           )}
         </View>
@@ -122,13 +140,34 @@ function ActivityCard({ activity, onPress, myStatus }: {
   );
 }
 
+const RADIUS_KM = 25;
+
 export default function ActivitiesScreen() {
   const router = useRouter();
   const [tab, setTab] = useState<'mine' | 'discover'>('mine');
+  const [discoverView, setDiscoverView] = useState<'list' | 'map'>('list');
   const [mine, setMine] = useState<ActivityDetail[]>([]);
   const [discover, setDiscover] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [geoEnabled, setGeoEnabled] = useState(false);
+  const locationRequested = useRef(false);
+
+  const requestLocation = useCallback(async () => {
+    if (locationRequested.current) return;
+    locationRequested.current = true;
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
+        setGeoEnabled(true);
+      }
+    } catch {
+      // location not available — list mode still works
+    }
+  }, []);
 
   const loadMine = useCallback(async () => {
     try {
@@ -141,12 +180,16 @@ export default function ActivitiesScreen() {
 
   const loadDiscover = useCallback(async () => {
     try {
-      const res = await api.get('/activities?limit=30') as { activities: Activity[] };
+      let url = '/activities?limit=50&status=OPEN';
+      if (geoEnabled && userLocation) {
+        url += `&lat=${userLocation.latitude}&lng=${userLocation.longitude}&radiusKm=${RADIUS_KM}`;
+      }
+      const res = await api.get(url) as { activities: Activity[] };
       setDiscover(res.activities);
     } catch {
       setDiscover([]);
     }
-  }, []);
+  }, [geoEnabled, userLocation]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -157,27 +200,41 @@ export default function ActivitiesScreen() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Auto-request location when switching to discover
+  useEffect(() => {
+    if (tab === 'discover') requestLocation();
+  }, [tab, requestLocation]);
+
   function handleRefresh() { setRefreshing(true); load(); }
 
-  const invitations = mine.filter(a => {
-    const me = a.participants?.find(p => p.status === 'INVITED');
-    return !!me;
-  });
+  const invitations = mine.filter(a =>
+    a.participants?.some(p => p.status === 'INVITED')
+  );
 
-  const upcoming = mine.filter(a => {
-    const me = a.participants?.find(p => p.status === 'ACCEPTED' || p.status === 'JOINED');
-    return !!me && a.status !== 'CANCELLED' && a.status !== 'COMPLETED';
-  });
+  const upcoming = mine.filter(a =>
+    a.participants?.some(p => p.status === 'ACCEPTED' || p.status === 'JOINED') &&
+    a.status !== 'CANCELLED' && a.status !== 'COMPLETED'
+  );
 
   function getMyStatus(a: ActivityDetail): ParticipantStatus | null {
     return a.participants?.[0]?.status ?? null;
   }
 
+  const mappableActivities = discover.filter(
+    a => a.latitude !== null && a.longitude !== null
+  );
+
+  const mapRegion = userLocation
+    ? { latitude: userLocation.latitude, longitude: userLocation.longitude, latitudeDelta: 0.35, longitudeDelta: 0.35 }
+    : mappableActivities.length > 0
+      ? { latitude: mappableActivities[0].latitude!, longitude: mappableActivities[0].longitude!, latitudeDelta: 0.35, longitudeDelta: 0.35 }
+      : undefined;
+
   return (
     <View style={styles.screen}>
       <AppHeader title="Activités" rightIcon="people-alt" onSearch={() => router.push('/buddy-connections' as never)} />
 
-      {/* Tabs */}
+      {/* Main tabs */}
       <View style={styles.tabRow}>
         <TouchableOpacity style={[styles.tabBtn, tab === 'mine' && styles.tabBtnActive]} onPress={() => setTab('mine')}>
           <Text style={[styles.tabBtnText, tab === 'mine' && styles.tabBtnTextActive]}>
@@ -189,62 +246,135 @@ export default function ActivitiesScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={LIME} />}
-        showsVerticalScrollIndicator={false}
-      >
-        {loading ? (
-          <ActivityIndicator color={LIME} style={{ marginTop: 40 }} />
-        ) : tab === 'mine' ? (
-          <>
-            {/* Invitations pending */}
-            {invitations.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionSub}>EN ATTENTE</Text>
-                <Text style={styles.sectionTitle}>Invitations</Text>
-                {invitations.map(a => (
-                  <ActivityCard key={a.id} activity={a} myStatus="INVITED" onPress={() => router.push(`/activities/${a.id}` as never)} />
-                ))}
+      {/* Discover sub-controls */}
+      {tab === 'discover' && (
+        <View style={styles.discoverControls}>
+          <View style={styles.geoRow}>
+            {geoEnabled ? (
+              <View style={styles.geoTag}>
+                <MaterialIcons name="my-location" size={13} color={LIME} />
+                <Text style={styles.geoTagText}>Dans {RADIUS_KM} km</Text>
               </View>
+            ) : (
+              <TouchableOpacity style={styles.geoTag} onPress={requestLocation}>
+                <MaterialIcons name="location-searching" size={13} color={ON_VARIANT} />
+                <Text style={[styles.geoTagText, { color: ON_VARIANT }]}>Activer la géolocalisation</Text>
+              </TouchableOpacity>
             )}
+            <View style={styles.viewToggle}>
+              <TouchableOpacity
+                style={[styles.viewToggleBtn, discoverView === 'list' && styles.viewToggleBtnActive]}
+                onPress={() => setDiscoverView('list')}
+              >
+                <MaterialIcons name="list" size={16} color={discoverView === 'list' ? ON_PRIMARY : ON_VARIANT} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.viewToggleBtn, discoverView === 'map' && styles.viewToggleBtnActive]}
+                onPress={() => setDiscoverView('map')}
+              >
+                <MaterialIcons name="map" size={16} color={discoverView === 'map' ? ON_PRIMARY : ON_VARIANT} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      )}
 
-            {/* Upcoming */}
+      {/* Map view */}
+      {tab === 'discover' && discoverView === 'map' ? (
+        <View style={styles.mapContainer}>
+          {loading ? (
+            <ActivityIndicator color={LIME} style={{ marginTop: 40 }} />
+          ) : mapRegion ? (
+            <MapView
+              style={styles.map}
+              initialRegion={mapRegion}
+              showsUserLocation={geoEnabled}
+            >
+              {mappableActivities.map(a => {
+                const icon = a.activityType ? (TYPE_ICONS[a.activityType] ?? '🏅') : '🏅';
+                return (
+                  <Marker
+                    key={a.id}
+                    coordinate={{ latitude: a.latitude!, longitude: a.longitude! }}
+                    title={a.title}
+                    description={formatDate(a.startAt)}
+                    onCalloutPress={() => router.push(`/activities/${a.id}` as never)}
+                  >
+                    <View style={styles.mapPin}>
+                      <Text style={styles.mapPinIcon}>{icon}</Text>
+                    </View>
+                    <Callout tooltip={false} />
+                  </Marker>
+                );
+              })}
+            </MapView>
+          ) : (
+            <View style={styles.empty}>
+              <MaterialIcons name="map" size={40} color={ON_VARIANT} />
+              <Text style={styles.emptyText}>Aucune activité géolocalisée</Text>
+            </View>
+          )}
+        </View>
+      ) : (
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={LIME} />}
+          showsVerticalScrollIndicator={false}
+        >
+          {loading ? (
+            <ActivityIndicator color={LIME} style={{ marginTop: 40 }} />
+          ) : tab === 'mine' ? (
+            <>
+              {invitations.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionSub}>EN ATTENTE</Text>
+                  <Text style={styles.sectionTitle}>Invitations</Text>
+                  {invitations.map(a => (
+                    <ActivityCard key={a.id} activity={a} myStatus="INVITED" onPress={() => router.push(`/activities/${a.id}` as never)} />
+                  ))}
+                </View>
+              )}
+
+              <View style={styles.section}>
+                <Text style={styles.sectionSub}>À VENIR</Text>
+                <Text style={styles.sectionTitle}>Mes activités</Text>
+                {upcoming.length === 0 ? (
+                  <View style={styles.empty}>
+                    <MaterialIcons name="sports" size={40} color={ON_VARIANT} />
+                    <Text style={styles.emptyText}>Aucune activité à venir</Text>
+                    <Text style={styles.emptySubText}>Organise ou rejoins une activité !</Text>
+                  </View>
+                ) : (
+                  upcoming.map(a => (
+                    <ActivityCard key={a.id} activity={a} myStatus={getMyStatus(a)} onPress={() => router.push(`/activities/${a.id}` as never)} />
+                  ))
+                )}
+              </View>
+            </>
+          ) : (
             <View style={styles.section}>
-              <Text style={styles.sectionSub}>À VENIR</Text>
-              <Text style={styles.sectionTitle}>Mes activités</Text>
-              {upcoming.length === 0 ? (
+              <Text style={styles.sectionSub}>
+                {geoEnabled ? `AUTOUR DE TOI (${RADIUS_KM} KM)` : 'ACTIVITÉS PUBLIQUES'}
+              </Text>
+              <Text style={styles.sectionTitle}>Découvrir</Text>
+              {discover.length === 0 ? (
                 <View style={styles.empty}>
-                  <MaterialIcons name="sports" size={40} color={ON_VARIANT} />
-                  <Text style={styles.emptyText}>Aucune activité à venir</Text>
-                  <Text style={styles.emptySubText}>Organise ou rejoins une activité !</Text>
+                  <MaterialIcons name="explore" size={40} color={ON_VARIANT} />
+                  <Text style={styles.emptyText}>Aucune activité</Text>
+                  <Text style={styles.emptySubText}>
+                    {geoEnabled ? 'Aucune activité dans ton secteur' : 'Sois le premier à organiser !'}
+                  </Text>
                 </View>
               ) : (
-                upcoming.map(a => (
-                  <ActivityCard key={a.id} activity={a} myStatus={getMyStatus(a)} onPress={() => router.push(`/activities/${a.id}` as never)} />
+                discover.map(a => (
+                  <ActivityCard key={a.id} activity={a} onPress={() => router.push(`/activities/${a.id}` as never)} />
                 ))
               )}
             </View>
-          </>
-        ) : (
-          <View style={styles.section}>
-            <Text style={styles.sectionSub}>AUTOUR DE TOI</Text>
-            <Text style={styles.sectionTitle}>Activités publiques</Text>
-            {discover.length === 0 ? (
-              <View style={styles.empty}>
-                <MaterialIcons name="explore" size={40} color={ON_VARIANT} />
-                <Text style={styles.emptyText}>Aucune activité publique</Text>
-                <Text style={styles.emptySubText}>Sois le premier à organiser !</Text>
-              </View>
-            ) : (
-              discover.map(a => (
-                <ActivityCard key={a.id} activity={a} onPress={() => router.push(`/activities/${a.id}` as never)} />
-              ))
-            )}
-          </View>
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
 
       {/* FAB */}
       <Pressable style={styles.fab} onPress={() => router.push('/activities/create' as never)}>
@@ -265,6 +395,24 @@ const styles = StyleSheet.create({
   tabBtnActive: { backgroundColor: '#1a2400', borderColor: LIME },
   tabBtnText: { fontFamily: 'Montserrat', fontSize: 13, fontWeight: '600', color: ON_VARIANT },
   tabBtnTextActive: { color: LIME },
+  discoverControls: { paddingHorizontal: 20, paddingBottom: 8 },
+  geoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  geoTag: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    backgroundColor: '#1a2400', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6,
+    borderWidth: 1, borderColor: LIME,
+  },
+  geoTagText: { fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: '600', color: LIME },
+  viewToggle: { flexDirection: 'row', backgroundColor: SURFACE, borderRadius: 8, borderWidth: 1, borderColor: SURFACE_HIGH },
+  viewToggleBtn: { padding: 8, borderRadius: 7 },
+  viewToggleBtnActive: { backgroundColor: LIME },
+  mapContainer: { flex: 1 },
+  map: { flex: 1 },
+  mapPin: {
+    backgroundColor: SURFACE, borderRadius: 20, padding: 6,
+    borderWidth: 2, borderColor: LIME,
+  },
+  mapPinIcon: { fontSize: 20 },
   scroll: { flex: 1 },
   content: { padding: 20, gap: 24, paddingBottom: 100 },
   section: { gap: 12 },
@@ -276,22 +424,21 @@ const styles = StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cardIcon: { fontSize: 24 },
-  cardMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  cardMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   cardLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, fontWeight: '600', color: LIME, letterSpacing: 1 },
-  invitedBadge: {
+  badge: {
+    flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: '#1a2400', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2,
     borderWidth: 1, borderColor: LIME,
   },
-  invitedBadgeText: { fontFamily: 'JetBrains Mono', fontSize: 9, fontWeight: '700', color: LIME, letterSpacing: 0.5 },
+  badgeText: { fontFamily: 'JetBrains Mono', fontSize: 9, fontWeight: '700', color: LIME, letterSpacing: 0.5 },
   cardTitle: { fontFamily: 'Montserrat', fontSize: 16, fontWeight: '700', color: ON_SURFACE },
   cardDate: { fontFamily: 'Inter', fontSize: 13, color: ON_VARIANT },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cardAddress: { fontFamily: 'Inter', fontSize: 12, color: ON_VARIANT, flex: 1 },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardCount: { fontFamily: 'Inter', fontSize: 12, color: ON_VARIANT },
-  visBadge: {
-    backgroundColor: SURFACE_HIGH, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2,
-  },
+  visBadge: { backgroundColor: SURFACE_HIGH, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
   visBadgePublic: { backgroundColor: '#0a2a1a', borderWidth: 1, borderColor: '#2a8a5a' },
   visText: { fontFamily: 'JetBrains Mono', fontSize: 9, fontWeight: '600', color: ON_VARIANT, letterSpacing: 0.5 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },

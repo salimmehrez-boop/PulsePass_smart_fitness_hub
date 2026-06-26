@@ -316,6 +316,12 @@ export function createCasualActivityService(prisma: PrismaClient) {
             participants: { where: { status: { in: ['ACCEPTED', 'JOINED'] } } },
           },
         },
+        participants: {
+          where: buddyIds.length > 0
+            ? { userId: { in: buddyIds }, status: { in: ['ACCEPTED', 'JOINED'] } }
+            : { userId: 'no-match' },
+          select: { userId: true, user: { select: { id: true, firstName: true, lastName: true } } },
+        },
       },
       orderBy: { startAt: 'asc' },
       take: limit,
@@ -337,6 +343,7 @@ export function createCasualActivityService(prisma: PrismaClient) {
       .map(a => ({
         ...formatActivity(a, a._count.participants),
         organizer: a.organizer,
+        buddyParticipants: (a.participants ?? []).map(p => p.user),
       }));
   }
 

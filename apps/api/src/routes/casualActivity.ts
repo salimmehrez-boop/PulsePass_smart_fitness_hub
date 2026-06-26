@@ -214,7 +214,39 @@ export async function casualActivityRoutes(app: FastifyInstance) {
     if (!body.success) return reply.status(400).send({ error: body.error.flatten() });
 
     try {
+      // Fetch participant emails before cancellation for email notifications
+      const activityWithParticipants = await app.prisma.casualActivity.findUnique({
+        where: { id },
+        include: {
+          participants: {
+            where: { status: { in: ['ACCEPTED', 'JOINED'] }, userId: { not: authUser.sub } },
+            include: { user: { select: { email: true, firstName: true } } },
+          },
+        },
+      });
+
       await app.casualActivityService.cancel(authUser.sub, id, body.data.reason);
+
+      if (activityWithParticipants) {
+        const reason = body.data.reason;
+        const activityTitle = activityWithParticipants.title;
+        const dateStr = activityWithParticipants.startAt.toLocaleDateString('fr-FR', {
+          weekday: 'long', day: 'numeric', month: 'long',
+        });
+        for (const p of activityWithParticipants.participants) {
+          const firstName = p.user.firstName ?? 'Participant';
+          const bodyText = reason
+            ? `L'activité "${activityTitle}" prévue le ${dateStr} a été annulée.\n\nRaison : ${reason}`
+            : `L'activité "${activityTitle}" prévue le ${dateStr} a été annulée.`;
+          app.emailService.send({
+            to: p.user.email,
+            subject: `Activité annulée : ${activityTitle}`,
+            text: `Bonjour ${firstName},\n\n${bodyText}\n\nÀ bientôt sur PulsePass !`,
+            html: `<p>Bonjour ${firstName},</p><p>${bodyText.replace(/\n/g, '<br>')}</p><p>À bientôt sur PulsePass !</p>`,
+          }).catch(() => {});
+        }
+      }
+
       return reply.status(204).send();
     } catch (e) {
       return handleError(e, reply);

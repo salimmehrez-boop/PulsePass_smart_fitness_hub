@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, Alert, RefreshControl,
+  ActivityIndicator, Alert, RefreshControl, Share,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -179,14 +179,25 @@ export default function ActivityDetailScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <MaterialIcons name="arrow-back" size={24} color={ON_SURFACE} />
         </TouchableOpacity>
-        {isOrganizer && isActive && (
+        <View style={styles.headerRight}>
           <TouchableOpacity
-            style={styles.moreBtn}
-            onPress={() => router.push(`/activities/${id}/participants` as never)}
+            style={styles.headerBtn}
+            onPress={() => Share.share({
+              message: `Rejoins mon activité sur PulsePass !\npulsepass://activities/${id}`,
+              url: `pulsepass://activities/${id}`,
+            })}
           >
-            <MaterialIcons name="group" size={22} color={LIME} />
+            <MaterialIcons name="share" size={22} color={ON_SURFACE} />
           </TouchableOpacity>
-        )}
+          {isOrganizer && isActive && (
+            <TouchableOpacity
+              style={styles.headerBtn}
+              onPress={() => router.push(`/activities/${id}/participants` as never)}
+            >
+              <MaterialIcons name="group" size={22} color={LIME} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <ScrollView
@@ -353,7 +364,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  moreBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   scroll: { flex: 1 },
   content: { padding: 20, gap: 24, paddingBottom: 40 },
   hero: { alignItems: 'center', gap: 8, paddingVertical: 16 },
