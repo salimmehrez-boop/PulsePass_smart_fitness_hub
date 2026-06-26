@@ -192,31 +192,93 @@ export function createRegistrationService(
 
     const wasConfirmed = reg.status === 'CONFIRMED';
 
-    await prisma.$transaction(async tx => {
+    type PromotedReg = { id: string; userId: string; cmiOrderId: string | null } | null;
+
+    const promotedReg: PromotedReg = await prisma.$transaction(async tx => {
       await tx.eventRegistration.update({
         where: { id: registrationId },
         data: { status: 'CANCELLED' },
       });
 
-      if (wasConfirmed) {
-        const event = await tx.event.update({
-          where: { id: reg.eventId },
-          data: {
-            registeredCount: { decrement: 1 },
-            status: 'PUBLISHED',
-          },
+      if (!wasConfirmed) return null;
+
+      const event = await tx.event.findUnique({ where: { id: reg.eventId } });
+      if (!event) return null;
+
+      const newCount = Math.max(0, event.registeredCount - 1);
+
+      // Only reopen the event if it was FULL — preserve ONGOING/COMPLETED/CANCELLED status
+      const nextStatus = event.status === 'FULL' ? 'PUBLISHED' : event.status;
+
+      // Promote the oldest waitlisted registration if the event is still active
+      if (event.status !== 'CANCELLED' && event.status !== 'COMPLETED') {
+        const waitlisted = await tx.eventRegistration.findFirst({
+          where: { eventId: reg.eventId, status: 'WAITLISTED' },
+          orderBy: { createdAt: 'asc' },
         });
 
-        if (io) {
-          emitPlacesUpdate(io, {
-            id: reg.eventId,
-            capacity: event.capacity,
-            registeredCount: event.registeredCount,
-            status: event.status,
+        if (waitlisted) {
+          let promotedStatus: RegistrationStatus = 'CONFIRMED';
+          let newCmiOrderId: string | null = null;
+
+          if (event.requiresMedical) {
+            promotedStatus = 'PENDING_DOCUMENTS';
+          } else if (event.price > 0) {
+            promotedStatus = 'PENDING_PAYMENT';
+            newCmiOrderId = crypto.randomUUID();
+          }
+
+          await tx.eventRegistration.update({
+            where: { id: waitlisted.id },
+            data: { status: promotedStatus, cmiOrderId: newCmiOrderId },
           });
+
+          // A CONFIRMED promotion keeps the count steady; pending ones don't increment
+          const countAfterPromotion = promotedStatus === 'CONFIRMED' ? newCount + 1 : newCount;
+          const updatedEvent = await tx.event.update({
+            where: { id: reg.eventId },
+            data: { registeredCount: countAfterPromotion, status: nextStatus },
+          });
+
+          if (io) {
+            emitPlacesUpdate(io, {
+              id: reg.eventId,
+              capacity: updatedEvent.capacity,
+              registeredCount: updatedEvent.registeredCount,
+              status: updatedEvent.status,
+            });
+          }
+
+          return { id: waitlisted.id, userId: waitlisted.userId, cmiOrderId: newCmiOrderId };
         }
       }
+
+      const updatedEvent = await tx.event.update({
+        where: { id: reg.eventId },
+        data: { registeredCount: newCount, status: nextStatus },
+      });
+
+      if (io) {
+        emitPlacesUpdate(io, {
+          id: reg.eventId,
+          capacity: updatedEvent.capacity,
+          registeredCount: updatedEvent.registeredCount,
+          status: updatedEvent.status,
+        });
+      }
+
+      return null;
     });
+
+    return promotedReg
+      ? {
+          promoted: {
+            registrationId: promotedReg.id,
+            userId: promotedReg.userId,
+            paymentUrl: promotedReg.cmiOrderId ? cmi.getPaymentUrl(promotedReg.cmiOrderId) : null,
+          },
+        }
+      : null;
   }
 
   async function listRegistrations(userId: string, eventId: string, isAdmin: boolean) {

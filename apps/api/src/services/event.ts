@@ -392,7 +392,20 @@ export function createEventService(prisma: PrismaClient) {
       throw new EventForbiddenError();
     }
 
-    await prisma.event.update({ where: { id }, data: { status: 'CANCELLED' } });
+    if (event.status === 'CANCELLED') {
+      throw new EventError('Cet événement est déjà annulé.');
+    }
+
+    // Cancel all active registrations and cancel/waitlist entries in one transaction
+    await prisma.$transaction(async tx => {
+      await tx.event.update({ where: { id }, data: { status: 'CANCELLED' } });
+
+      // Cancel all non-cancelled registrations
+      await tx.eventRegistration.updateMany({
+        where: { eventId: id, status: { not: 'CANCELLED' } },
+        data: { status: 'CANCELLED' },
+      });
+    });
   }
 
   return { create, findById, list, update, publish, cancel };

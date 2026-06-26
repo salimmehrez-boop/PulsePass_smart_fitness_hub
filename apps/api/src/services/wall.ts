@@ -323,7 +323,7 @@ export function createWallService(prisma: PrismaClient, io?: SocketServer, redis
 
     if (post) {
       io?.to(`event:${post.eventId}:wall`).emit('event:wall:delete-reply', {
-        postId: post.eventId,
+        postId: reply.postId,
         replyId,
       });
     }

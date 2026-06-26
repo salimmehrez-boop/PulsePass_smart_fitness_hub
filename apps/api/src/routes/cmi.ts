@@ -110,15 +110,21 @@ export async function cmiRoutes(app: FastifyInstance) {
           }),
         ]);
       } else {
-        // Try wallet Transaction
+        // Try wallet Transaction — find it with its wallet to get userId
         const tx = await app.prisma.transaction.findFirst({
-          where: { cmiOrderId: oid },
+          where: { cmiOrderId: oid, type: 'PURCHASE' },
+          include: { wallet: { select: { userId: true } } },
         });
 
         if (tx) {
-          // Credits already added at purchase intent creation; if not, add now
-          // Idempotent: only update if not already processed
-          app.log.info({ oid }, 'CMI wallet callback processed');
+          const { CREDIT_PACKAGES } = await import('../services/wallet.js');
+          const pkg = CREDIT_PACKAGES.find(p => p.price === tx.amount);
+          if (pkg) {
+            await app.walletService.fulfillPurchase(tx.wallet.userId, pkg.id, oid);
+            app.log.info({ oid, userId: tx.wallet.userId, pkg: pkg.id }, 'CMI wallet fulfilled');
+          } else {
+            app.log.warn({ oid, amount: tx.amount }, 'CMI wallet callback: no matching package');
+          }
         }
       }
     }
