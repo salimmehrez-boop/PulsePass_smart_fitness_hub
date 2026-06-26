@@ -1,12 +1,14 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { getAuthUser } from '../lib/auth.js';
-import { EventError, EventForbiddenError } from '../services/event.js';
+import { EventError, EventForbiddenError, EventNotFoundError } from '../services/event.js';
 import { scheduleWallArchive, cancelWallArchive } from '../lib/wallArchiveScheduler.js';
 
 function handleEventError(error: unknown, reply: FastifyReply): never {
   if (error instanceof EventForbiddenError) {
     reply.status(403).send({ error: error.message });
+  } else if (error instanceof EventNotFoundError) {
+    reply.status(404).send({ error: error.message });
   } else if (error instanceof EventError) {
     reply.status(400).send({ error: error.message });
   }
@@ -41,7 +43,7 @@ const createEventSchema = z.object({
   address: z.string().min(5),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
-  capacity: z.number().int().min(2).max(10000),
+  capacity: z.number().int().min(1).max(10000),
   price: z.number().int().min(0).optional(),
   requiresMedical: z.boolean().optional(),
   coverPhotoUrl: z.string().url().optional(),
@@ -52,7 +54,7 @@ const createEventSchema = z.object({
 const updateEventSchema = z.object({
   title: z.string().min(3).max(120).optional(),
   description: z.string().min(10).max(5000).optional(),
-  capacity: z.number().int().min(2).optional(),
+  capacity: z.number().int().min(1).optional(),
   price: z.number().int().min(0).optional(),
   requiresMedical: z.boolean().optional(),
   coverPhotoUrl: z.string().url().optional(),

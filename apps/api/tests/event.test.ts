@@ -147,7 +147,7 @@ describe('Event routes', () => {
       method: 'GET',
       url: '/events/00000000-0000-0000-0000-000000000000',
     });
-    expect(response.statusCode).toBe(400);
+    expect(response.statusCode).toBe(404);
   });
 
   it('gets event by id (public)', async () => {

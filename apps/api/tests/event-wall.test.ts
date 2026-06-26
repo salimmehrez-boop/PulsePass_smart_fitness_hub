@@ -197,8 +197,10 @@ describe('Community Wall — Sprint 6', () => {
   it('sortBy=popular orders posts by likes', async () => {
     const { token: pToken } = await setupUser(app, 'PARTNER');
     const { token: uToken } = await setupUser(app);
+    const { token: uToken2 } = await setupUser(app);
     const eventId = await createAndPublishEvent(app, pToken);
     await register(app, uToken, eventId);
+    await register(app, uToken2, eventId);
 
     const postA = await app.inject({
       method: 'POST',
@@ -223,7 +225,7 @@ describe('Community Wall — Sprint 6', () => {
     await app.inject({
       method: 'POST',
       url: `/events/${eventId}/wall/${idA}/like`,
-      headers: { authorization: `Bearer ${uToken}` },
+      headers: { authorization: `Bearer ${uToken2}` },
     });
     await app.inject({
       method: 'POST',
@@ -285,8 +287,10 @@ describe('Community Wall — Sprint 6', () => {
   it('like increments counter', async () => {
     const { token: pToken } = await setupUser(app, 'PARTNER');
     const { token: uToken } = await setupUser(app);
+    const { token: uToken2 } = await setupUser(app);
     const eventId = await createAndPublishEvent(app, pToken);
     await register(app, uToken, eventId);
+    await register(app, uToken2, eventId);
 
     const create = await app.inject({
       method: 'POST',
@@ -307,7 +311,7 @@ describe('Community Wall — Sprint 6', () => {
     const like2 = await app.inject({
       method: 'POST',
       url: `/events/${eventId}/wall/${postId}/like`,
-      headers: { authorization: `Bearer ${uToken}` },
+      headers: { authorization: `Bearer ${uToken2}` },
     });
     expect((like2.json() as { likes: number }).likes).toBe(2);
   });

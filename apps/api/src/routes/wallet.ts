@@ -57,13 +57,26 @@ export async function walletRoutes(app: FastifyInstance) {
     }
 
     try {
-      await app.walletService.fulfillPurchase(
-        authUser.sub,
-        result.data.packageId,
-        crypto.randomUUID()
-      );
-      const wallet = await app.walletService.getWallet(authUser.sub);
-      return reply.send(wallet);
+      const pkg = CREDIT_PACKAGES.find(p => p.id === result.data.packageId);
+      if (!pkg) {
+        return reply.status(400).send({ error: 'Forfait inconnu.' });
+      }
+      const totalCredits = pkg.credits + pkg.bonusCredits;
+      const wallet = await app.prisma.wallet.upsert({
+        where: { userId: authUser.sub },
+        create: { userId: authUser.sub, balance: totalCredits },
+        update: { balance: { increment: totalCredits } },
+      });
+      await app.prisma.transaction.create({
+        data: {
+          walletId: wallet.id,
+          type: 'PURCHASE',
+          amount: totalCredits,
+          currency: pkg.currency.toUpperCase(),
+          cmiOrderId: crypto.randomUUID(),
+        },
+      });
+      return reply.send({ balance: wallet.balance });
     } catch (error) {
       if (error instanceof WalletError) {
         return reply.status(400).send({ error: error.message });

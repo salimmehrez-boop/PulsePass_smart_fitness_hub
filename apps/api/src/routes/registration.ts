@@ -80,7 +80,7 @@ export async function registrationRoutes(app: FastifyInstance) {
           .catch(() => {});
       }
 
-      return reply.status(201).send(result);
+      return reply.status(201).send({ ...result, clientSecret: result.paymentUrl ?? null });
     } catch (e) {
       return handleRegistrationError(e, reply);
     }

@@ -22,6 +22,13 @@ export class EventForbiddenError extends Error {
   }
 }
 
+export class EventNotFoundError extends EventError {
+  constructor() {
+    super('Événement introuvable.');
+    this.name = 'EventNotFoundError';
+  }
+}
+
 export type EventSortBy = 'date' | 'price' | 'popularity';
 
 // Cursor encoding: base64 of `${sortFieldValue}|${id}`
@@ -203,7 +210,7 @@ export function createEventService(prisma: PrismaClient) {
       prisma.eventRegistration.count({ where: { eventId: id, status: 'WAITLISTED' } }),
     ]);
 
-    if (!event) throw new EventError('Événement introuvable.');
+    if (!event) throw new EventNotFoundError();
     return { ...formatEvent(event), waitlistCount };
   }
 
@@ -211,12 +218,12 @@ export function createEventService(prisma: PrismaClient) {
     const limit = Math.min(filters.limit ?? 20, 50);
     const status = filters.status ?? 'PUBLISHED';
 
-    const orderBy: Prisma.EventOrderByWithRelationInput =
+    const orderBy: Prisma.EventOrderByWithRelationInput[] =
       filters.sortBy === 'price'
-        ? { price: 'asc' }
+        ? [{ price: 'asc' }, { id: 'asc' }]
         : filters.sortBy === 'popularity'
-          ? { registeredCount: 'desc' }
-          : { startAt: 'asc' };
+          ? [{ registeredCount: 'desc' }, { id: 'asc' }]
+          : [{ startAt: 'asc' }, { id: 'asc' }];
 
     // Keyset pagination: cursor encodes (sortFieldValue|id)
     let cursorCondition: Prisma.EventWhereInput | undefined;
@@ -341,7 +348,7 @@ export function createEventService(prisma: PrismaClient) {
 
   async function update(userId: string, id: string, input: UpdateEventInput, isAdmin = false) {
     const event = await prisma.event.findUnique({ where: { id } });
-    if (!event) throw new EventError('Événement introuvable.');
+    if (!event) throw new EventNotFoundError();
 
     if (!isAdmin && event.organizerId !== userId) {
       throw new EventForbiddenError();
@@ -386,7 +393,7 @@ export function createEventService(prisma: PrismaClient) {
 
   async function cancel(userId: string, id: string, isAdmin = false) {
     const event = await prisma.event.findUnique({ where: { id } });
-    if (!event) throw new EventError('Événement introuvable.');
+    if (!event) throw new EventNotFoundError();
 
     if (!isAdmin && event.organizerId !== userId) {
       throw new EventForbiddenError();
