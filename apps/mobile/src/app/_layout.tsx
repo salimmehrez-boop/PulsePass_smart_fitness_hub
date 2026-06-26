@@ -175,6 +175,13 @@ export default function RootLayout() {
                 headerTintColor: kineticTokens.colors['on-surface'],
               }}
             />
+            <Stack.Screen
+              name="my-tickets"
+              options={{
+                title: 'Mes billets',
+                headerShown: false,
+              }}
+            />
             <Stack.Screen name="strava" options={{ title: 'Strava', headerShown: false }} />
             <Stack.Screen name="events/[id]/index" options={{ title: 'Événement', headerShown: false }} />
             <Stack.Screen name="events/[id]/register" options={{ title: 'Inscription', headerShown: false }} />

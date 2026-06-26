@@ -106,6 +106,43 @@ export async function userRoutes(app: FastifyInstance) {
     return { users: enriched };
   });
 
+  app.get('/me/tickets', { preHandler: [app.authenticate] }, async (request, reply) => {
+    const authUser = getAuthUser(request);
+    const registrations = await app.prisma.eventRegistration.findMany({
+      where: { userId: authUser.sub, status: 'CONFIRMED' },
+      include: {
+        event: {
+          select: {
+            id: true,
+            title: true,
+            startAt: true,
+            endAt: true,
+            address: true,
+            coverPhotoUrl: true,
+            category: true,
+            level: true,
+            activityType: true,
+          },
+        },
+      },
+      orderBy: { event: { startAt: 'asc' } },
+    });
+
+    const now = new Date();
+    const tickets = registrations.map(r => ({
+      id: r.id,
+      status: r.checkedInAt ? 'CHECKED_IN' : ('CONFIRMED' as string),
+      bibNumber: r.bibNumber,
+      waveGroup: r.waveGroup,
+      checkedInAt: r.checkedInAt,
+      createdAt: r.createdAt,
+      event: r.event,
+      isPast: r.event.endAt < now,
+    }));
+
+    return reply.send({ tickets });
+  });
+
   app.post('/me/push-token', { preHandler: [app.authenticate] }, async (request, reply) => {
     const authUser = getAuthUser(request);
     const result = pushTokenSchema.safeParse(request.body);

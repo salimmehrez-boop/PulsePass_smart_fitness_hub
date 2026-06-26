@@ -226,6 +226,7 @@ export default function ProfileScreen() {
             { label: 'Mes messages', icon: 'message', route: '/messages' },
             { label: 'Historique wallet', icon: 'account-balance-wallet', route: '/wallet-history' },
             { label: 'Mes réservations', icon: 'event-note', route: '/my-bookings' },
+            { label: 'Mes billets événements', icon: 'confirmation-number', route: '/my-tickets' },
             ...(user?.role === 'PARTNER' || user?.role === 'ADMIN'
               ? [{ label: 'Espace partenaire', icon: 'business', route: '/partner/dashboard' }]
               : []),

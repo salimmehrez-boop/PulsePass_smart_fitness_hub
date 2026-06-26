@@ -11,7 +11,7 @@ export class PassError extends Error {
   }
 }
 
-const PASS_TTL_MS = 24 * 60 * 60 * 1000; // 24 h
+const PASS_TTL_MS = 60_000; // 60 seconds — client re-fetches every 30s for rotating QR
 
 function passSecret(): string {
   const secret = process.env.PASS_SECRET;

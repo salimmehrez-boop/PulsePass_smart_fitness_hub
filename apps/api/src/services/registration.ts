@@ -3,6 +3,7 @@ import { type PrismaClient, type RegistrationStatus } from '@prisma/client';
 import type { Server as SocketServer } from 'socket.io';
 import type { CmiService } from './cmi.js';
 import { emitPlacesUpdate } from './event.js';
+import { getEventReminderQueue } from '../lib/queue.js';
 
 export class RegistrationError extends Error {
   constructor(
@@ -51,6 +52,38 @@ function formatRegistration(reg: {
     createdAt: reg.createdAt,
     updatedAt: reg.updatedAt,
   };
+}
+
+async function scheduleEventReminders(
+  registrationId: string,
+  eventId: string,
+  userId: string,
+  startAt: Date
+) {
+  const queue = getEventReminderQueue();
+  if (!queue) return;
+
+  const now = Date.now();
+  const j7 = startAt.getTime() - 7 * 24 * 60 * 60 * 1000;
+  const j1 = startAt.getTime() - 24 * 60 * 60 * 1000;
+  const jourJ = startAt.getTime() - 2 * 60 * 60 * 1000;
+
+  const jobs: Array<{ type: 'J7' | 'J1' | 'JOUR_J'; at: number }> = [
+    { type: 'J7', at: j7 },
+    { type: 'J1', at: j1 },
+    { type: 'JOUR_J', at: jourJ },
+  ];
+
+  for (const { type, at } of jobs) {
+    const delay = at - now;
+    if (delay > 0) {
+      await queue.add(
+        'reminder',
+        { registrationId, eventId, userId, type },
+        { delay, removeOnComplete: true, removeOnFail: true }
+      );
+    }
+  }
 }
 
 export function createRegistrationService(
@@ -142,6 +175,10 @@ export function createRegistrationService(
         registeredCount: event.registeredCount + 1,
         status: willBeFull ? 'FULL' : event.status,
       });
+    }
+
+    if (initialStatus === 'CONFIRMED') {
+      scheduleEventReminders(reg.id, eventId, userId, event.startAt).catch(() => {});
     }
 
     return { registration: formatRegistration(reg), paymentUrl };
