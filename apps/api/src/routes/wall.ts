@@ -70,8 +70,9 @@ export async function wallRoutes(app: FastifyInstance) {
     { preHandler: [app.authenticate] },
     async (request, reply) => {
       const { postId } = request.params as { eventId: string; postId: string };
+      const authUser = getAuthUser(request);
       try {
-        const result = await app.wallService.likePost(postId);
+        const result = await app.wallService.likePost(postId, authUser.sub);
         return reply.send(result);
       } catch (e) {
         if (e instanceof WallError) return reply.status(404).send({ error: e.message });

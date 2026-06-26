@@ -436,7 +436,7 @@ export function createTournamentService(prisma: PrismaClient) {
     });
 
     if (!tournament) throw new TournamentError('Tournoi introuvable.', 'NOT_FOUND');
-    if (tournament.status !== 'OPEN' && tournament.status !== 'DRAFT') {
+    if (tournament.status !== 'DRAFT') {
       throw new TournamentError('Les inscriptions sont closes.', 'CONFLICT');
     }
     if (new Date() > tournament.registrationDeadline) {
@@ -578,6 +578,8 @@ export function createTournamentService(prisma: PrismaClient) {
         // Advance winner for single elimination
         if (tournament.format === 'SINGLE_ELIMINATION') {
           await advanceWinner(prisma, match, normalizedHomeScore, normalizedAwayScore);
+        } else if (tournament.format === 'GROUPS_THEN_FINAL') {
+          await tryAdvanceGroupsToFinal(match.tournamentId);
         }
       } else {
         await prisma.tournamentMatch.update({
@@ -647,6 +649,67 @@ export function createTournamentService(prisma: PrismaClient) {
     await advanceWinnerInTx(prismaTx, match, winnerId);
   }
 
+  function computeGroupWinner(matches: TournamentMatch[]): string | null {
+    const stats = new Map<string, { points: number; goalsFor: number; goalsAgainst: number }>();
+
+    for (const match of matches) {
+      if (match.status !== 'COMPLETED' || !match.homeParticipantId || !match.awayParticipantId) {
+        continue;
+      }
+      const hs = match.homeScore ?? 0;
+      const as_ = match.awayScore ?? 0;
+      const home = stats.get(match.homeParticipantId) ?? { points: 0, goalsFor: 0, goalsAgainst: 0 };
+      const away = stats.get(match.awayParticipantId) ?? { points: 0, goalsFor: 0, goalsAgainst: 0 };
+      home.goalsFor += hs;
+      home.goalsAgainst += as_;
+      away.goalsFor += as_;
+      away.goalsAgainst += hs;
+      if (hs > as_) { home.points += 3; }
+      else if (hs < as_) { away.points += 3; }
+      else { home.points += 1; away.points += 1; }
+      stats.set(match.homeParticipantId, home);
+      stats.set(match.awayParticipantId, away);
+    }
+
+    if (stats.size === 0) return null;
+
+    return [...stats.entries()].sort(([, a], [, b]) => {
+      const dPoints = b.points - a.points;
+      if (dPoints !== 0) return dPoints;
+      return (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
+    })[0][0];
+  }
+
+  async function tryAdvanceGroupsToFinal(tournamentId: string) {
+    const round1Matches = await prisma.tournamentMatch.findMany({
+      where: { tournamentId, round: 1 },
+    });
+
+    // Group A: position < 1000 ; Group B: position >= 1001 (see generateMatches)
+    const groupA = round1Matches.filter(m => m.position < 1000);
+    const groupB = round1Matches.filter(m => m.position >= 1001);
+
+    const finalMatch = await prisma.tournamentMatch.findFirst({
+      where: { tournamentId, round: 2, position: 1 },
+    });
+    if (!finalMatch) return;
+
+    const updates: Record<string, string> = {};
+
+    if (groupA.every(m => m.status === 'COMPLETED') && finalMatch.homeParticipantId === null) {
+      const winner = computeGroupWinner(groupA);
+      if (winner) updates.homeParticipantId = winner;
+    }
+    if (groupB.every(m => m.status === 'COMPLETED') && finalMatch.awayParticipantId === null) {
+      const winner = computeGroupWinner(groupB);
+      if (winner) updates.awayParticipantId = winner;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await prisma.tournamentMatch.update({ where: { id: finalMatch.id }, data: updates });
+    }
+  }
+
   async function resolveDispute(
     userId: string,
     tournamentId: string,
@@ -683,6 +746,8 @@ export function createTournamentService(prisma: PrismaClient) {
 
     if (tournament.format === 'SINGLE_ELIMINATION') {
       await advanceWinner(prisma, match, finalHomeScore, finalAwayScore);
+    } else if (tournament.format === 'GROUPS_THEN_FINAL') {
+      await tryAdvanceGroupsToFinal(match.tournamentId);
     }
 
     return prisma.tournamentMatch.findUnique({

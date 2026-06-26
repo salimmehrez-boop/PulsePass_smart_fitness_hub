@@ -68,6 +68,29 @@ function containsForbiddenWords(text: string): boolean {
   return FORBIDDEN_WORDS.some(word => lower.includes(word));
 }
 
+class LikeTracker {
+  private memory = new Map<string, Set<string>>();
+
+  constructor(private redis?: Redis) {}
+
+  async hasLiked(postId: string, userId: string): Promise<boolean> {
+    if (this.redis) {
+      return (await this.redis.sismember(`wall:likes:${postId}`, userId)) === 1;
+    }
+    return this.memory.get(postId)?.has(userId) ?? false;
+  }
+
+  async recordLike(postId: string, userId: string): Promise<void> {
+    if (this.redis) {
+      await this.redis.sadd(`wall:likes:${postId}`, userId);
+      return;
+    }
+    const set = this.memory.get(postId) ?? new Set<string>();
+    set.add(userId);
+    this.memory.set(postId, set);
+  }
+}
+
 class WallRateLimiter {
   private memory = new Map<string, number[]>();
 
@@ -121,6 +144,7 @@ export interface ListPostsOptions {
 
 export function createWallService(prisma: PrismaClient, io?: SocketServer, redis?: Redis) {
   const rateLimiter = new WallRateLimiter(redis);
+  const likeTracker = new LikeTracker(redis);
 
   async function listPosts(userId: string, eventId: string, options: ListPostsOptions = {}) {
     await assertAccess(prisma, userId, eventId);
@@ -232,9 +256,13 @@ export function createWallService(prisma: PrismaClient, io?: SocketServer, redis
     return post;
   }
 
-  async function likePost(postId: string) {
+  async function likePost(postId: string, userId: string) {
     const post = await prisma.eventWallPost.findUnique({ where: { id: postId } });
     if (!post) throw new WallError('Post introuvable.', 'NOT_FOUND');
+
+    if (await likeTracker.hasLiked(postId, userId)) {
+      return { id: post.id, likes: post.likes, eventId: post.eventId, alreadyLiked: true };
+    }
 
     const updated = await prisma.eventWallPost.update({
       where: { id: postId },
@@ -242,12 +270,14 @@ export function createWallService(prisma: PrismaClient, io?: SocketServer, redis
       select: { id: true, likes: true, eventId: true },
     });
 
+    await likeTracker.recordLike(postId, userId);
+
     io?.to(`event:${post.eventId}:wall`).emit('event:wall:like', {
       postId: updated.id,
       likes: updated.likes,
     });
 
-    return updated;
+    return { ...updated, alreadyLiked: false };
   }
 
   async function deletePost(userId: string, postId: string, isAdmin: boolean) {
