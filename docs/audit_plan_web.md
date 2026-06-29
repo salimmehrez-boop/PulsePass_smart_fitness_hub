@@ -581,7 +581,7 @@ apps/landing/
 
 - [x] **M3.1** Analytics (Plausible — opt-in via CookieConsent, chargement dynamique post-consentement)
 - [x] **M3.2** Cookie consent RGPD (bannière CookieConsent.astro, localStorage, lien politique)
-- [ ] **M3.3** Performance audit (Lighthouse 95+)
+- [x] **M3.3** Performance audit (Lighthouse 100/100/100/100 — FCP 0.8s, LCP 0.8s, TBT 20ms)
 - [ ] **M3.4** SEO audit (Screaming Frog)
 - [x] **M3.5** Structured data (SoftwareApplication homepage, FAQPage /faq, Article /blog/[slug])
 - [x] **M3.6** Sitemap + robots.txt (@astrojs/sitemap, sitemap-index.xml, robots.txt)
@@ -726,6 +726,7 @@ apps/web              (nécessite api-client + ui CSS)
 | #7 | 2026-06-29 | apps/web Phase W4 | PWA (manifest, Service Worker cache-first, icônes SVG), IndexedDB offline store (bookings/facilities/profile), ErrorBoundary, OfflineBanner (useNetworkStatus), LoadingScreen/LoadingCard, Suspense root, métadonnées SEO/OG/Viewport, indicateur hors-ligne sidebar | ✅ |
 | #8 | 2026-06-29 | apps/web Phase finale | API modules events/tournaments/wearables/strava, pages événements (liste, détail onglets wall+carpool+training), pages tournois (liste, création, détail bracket+scores), page wearables (connexions, stats, score forme SVG), page Strava (OAuth), liens sidebar | ✅ |
 | #9 | 2026-06-29 | apps/landing Phase M3 | @astrojs/sitemap (sitemap-index.xml), robots.txt, CookieConsent RGPD (Plausible analytics opt-in, localStorage), SoftwareApplication JSON-LD homepage, FAQPage JSON-LD /faq, Article JSON-LD par article, /blog/[slug] avec contenu complet 5 articles | ✅ |
+| #10 | 2026-06-29 | apps/landing M3.3 Lighthouse | Score 100/100/100/100 (perf/a11y/best-practices/seo) — fix render-blocking fonts (media=print async load + preload), footer h4→p (heading order), FCP 2.9s→0.8s | ✅ |
 | #9 | 2026-06-29 | apps/web W4.6 Playwright E2E | playwright.config.ts (3 browsers : Chromium, Firefox, iPhone 14), e2e/auth.spec.ts, e2e/navigation.spec.ts, e2e/accessibility.spec.ts — flux critiques : login, redirect guard, sidebar a11y, h1 uniqueness, offline, labels | ✅ |
 | #9 | 2026-06-29 | apps/web W4.7 Accessibilité WCAG 2.1 AA | Input : aria-invalid + aria-describedby sur erreurs champ ; login : role="alert" sur erreur formulaire ; Shell : aria-current="page" + highlight actif sur lien nav courant | ✅ |
 
