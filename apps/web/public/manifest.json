@@ -1,0 +1,19 @@
+{
+  "name": "PulsePass",
+  "short_name": "PulsePass",
+  "description": "Le sport sans abonnement. Accède à un réseau de salles partenaires avec un système de crédits.",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#031427",
+  "theme_color": "#c3f400",
+  "orientation": "any",
+  "lang": "fr",
+  "categories": ["fitness", "health", "sports"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "screenshots": [],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

@@ -6,7 +6,9 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./theme": "./src/theme/tokens.ts"
+    "./theme": "./src/theme/tokens.ts",
+    "./theme.css": "./src/theme/tokens.css",
+    "./tailwind": "./src/theme/tailwind-preset.ts"
   },
   "scripts": {
     "lint": "eslint src/**/*.ts src/**/*.tsx",

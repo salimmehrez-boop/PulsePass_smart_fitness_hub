@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-kt-bg: #031427;
+  --color-kt-surface: #001428;
+  --color-kt-surface-low: #0b1c30;
+  --color-kt-surface-mid: #102034;
+  --color-kt-surface-high: #1b2b3f;
+  --color-kt-surface-highest: #26364a;
+  --color-kt-on-surface: #d3e4fe;
+  --color-kt-on-surface-variant: #c4c9ac;
+  --color-kt-primary: #c3f400;
+  --color-kt-on-primary: #283500;
+  --color-kt-secondary: #bec6e0;
+  --color-kt-tertiary: #a2eeff;
+  --color-kt-error: #ffb4ab;
+  --color-kt-success: #00ff88;
+  --color-kt-warning: #ffbb00;
+  --color-kt-data-blue: #2d7ff9;
+  --color-kt-data-purple: #bf5af2;
+
+  --font-kt-display: 'Montserrat', system-ui, sans-serif;
+  --font-kt-body: 'Inter', system-ui, sans-serif;
+  --font-kt-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --radius-kt-sm: 4px;
+  --radius-kt-md: 8px;
+  --radius-kt-lg: 16px;
+  --radius-kt-full: 9999px;
+
+  --spacing-kt-xs: 4px;
+  --spacing-kt-sm: 8px;
+  --spacing-kt-md: 16px;
+  --spacing-kt-lg: 24px;
+  --spacing-kt-xl: 32px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-kt-bg);
+    color: var(--color-kt-on-surface);
+    font-family: var(--font-kt-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

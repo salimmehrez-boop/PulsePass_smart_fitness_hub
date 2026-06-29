@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const dateEffective = '1er juillet 2026';
+---
+
+<BaseLayout
+  title="Politique de confidentialite"
+  description="Politique de confidentialite de PulsePass. Decouvrez comment nous collectons, utilisons et protegeons vos donnees personnelles."
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">Politique de confidentialite</h1>
+      <p class="mt-2 font-kt-mono text-xs text-kt-on-surface-variant">Derniere mise a jour : {dateEffective}</p>
+
+      <div class="mt-12 space-y-12">
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">1. Introduction</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            PulsePass s'engage a proteger la vie privee de ses utilisateurs. Cette politique de confidentialite explique comment nous collectons, utilisons, partageons et protegeons vos donnees personnelles lorsque vous utilisez notre application mobile et notre site web.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">2. Donnees collectees</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">Nous collectons les categories de donnees suivantes :</p>
+          <ul class="mt-3 space-y-2 text-sm text-kt-on-surface-variant">
+            <li class="flex items-start gap-2">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+              </svg>
+              <span><strong class="text-white">Donnees d'identite :</strong> nom, prenom, adresse email, photo de profil</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+              </svg>
+              <span><strong class="text-white">Donnees de profil fitness :</strong> objectifs, activites preferees, niveau, frequence d'entrainement</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+              </svg>
+              <span><strong class="text-white">Donnees de reservation :</strong> historique des seances, salles visitees, check-ins</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+              </svg>
+              <span><strong class="text-white">Donnees de paiement :</strong> historique de transactions. Les donnees de carte bancaire sont traitees par Stripe et jamais stockees par PulsePass.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+              </svg>
+              <span><strong class="text-white">Donnees de sante :</strong> si vous connectez un wearable (Apple Health, Google Health Connect), les metriques de sante sont synchronisees avec votre consentement explicite.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">3. Finalites du traitement</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">Vos donnees sont collectees pour :</p>
+          <ul class="mt-3 space-y-2 text-sm text-kt-on-surface-variant">
+            <li>• Fournir et ameliorer le service PulsePass</li>
+            <li>• Personnaliser vos recommandations de salles et d'activites</li>
+            <li>• Gerer vos reservations, paiements et acces aux salles</li>
+            <li>• Vous attribuer des badges et recompenses</li>
+            <li>• Vous envoyer des notifications relatives a vos reservations</li>
+            <li>• Assurer la securite de la plateforme et prevenir la fraude</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">4. Base legale</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Le traitement de vos donnees repose sur : l'execution du contrat (reservations, paiements), votre consentement (donnees de sante, notifications marketing), notre interet legitime (amelioration du service, securite) et nos obligations legales (facturation, comptabilite).
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">5. Destinataires des donnees</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Vos donnees peuvent etre partagees avec : les salles partenaires (uniquement les donnees necessaires a votre reservation et check-in), Stripe (paiement), nos sous-traitants techniques (hebergement, emails). Nous ne vendons jamais vos donnees a des tiers.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">6. Conservation des donnees</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Vos donnees sont conservees pendant la duree de votre compte et jusqu'a 3 ans apres sa suppression (obligations legales). Les donnees de paiement sont conservees 10 ans conformement a la reglementation comptable.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">7. Vos droits</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Conformement au RGPD, vous disposez des droits suivants : droit d'acces, de rectification, d'effacement, de portabilite, d'opposition et de limitation du traitement. Pour exercer ces droits, contactez-nous a <a href="mailto:privacy@pulsepass.app" class="text-kt-primary hover:underline">privacy@pulsepass.app</a>. Vous pouvez egalement introduire une reclamation aupres de la CNIL.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">8. Securite</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Nous mettons en oeuvre des mesures techniques et organisationnelles appropriees pour proteger vos donnees : chiffrement en transit (TLS 1.3) et au repos (AES-256), authentification forte, audits de securite reguliers.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">9. Cookies</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Notre site web utilise des cookies strictement necessaires au fonctionnement (authentification) et des cookies analytiques anonymises (Plausible Analytics, exemptes de consentement). Aucun cookie publicitaire n'est utilise.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">10. Contact DPO</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Pour toute question relative a la protection des donnees, contactez notre Delegue a la Protection des Donnees : <a href="mailto:dpo@pulsepass.app" class="text-kt-primary hover:underline">dpo@pulsepass.app</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

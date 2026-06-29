@@ -1,0 +1,46 @@
+:root {
+  --kt-bg: #031427;
+  --kt-surface: #001428;
+  --kt-surface-dim: #031427;
+  --kt-surface-bright: #2a3a4f;
+  --kt-surface-container-lowest: #000f21;
+  --kt-surface-container-low: #0b1c30;
+  --kt-surface-container: #102034;
+  --kt-surface-container-high: #1b2b3f;
+  --kt-surface-container-highest: #26364a;
+  --kt-on-surface: #d3e4fe;
+  --kt-on-surface-variant: #c4c9ac;
+  --kt-primary: #c3f400;
+  --kt-on-primary: #283500;
+  --kt-primary-container: #c3f400;
+  --kt-on-primary-container: #556d00;
+  --kt-secondary: #bec6e0;
+  --kt-on-secondary: #283044;
+  --kt-secondary-container: #3f465c;
+  --kt-on-secondary-container: #adb4ce;
+  --kt-tertiary: #a2eeff;
+  --kt-on-tertiary: #00363e;
+  --kt-tertiary-container: #a2eeff;
+  --kt-on-tertiary-container: #006f7e;
+  --kt-error: #ffb4ab;
+  --kt-on-error: #690005;
+  --kt-success: #00ff88;
+  --kt-warning: #ffbb00;
+  --kt-data-blue: #2d7ff9;
+  --kt-data-purple: #bf5af2;
+
+  --kt-font-display: 'Montserrat', system-ui, sans-serif;
+  --kt-font-body: 'Inter', system-ui, sans-serif;
+  --kt-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --kt-radius-sm: 4px;
+  --kt-radius-md: 8px;
+  --kt-radius-lg: 16px;
+  --kt-radius-full: 9999px;
+
+  --kt-spacing-xs: 4px;
+  --kt-spacing-sm: 8px;
+  --kt-spacing-md: 16px;
+  --kt-spacing-lg: 24px;
+  --kt-spacing-xl: 32px;
+}

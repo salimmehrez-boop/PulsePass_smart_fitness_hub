@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sections = [
+  {
+    title: 'Credits & Paiement',
+    questions: [
+      { q: 'Comment fonctionnent les credits ?', a: 'Chaque seance a un cout en credits defini par la salle partenaire (generalement entre 1 et 5 credits). Tu achetes un forfait de credits et tu les depenses au fur et a mesure de tes reservations.' },
+      { q: 'Les credits expirent-ils ?', a: 'Non, les credits n\'expirent jamais. Tu peux les utiliser quand tu veux, sans limite de temps.' },
+      { q: 'Quels moyens de paiement sont acceptes ?', a: 'Carte bancaire (Visa, Mastercard), Apple Pay et Google Pay. Les paiements sont securises via Stripe.' },
+      { q: 'Y a-t-il un abonnement ?', a: 'Non, PulsePass fonctionne sans abonnement. Tu payes uniquement les credits que tu consommes, quand tu en as besoin.' },
+      { q: 'Puis-je obtenir un remboursement ?', a: 'L\'annulation d\'une reservation est gratuite jusqu\'a 24h avant le debut de la seance. Les credits sont automatiquement rembourses sur ton portefeuille.' },
+    ],
+  },
+  {
+    title: 'Reservation & Acces',
+    questions: [
+      { q: 'Comment reserver une seance ?', a: 'Explore la carte, selectionne une salle, choisis un creneau disponible et confirme. Les credits sont debites automatiquement et tu recois ton QR code d\'acces.' },
+      { q: 'Puis-je annuler une reservation ?', a: 'Oui, tu peux annuler gratuitement jusqu\'a 24h avant le debut de la seance. Les credits sont automatiquement rembourses.' },
+      { q: 'Que se passe-t-il si je ne me presente pas ?', a: 'En cas de no-show, les credits ne sont pas rembourses. Pense a annuler a temps si tu ne peux pas venir.' },
+      { q: 'Le QR code fonctionne-t-il hors-ligne ?', a: 'Oui, le QR code de ta derniere reservation est stocke localement sur ton telephone et reste accessible meme sans connexion internet.' },
+      { q: 'Comment fonctionne le check-in ?', a: 'Presente ton QR code a l\'accueil de la salle. Le partenaire le scanne avec son smartphone et ton acces est valide instantanement.' },
+      { q: 'Le QR code est-il securise ?', a: 'Oui, il est signe en HMAC-SHA256 et se regenere toutes les 15 secondes pour eviter toute fraude.' },
+    ],
+  },
+  {
+    title: 'Compte & Profil',
+    questions: [
+      { q: 'Comment creer un compte ?', a: 'Telecharge l\'application et inscris-toi avec ton email. Tu peux aussi utiliser Google ou Apple pour une inscription en un clic.' },
+      { q: 'Puis-je modifier mon profil fitness ?', a: 'Oui, a tout moment depuis l\'onglet Profil. Tes objectifs, activites preferees et niveau peuvent etre modifies.' },
+      { q: 'Comment recuperer mon mot de passe ?', a: 'Sur l\'ecran de connexion, clique sur "Mot de passe oublie". Tu recevras un email avec un lien de reinitialisation.' },
+      { q: 'Mes donnees sont-elles protegees ?', a: 'Oui, toutes les donnees sont chiffrees et stockees en Europe. Nous sommes conformes au RGPD. Consulte notre politique de confidentialite pour plus de details.' },
+      { q: 'Comment supprimer mon compte ?', a: 'Contacte notre support a support@pulsepass.app. La suppression est effective sous 30 jours conformement au RGPD.' },
+    ],
+  },
+  {
+    title: 'Buddy System & Communaute',
+    questions: [
+      { q: 'Qu\'est-ce que le Buddy System ?', a: 'C\'est une fonctionnalite qui te permet d\'ouvrir ta seance a d\'autres membres pour t\'entrainer ensemble. Tu peux aussi rejoindre les sessions ouvertes par d\'autres.' },
+      { q: 'Comment trouver un partenaire d\'entrainement ?', a: 'Explore l\'onglet Communaute pour voir les sessions publiques, filtre par activite ou distance, et rejoins celle qui t\'interesse.' },
+      { q: 'Puis-je messenger avec d\'autres membres ?', a: 'Oui, la messagerie integree te permet d\'echanger avec tes connexions buddy et les participants a tes sessions.' },
+      { q: 'Comment signaler un comportement inapproprie ?', a: 'Depuis le profil du membre concerne, utilise l\'option "Signaler". Notre equipe de moderation examine chaque signalement sous 24h.' },
+    ],
+  },
+  {
+    title: 'Partenaires (Salles)',
+    questions: [
+      { q: 'Comment ma salle peut-elle devenir partenaire ?', a: 'Remplis le formulaire sur la page Partenaires. Notre equipe te recontacte sous 48h pour discuter de l\'integration.' },
+      { q: 'Combien coute l\'integration ?', a: 'L\'integration est gratuite. PulsePass preleve une commission sur les credits deverses par les reservations realisees via la plateforme.' },
+      { q: 'Quand sont verses les revenus ?', a: 'Les revenus sont calcules mensuellement et verses le 5 du mois suivant par virement bancaire.' },
+      { q: 'Puis-je gerer plusieurs salles ?', a: 'Oui, le dashboard partenaire supporte la gestion multi-salles. Chaque salle a ses propres metriques et parametres.' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="FAQ"
+  description="Trouvez les reponses a toutes vos questions sur PulsePass : credits, reservation, acces, compte, communaute et partenaires."
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
+          Foire aux questions
+        </h1>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
+          Tout ce que vous devez savoir sur PulsePass, en un seul endroit.
+        </p>
+      </div>
+
+      <div class="mt-20 space-y-16">
+        {sections.map((section) => (
+          <div>
+            <h2 class="flex items-center gap-3 font-kt-display text-xl font-bold text-white">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-kt-primary/10">
+                <svg class="h-4 w-4 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 1a2.5 2.5 0 00-2.5 2.5V4h5v-.5A2.5 2.5 0 008 1zM3.5 4v-.5a4.5 4.5 0 019 0V4h1a1 1 0 011 1v8a2 2 0 01-2 2h-9a2 2 0 01-2-2V5a1 1 0 011-1h1z" />
+                </svg>
+              </span>
+              {section.title}
+            </h2>
+            <div class="mt-6 divide-y divide-kt-surface-highest rounded-2xl border border-kt-surface-highest bg-kt-surface-mid px-6 sm:px-8">
+              {section.questions.map((item) => (
+                <details class="group py-5">
+                  <summary class="flex cursor-pointer items-center justify-between gap-4 font-kt-body font-semibold text-white marker:content-none">
+                    <span>{item.q}</span>
+                    <svg class="h-5 w-5 shrink-0 text-kt-on-surface-variant group-open:rotate-180 transition-transform" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                  </summary>
+                  <p class="mt-3 pr-8 text-sm text-kt-on-surface-variant leading-relaxed">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-16 text-center">
+        <p class="text-kt-on-surface-variant">
+          Vous n'avez pas trouve votre reponse ?
+          <a href="/contact" class="ml-1 font-semibold text-kt-primary hover:underline">Contactez-nous</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -199,6 +199,7 @@ Le build web reste compatible grâce aux fichiers `.web.ts` (noop) pour les hook
 - `docs/pulsepass_prd.md` — Vision produit et fonctionnalités clés
 - `docs/specifications_detaillees.md` — Spécifications fonctionnelles et techniques détaillées
 - `docs/plan_developpement.md` — Roadmap, phases et critères de succès
+- `docs/audit_plan_web.md` — Audit global et plan de développement web (app + marketing)
 - `docs/kinetic_command_DESIGN.md` — Design System espace manager
 - `docs/kinetic_high_performance_system_DESIGN.md` — Design System app utilisateur
 

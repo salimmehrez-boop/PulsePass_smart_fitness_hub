@@ -1,0 +1,44 @@
+---
+export interface Props {
+  title: string;
+  subtitle: string;
+  ctaPrimary?: { label: string; href: string };
+  ctaSecondary?: { label: string; href: string };
+}
+
+const {
+  title,
+  subtitle,
+  ctaPrimary = { label: 'Essayer gratuitement', href: 'https://app.pulsepass.app/register' },
+  ctaSecondary = { label: 'Decouvrir les fonctionnalites', href: '/fonctionnalites' },
+} = Astro.props;
+---
+
+<section class="relative overflow-hidden py-24 sm:py-32 lg:py-40">
+  <div class="absolute inset-0 bg-gradient-to-b from-kt-primary/5 to-transparent" aria-hidden="true" />
+  <div class="absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-kt-primary/5 blur-3xl" aria-hidden="true" />
+  <div class="absolute -bottom-20 left-0 h-[400px] w-[400px] rounded-full bg-kt-tertiary/5 blur-3xl" aria-hidden="true" />
+
+  <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+    <h1 class="font-kt-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+      {title}
+    </h1>
+    <p class="mx-auto mt-6 max-w-2xl font-kt-body text-lg text-kt-on-surface-variant leading-relaxed">
+      {subtitle}
+    </p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+      <a
+        href={ctaPrimary.href}
+        class="rounded-full bg-kt-primary px-8 py-3.5 font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary transition-all hover:bg-lime-300 hover:scale-105"
+      >
+        {ctaPrimary.label}
+      </a>
+      <a
+        href={ctaSecondary.href}
+        class="rounded-full border border-kt-surface-highest px-8 py-3.5 font-kt-mono text-sm font-semibold uppercase tracking-wider text-kt-on-surface transition-all hover:border-kt-primary hover:text-kt-primary"
+      >
+        {ctaSecondary.label}
+      </a>
+    </div>
+  </div>
+</section>

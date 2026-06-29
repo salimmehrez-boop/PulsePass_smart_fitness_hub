@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTASection from '../components/CTASection.astro';
+---
+
+<BaseLayout
+  title="A propos"
+  description="Decouvrez l'histoire, la mission et l'equipe derriere PulsePass, la plateforme qui revolutionne l'acces au sport."
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <h1 class="text-center font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
+        Notre mission
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-center text-lg text-kt-on-surface-variant leading-relaxed">
+        Rendre le sport accessible a tous, sans engagement, sans abonnement, avec la liberte de choisir ou, quand et comment s'entrainer.
+      </p>
+
+      <div class="mt-20 space-y-16">
+        <div>
+          <h2 class="font-kt-display text-2xl font-bold text-white">Pourquoi PulsePass ?</h2>
+          <p class="mt-4 text-kt-on-surface-variant leading-relaxed">
+            Le monde du fitness a change. Les athletes d'aujourd'hui ne veulent plus etre enfermes dans une seule salle toute l'annee. Ils veulent du CrossFit le lundi, du yoga le mercredi, du padel le week-end — et surtout, ils ne veulent pas payer 4 abonnements.
+          </p>
+          <p class="mt-4 text-kt-on-surface-variant leading-relaxed">
+            PulsePass est ne de ce constat : le sport doit etre flexible, accessible et sans friction. Un seul compte, un seul portefeuille de credits, un acces a des dizaines de salles differentes.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-2xl font-bold text-white">Nos valeurs</h2>
+          <div class="mt-6 grid gap-6 sm:grid-cols-3">
+            {[
+              { icon: '🔓', title: 'Liberte', desc: 'Zero engagement. Tu viens quand tu veux, ou tu veux.' },
+              { icon: '🤝', title: 'Communaute', desc: 'Le sport est meilleur a plusieurs. Trouve ton buddy.' },
+              { icon: '🌍', title: 'Accessibilite', desc: 'Le sport pour tous, partout, sans barriere financiere.' },
+            ].map((v) => (
+              <div class="rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-6 text-center">
+                <span class="text-3xl">{v.icon}</span>
+                <h3 class="mt-3 font-kt-display text-lg font-bold text-white">{v.title}</h3>
+                <p class="mt-2 text-sm text-kt-on-surface-variant">{v.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-2xl font-bold text-white">Contact</h2>
+          <p class="mt-4 text-kt-on-surface-variant leading-relaxed">
+            Une question, une suggestion, ou simplement envie de discuter ?
+          </p>
+          <div class="mt-4 space-y-2 text-sm">
+            <p class="text-kt-on-surface-variant">Email : <a href="mailto:hello@pulsepass.app" class="text-kt-primary hover:underline">hello@pulsepass.app</a></p>
+            <p class="text-kt-on-surface-variant">Support : <a href="mailto:support@pulsepass.app" class="text-kt-primary hover:underline">support@pulsepass.app</a></p>
+            <p class="text-kt-on-surface-variant">Partenariats : <a href="mailto:partners@pulsepass.app" class="text-kt-primary hover:underline">partners@pulsepass.app</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

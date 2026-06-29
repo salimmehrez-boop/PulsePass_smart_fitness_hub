@@ -25,7 +25,9 @@ async function loadNotifiedBookings(): Promise<Set<string>> {
 async function saveNotifiedBookings(set: Set<string>): Promise<void> {
   try {
     await SecureStore.setItemAsync(NOTIFIED_BOOKINGS_KEY, JSON.stringify([...set]));
-  } catch {}
+  } catch {
+    // Ignore secure store write errors in background task
+  }
 }
 
 function toRad(deg: number): number {

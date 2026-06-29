@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { getCreditPackages, getWallet, type CreditPackage } from '../lib/auth';
 import { useWalletStore } from '../stores/wallet';
 
@@ -134,7 +135,7 @@ export default function PurchaseCreditsScreen() {
                 <View style={styles.tierRow}>
                   <Text style={styles.tierLabel}>{tier.label}</Text>
                   <MaterialIcons
-                    name={tier.icon as any}
+                    name={tier.icon as ComponentProps<typeof MaterialIcons>['name']}
                     size={18}
                     color={tier.highlight ? LIME : ON_VARIANT}
                   />

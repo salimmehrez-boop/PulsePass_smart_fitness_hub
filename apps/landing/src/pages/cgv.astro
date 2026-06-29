@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const dateEffective = '1er juillet 2026';
+---
+
+<BaseLayout
+  title="CGV"
+  description="Conditions Generales de Vente et d'Utilisation de PulsePass. Regles d'achat de credits, de reservation, d'annulation et de remboursement."
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">Conditions Generales de Vente et d'Utilisation</h1>
+      <p class="mt-2 font-kt-mono text-xs text-kt-on-surface-variant">En vigueur au {dateEffective}</p>
+
+      <div class="mt-12 space-y-12">
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">1. Objet</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Les presentes Conditions Generales de Vente et d'Utilisation (CGVU) regissent l'utilisation de l'application PulsePass et du site pulsepass.app, ainsi que l'achat et l'utilisation de credits donnant acces aux services proposes par les salles partenaires.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">2. Compte utilisateur</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            L'utilisation de PulsePass necessite la creation d'un compte. L'utilisateur s'engage a fournir des informations exactes et a les maintenir a jour. Chaque compte est personnel et incessible. L'utilisateur est responsable de la confidentialite de ses identifiants.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">3. Credits</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Les credits PulsePass sont des unites de valeur permettant de reserver des seances dans le reseau de salles partenaires. Les credits sont achetes par forfaits aux tarifs en vigueur sur l'application. Les credits n'expirent pas et ne sont pas remboursables en especes, sauf dans les cas prevus par la loi.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">4. Reservation</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            La reservation d'un creneau est definitive apres confirmation et debit des credits correspondants. Le cout en credits est defini par la salle partenaire et affiche avant confirmation. L'utilisateur recoit un QR code d'acces valable pour le creneau reserve.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">5. Annulation et remboursement</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            L'utilisateur peut annuler une reservation sans frais jusqu'a 24 heures avant le debut de la seance. Les credits sont alors integralement rembourses sur le portefeuille. Au-dela de ce delai, les credits ne sont pas rembourses. En cas d'annulation par la salle partenaire, les credits sont integralement rembourses quel que soit le delai.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">6. Acces aux salles</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            L'acces a la salle est conditionne a la presentation d'un QR code valide. La salle partenaire se reserve le droit de refuser l'acces en cas de non-respect de son reglement interieur. Le QR code est strictement personnel.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">7. Responsabilite</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            PulsePass agit en tant qu'intermediaire entre les utilisateurs et les salles partenaires. La responsabilite de PulsePass ne saurait etre engagee pour les prestations fournies par les salles partenaires. Chaque salle partenaire est responsable de ses propres services, equipements et conditions de securite.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">8. Droit de retractation</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Conformement a l'article L221-28 du Code de la consommation, le droit de retractation ne s'applique pas aux services de loisirs devant etre fournis a une date determinee. L'achat de credits est toutefois soumis a un droit de retractation de 14 jours si aucun credit n'a ete utilise.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">9. Modification des CGVU</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            PulsePass se reserve le droit de modifier les presentes CGVU a tout moment. Les utilisateurs seront informes par email de toute modification substantielle. L'utilisation continue du service apres modification vaut acceptation des nouvelles conditions.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-kt-display text-xl font-bold text-white">10. Loi applicable et juridiction</h2>
+          <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+            Les presentes CGVU sont soumises au droit francais. En cas de litige, les parties s'efforceront de trouver une solution amiable avant toute action judiciaire. A defaut, les tribunaux competents seront ceux du ressort de la Cour d'Appel de Paris.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

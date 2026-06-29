@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface ArticleMeta {
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  author: string;
+  category: string;
+  readTime: string;
+}
+
+const articles: ArticleMeta[] = [
+  {
+    slug: 'bienfaits-sport-multi-activites',
+    title: 'Les bienfaits du sport multi-activites : pourquoi varier est essentiel',
+    excerpt: 'Alterner entre yoga, natation, CrossFit et padel n\'est pas qu\'une question de variete. Decouvrez les benefices physiologiques et mentaux de la diversification sportive.',
+    date: '2026-06-15',
+    author: 'Equipe PulsePass',
+    category: 'Fitness',
+    readTime: '5 min',
+  },
+  {
+    slug: 'comment-choisir-salle-sport',
+    title: 'Comment choisir sa salle de sport en 2026 : le guide complet',
+    excerpt: 'Proximite, equipements, ambiance, prix... Voici les 7 criteres essentiels pour trouver la salle qui correspond vraiment a vos objectifs.',
+    date: '2026-06-01',
+    author: 'Equipe PulsePass',
+    category: 'Guide',
+    readTime: '7 min',
+  },
+  {
+    slug: 'tendances-fitness-2026',
+    title: 'Tendances fitness 2026 : ce qui va dominer les salles cette annee',
+    excerpt: 'Du padel au reformer pilates en passant par le CrossFit Hyrox, decouvrez les disciplines qui explosent et comment les integrer a votre routine.',
+    date: '2026-05-20',
+    author: 'Equipe PulsePass',
+    category: 'Tendances',
+    readTime: '4 min',
+  },
+  {
+    slug: 'reprise-sport-apres-pause',
+    title: 'Reprendre le sport apres une longue pause : le programme en 4 semaines',
+    excerpt: 'Vous n\'avez pas fait de sport depuis des mois ? Pas de panique. Voici un plan progressif pour reprendre sans se blesser et sans se decourager.',
+    date: '2026-05-10',
+    author: 'Equipe PulsePass',
+    category: 'Fitness',
+    readTime: '6 min',
+  },
+  {
+    slug: 'sport-entreprise-qvt',
+    title: 'Sport en entreprise : un levier sous-estime de la QVT',
+    excerpt: 'Les entreprises qui investissent dans le sport constatent une baisse de l\'absenteisme et une hausse de la productivite. PulsePass simplifie l\'acces pour les equipes.',
+    date: '2026-04-25',
+    author: 'Equipe PulsePass',
+    category: 'Entreprise',
+    readTime: '5 min',
+  },
+];
+
+const categoryColors: Record<string, string> = {
+  'Fitness': 'bg-kt-primary/10 text-kt-primary',
+  'Guide': 'bg-kt-tertiary/10 text-kt-tertiary',
+  'Tendances': 'bg-kt-data-purple/10 text-kt-data-purple',
+  'Entreprise': 'bg-kt-data-blue/10 text-kt-data-blue',
+};
+---
+
+<BaseLayout
+  title="Blog"
+  description="Le blog PulsePass : conseils fitness, guides sportifs, tendances et actualites pour tous les passionnes de sport."
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
+          Le Blog PulsePass
+        </h1>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
+          Conseils fitness, guides sportifs et actualites du monde du sport.
+        </p>
+      </div>
+
+      <div class="mt-16 space-y-8">
+        {articles.map((article) => (
+          <a
+            href={`/blog/${article.slug}`}
+            class="group block rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-6 transition-all hover:border-kt-primary/30 hover:bg-kt-surface-high sm:p-8"
+          >
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class={`rounded-full px-3 py-1 font-kt-mono font-semibold uppercase tracking-wider ${categoryColors[article.category] ?? 'bg-kt-surface-highest text-kt-on-surface-variant'}`}>
+                {article.category}
+              </span>
+              <span class="font-kt-mono text-kt-on-surface-variant">{article.readTime}</span>
+              <span class="font-kt-mono text-kt-on-surface-variant">{new Date(article.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </div>
+            <h2 class="mt-3 font-kt-display text-xl font-bold text-white group-hover:text-kt-primary transition-colors sm:text-2xl">
+              {article.title}
+            </h2>
+            <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">
+              {article.excerpt}
+            </p>
+            <div class="mt-4 flex items-center gap-3">
+              <div class="flex h-8 w-8 items-center justify-center rounded-full bg-kt-primary/20">
+                <span class="font-kt-mono text-xs font-bold text-kt-primary">PP</span>
+              </div>
+              <span class="font-kt-mono text-xs text-kt-on-surface-variant">{article.author}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Newsletter -->
+      <div class="mt-20 rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-8 text-center sm:p-12">
+        <h2 class="font-kt-display text-2xl font-bold text-white">Restez informe</h2>
+        <p class="mt-2 text-sm text-kt-on-surface-variant">Recevez nos derniers articles et conseils fitness directement dans votre boite mail.</p>
+        <form class="mx-auto mt-6 flex max-w-md gap-3" action="/api/newsletter" method="POST">
+          <input
+            type="email"
+            name="email"
+            required
+            placeholder="votre@email.com"
+            class="flex-1 rounded-xl border border-kt-surface-highest bg-kt-surface px-4 py-3 text-sm text-kt-on-surface placeholder:text-kt-on-surface-variant focus:border-kt-primary focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="rounded-xl bg-kt-primary px-6 py-3 font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary transition-all hover:bg-lime-300"
+          >
+            S'inscrire
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

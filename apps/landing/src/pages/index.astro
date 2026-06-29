@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import FeatureGrid from '../components/FeatureGrid.astro';
+import CTASection from '../components/CTASection.astro';
+
+const title = 'Le sport sans abonnement';
+const description = 'PulsePass te donne acces a un reseau de salles partenaires via un systeme de credits unifies. Explore, reserve, accede — sans engagement.';
+---
+
+<BaseLayout title="Accueil" description={description}>
+  <Hero
+    title={title}
+    subtitle={description}
+  />
+
+  <!-- How it works -->
+  <section class="py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h2 class="font-kt-display text-3xl font-extrabold text-white sm:text-4xl">
+          Comment ca marche ?
+        </h2>
+        <p class="mx-auto mt-4 max-w-2xl text-kt-on-surface-variant">
+          Trois etapes simples pour acceder a ta prochaine seance.
+        </p>
+      </div>
+
+      <div class="mt-16 grid gap-8 sm:grid-cols-3">
+        {[
+          { step: '01', title: 'Credite ton compte', desc: 'Achete des credits une seule fois. Pas de prelevement, pas d\'abonnement cache.' },
+          { step: '02', title: 'Trouve ta seance', desc: 'Explore la carte, filtre par activite, compare les salles et choisis ton creneau.' },
+          { step: '03', title: 'Scanne et profite', desc: 'Ton QR code te donne acces a la salle. Entraine-toi, c\'est tout.' },
+        ].map((item) => (
+          <div class="text-center">
+            <span class="inline-block rounded-xl bg-kt-primary/10 px-4 py-2 font-kt-mono text-sm font-bold text-kt-primary">{item.step}</span>
+            <h3 class="mt-4 font-kt-display text-lg font-bold text-white">{item.title}</h3>
+            <p class="mt-2 text-sm text-kt-on-surface-variant leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FeatureGrid />
+
+  <!-- Stats -->
+  <section class="border-y border-kt-surface-highest bg-kt-surface py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-8 text-center sm:grid-cols-3">
+        {[
+          { value: '20+', label: 'Salles partenaires' },
+          { value: '10 000+', label: 'Seances reservees' },
+          { value: '4.8/5', label: 'Satisfaction utilisateurs' },
+        ].map((stat) => (
+          <div>
+            <span class="font-kt-display text-4xl font-extrabold text-kt-primary">{stat.value}</span>
+            <p class="mt-2 font-kt-mono text-xs uppercase tracking-wider text-kt-on-surface-variant">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

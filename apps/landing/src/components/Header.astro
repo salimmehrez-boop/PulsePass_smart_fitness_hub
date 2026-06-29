@@ -1,0 +1,49 @@
+---
+const navLinks = [
+  { href: '/', label: 'Accueil' },
+  { href: '/fonctionnalites', label: 'Fonctionnalites' },
+  { href: '/tarifs', label: 'Tarifs' },
+  { href: '/partenaires', label: 'Partenaires' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/a-propos', label: 'A propos' },
+];
+---
+
+<header class="fixed top-0 z-50 w-full border-b border-kt-surface-highest bg-kt-bg/85 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <a href="/" class="flex items-center gap-3">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-kt-primary">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 10h3l2-6 4 12 2-6h3" stroke="#001428" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="font-kt-display text-xl font-extrabold text-white tracking-tight">PulsePass</span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex">
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          class="font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant transition-colors hover:text-kt-primary"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="https://app.pulsepass.app/login"
+        class="rounded-full border border-kt-surface-highest px-4 py-2 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface transition-colors hover:border-kt-primary hover:text-kt-primary"
+      >
+        Connexion
+      </a>
+      <a
+        href="https://app.pulsepass.app/register"
+        class="rounded-full bg-kt-primary px-4 py-2 font-kt-mono text-xs font-bold uppercase tracking-wider text-kt-on-primary transition-colors hover:bg-lime-300"
+      >
+        Essayer
+      </a>
+    </div>
+  </div>
+</header>
