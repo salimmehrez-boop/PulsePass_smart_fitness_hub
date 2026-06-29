@@ -43,7 +43,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {error && (
-            <div className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3">
+            <div role="alert" className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3">
               <p className="font-kt-mono text-xs text-kt-error">{error}</p>
             </div>
           )}

@@ -1,6 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Comment fonctionnent les credits ?", "acceptedAnswer": { "@type": "Answer", "text": "Chaque seance a un cout en credits defini par la salle partenaire (entre 1 et 5 credits). Tu achetes un forfait de credits et tu les depenses au fur et a mesure de tes reservations." } },
+    { "@type": "Question", "name": "Les credits expirent-ils ?", "acceptedAnswer": { "@type": "Answer", "text": "Non, les credits n'expirent jamais. Tu peux les utiliser quand tu veux, sans limite de temps." } },
+    { "@type": "Question", "name": "Y a-t-il un abonnement ?", "acceptedAnswer": { "@type": "Answer", "text": "Non, PulsePass fonctionne sans abonnement. Tu payes uniquement les credits que tu consommes, quand tu en as besoin." } },
+    { "@type": "Question", "name": "Comment reserver une seance ?", "acceptedAnswer": { "@type": "Answer", "text": "Explore la carte, selectionne une salle, choisis un creneau disponible et confirme. Les credits sont debites automatiquement et tu recois ton QR code d'acces." } },
+    { "@type": "Question", "name": "Puis-je annuler une reservation ?", "acceptedAnswer": { "@type": "Answer", "text": "Oui, tu peux annuler gratuitement jusqu'a 24h avant le debut de la seance. Les credits sont automatiquement rembourses." } },
+    { "@type": "Question", "name": "Le QR code est-il securise ?", "acceptedAnswer": { "@type": "Answer", "text": "Oui, il est signe en HMAC-SHA256 et se regenere toutes les 15 secondes pour eviter toute fraude." } },
+    { "@type": "Question", "name": "PulsePass est-il disponible sur iPhone et Android ?", "acceptedAnswer": { "@type": "Answer", "text": "Oui, PulsePass est disponible sur iOS (App Store) et Android (Google Play), ainsi que sur le web." } },
+  ],
+};
+
 const sections = [
   {
     title: 'Credits & Paiement',
@@ -58,6 +72,7 @@ const sections = [
   title="FAQ"
   description="Trouvez les reponses a toutes vos questions sur PulsePass : credits, reservation, acces, compte, communaute et partenaires."
 >
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   <section class="py-24 sm:py-32">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="text-center">

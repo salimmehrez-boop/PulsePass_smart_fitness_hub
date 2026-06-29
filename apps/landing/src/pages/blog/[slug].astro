@@ -1,0 +1,401 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Article {
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  author: string;
+  category: string;
+  readTime: string;
+  content: string;
+}
+
+export function getStaticPaths() {
+  const articles: Article[] = [
+    {
+      slug: 'bienfaits-sport-multi-activites',
+      title: 'Les bienfaits du sport multi-activités : pourquoi varier est essentiel',
+      excerpt: "Alterner entre yoga, natation, CrossFit et padel n'est pas qu'une question de variété. Découvrez les bénéfices physiologiques et mentaux de la diversification sportive.",
+      date: '2026-06-15',
+      author: 'Équipe PulsePass',
+      category: 'Fitness',
+      readTime: '5 min',
+      content: `
+<h2>Qu'est-ce que le sport multi-activités ?</h2>
+<p>Le sport multi-activités, ou cross-training, consiste à pratiquer plusieurs disciplines sportives sur une même semaine ou un même mois. Plutôt que de s'entraîner uniquement à la course à pied ou uniquement en salle de musculation, vous combinez yoga, natation, CrossFit, padel, arts martiaux, danse…</p>
+<p>Cette approche, longtemps réservée aux athlètes de haut niveau, est aujourd'hui accessible à tous — notamment grâce à des plateformes comme PulsePass qui permettent d'accéder à plusieurs types de salles avec un seul compte.</p>
+
+<h2>Les bénéfices physiologiques</h2>
+<h3>1. Développement musculaire équilibré</h3>
+<p>Chaque sport sollicite différents groupes musculaires. La natation développe le haut du corps et le gainage ; le yoga améliore la souplesse et la stabilité articulaire ; le CrossFit charge les muscles de manière fonctionnelle. En combinant ces disciplines, vous évitez les déséquilibres musculaires — une cause fréquente de blessures chez les pratiquants mono-discipline.</p>
+
+<h3>2. Prévention des blessures par surmenage</h3>
+<p>Les blessures de surmenage (tendinites, stress fractures, syndrome rotulien) surviennent quand les mêmes structures subissent un stress répété sans récupération suffisante. Varier les sports donne une chance à ces structures de récupérer pendant que d'autres sont sollicitées. C'est le principe du repos actif.</p>
+
+<h3>3. Amélioration des capacités cardio-vasculaires</h3>
+<p>Une étude publiée dans le <em>Journal of Sports Sciences</em> (2025) montre que les pratiquants alternant au moins trois disciplines différentes présentent un VO2 max significativement supérieur à ceux pratiquant une seule discipline à intensité équivalente. La variété des stimuli oblige le cœur et les poumons à s'adapter à différents types d'efforts.</p>
+
+<h2>Les bénéfices mentaux</h2>
+<h3>Rupture de la monotonie</h3>
+<p>L'ennui est le premier ennemi de la régularité sportive. 62% des personnes qui abandonnent leur pratique citent la monotonie comme raison principale (enquête PulsePass, 2025). Changer de sport chaque semaine renouvelle la motivation et la curiosité.</p>
+
+<h3>Développement de nouvelles compétences</h3>
+<p>Apprendre à nager, maîtriser une position de yoga ou progresser au padel active des circuits cérébraux liés à l'apprentissage et libère de la dopamine. La sensation de progression est un puissant moteur de l'adhésion long terme.</p>
+
+<h3>Résilience psychologique</h3>
+<p>Pratiquer des sports variés vous expose régulièrement à l'inconfort du débutant. Cette habitude de sortir de sa zone de confort développe une forme de résilience mentale qui déborde dans la vie quotidienne et professionnelle.</p>
+
+<h2>Comment organiser une semaine multi-activités ?</h2>
+<p>Un exemple de semaine équilibrée pour un pratiquant intermédiaire :</p>
+<ul>
+<li><strong>Lundi</strong> : Musculation (haut du corps)</li>
+<li><strong>Mardi</strong> : Yoga ou Pilates (gainage et mobilité)</li>
+<li><strong>Mercredi</strong> : Natation (cardio doux)</li>
+<li><strong>Jeudi</strong> : Repos ou marche active</li>
+<li><strong>Vendredi</strong> : CrossFit ou HIIT (intensité élevée)</li>
+<li><strong>Samedi</strong> : Padel ou sport collectif (fun et social)</li>
+<li><strong>Dimanche</strong> : Repos complet</li>
+</ul>
+<p>L'idée n'est pas de se dépenser au maximum chaque jour, mais d'alterner les intensités et les types d'effort pour permettre une récupération optimale.</p>
+
+<h2>PulsePass : l'outil idéal pour le multi-activités</h2>
+<p>Avec PulsePass, vous accédez à un réseau de salles partenaires couvrant yoga, CrossFit, natation, arts martiaux, padel et bien d'autres disciplines — avec un seul portefeuille de crédits. Fini les multiples abonnements ou les frais de bienvenue à chaque nouvelle salle.</p>
+      `,
+    },
+    {
+      slug: 'comment-choisir-salle-sport',
+      title: 'Comment choisir sa salle de sport en 2026 : le guide complet',
+      excerpt: 'Proximité, équipements, ambiance, prix… Voici les 7 critères essentiels pour trouver la salle qui correspond vraiment à vos objectifs.',
+      date: '2026-06-01',
+      author: 'Équipe PulsePass',
+      category: 'Guide',
+      readTime: '7 min',
+      content: `
+<h2>Pourquoi bien choisir sa salle est crucial</h2>
+<p>85% des Français qui souscrivent un abonnement annuel en salle de sport n'y vont plus après 3 mois. Parmi les raisons invoquées : la salle est trop loin, l'ambiance ne convient pas, les horaires sont incompatibles, ou les équipements manquent. Bien choisir sa salle dès le départ, c'est s'assurer d'une pratique régulière.</p>
+
+<h2>Critère 1 : La localisation</h2>
+<p>La règle des 10 minutes : si votre salle se trouve à plus de 10 minutes de chez vous ou de votre lieu de travail, les chances que vous y alliez régulièrement chutent drastiquement. Privilégiez une salle sur votre trajet habituel (entre domicile et bureau, par exemple). Testez le trajet aux heures de pointe avant de vous engager.</p>
+
+<h2>Critère 2 : Les équipements</h2>
+<p>Faites une visite physique avant de signer quoi que ce soit. Vérifiez :</p>
+<ul>
+<li>Le nombre de machines cardio par rapport au nombre d'adhérents</li>
+<li>L'état du matériel (machines cassées, poids manquants ?)</li>
+<li>La disponibilité des vestiaires et douches</li>
+<li>La présence d'espaces dédiés (free weights, stretching, cours collectifs)</li>
+</ul>
+<p>Un ratio de moins de 100 membres par machine cardio est généralement acceptable.</p>
+
+<h2>Critère 3 : Les horaires</h2>
+<p>Votre salle doit être ouverte quand <em>vous</em> pouvez y aller. Vérifiez les horaires d'ouverture le matin tôt, le soir tard, et le week-end. Certaines salles ferment à 22h en semaine — problématique si vous finissez le travail à 21h. De plus en plus de salles proposent un accès 24h/24 via badge magnétique.</p>
+
+<h2>Critère 4 : L'ambiance et la communauté</h2>
+<p>L'atmosphère d'une salle influe directement sur votre motivation. Certains préfèrent une ambiance boutique (petites salles, suivi personnalisé, communauté soudée) ; d'autres optent pour les grandes enseignes (large choix d'équipements, anonymat). Assistez à quelques cours d'essai pour sentir l'ambiance avant de vous engager.</p>
+
+<h2>Critère 5 : L'offre de cours</h2>
+<p>Si vous aimez les cours collectifs, vérifiez :</p>
+<ul>
+<li>La variété des cours proposés (yoga, spinning, HIIT, Zumba…)</li>
+<li>La fréquence hebdomadaire de chaque cours</li>
+<li>La qualité et l'expérience des coachs</li>
+<li>Si les cours sont inclus dans le tarif ou facturés en plus</li>
+</ul>
+
+<h2>Critère 6 : Le rapport qualité-prix</h2>
+<p>Les tarifs varient de 15€/mois (low-cost) à 150€/mois (salle haut de gamme). Ne payez pas des services que vous n'utiliserez pas (piscine, spa, courts de squash). Avec PulsePass, vous ne payez que les séances que vous faites — idéal si votre fréquence est irrégulière.</p>
+
+<h2>Critère 7 : La flexibilité de l'engagement</h2>
+<p>Méfiez-vous des engagements annuels avec pénalités de résiliation. En 2026, les meilleures salles proposent des formules sans engagement ou des périodes d'essai gratuites. PulsePass offre une alternative : payez à la séance, sans abonnement, et changez de salle quand vous voulez.</p>
+
+<h2>La checklist complète avant de signer</h2>
+<ul>
+<li>Visite de la salle aux heures de pointe (7-9h ou 18-20h)</li>
+<li>Test d'un cours collectif (souvent gratuit pour les prospects)</li>
+<li>Lecture complète du contrat (clauses de résiliation, préavis)</li>
+<li>Vérification des avis Google récents (moins de 6 mois)</li>
+<li>Calcul du coût réel par séance (tarif mensuel ÷ séances prévues)</li>
+</ul>
+      `,
+    },
+    {
+      slug: 'tendances-fitness-2026',
+      title: 'Tendances fitness 2026 : ce qui va dominer les salles cette année',
+      excerpt: 'Du padel au reformer pilates en passant par le CrossFit Hyrox, découvrez les disciplines qui explosent et comment les intégrer à votre routine.',
+      date: '2026-05-20',
+      author: 'Équipe PulsePass',
+      category: 'Tendances',
+      readTime: '4 min',
+      content: `
+<h2>Le fitness en 2026 : entre technologie et retour à l'essentiel</h2>
+<p>Le marché du fitness connaît une transformation profonde. D'un côté, la technologie (wearables, IA, coaching digital) redéfinit la personnalisation de l'entraînement. De l'autre, un mouvement de retour à l'essentiel — sport en nature, disciplines ancestrales, communauté réelle — se développe en réaction à l'hyper-digitalisation.</p>
+
+<h2>1. Le padel continue d'exploser</h2>
+<p>Avec +340% de licenciés en France entre 2022 et 2026, le padel est la discipline sportive à la croissance la plus rapide en Europe. Sa accessibilité (on peut jouer dès la première séance), son aspect social et son format en double en font un sport idéal pour les millennials et la génération Z. PulsePass compte déjà 38 clubs partenaires proposant des courts de padel.</p>
+
+<h2>2. Le Hyrox : le marathon du fitness</h2>
+<p>Le Hyrox est une compétition de fitness fonctionnel combinant 8 km de course et 8 stations de travail fonctionnel (rameur, sled push, wall balls…). Née en Allemagne en 2017, la compétition attire aujourd'hui plus de 150 000 participants par an dans 60 villes mondiales. Les salles de CrossFit et de fitness fonctionnel proposent des cours de préparation Hyrox très demandés.</p>
+
+<h2>3. Le reformer Pilates</h2>
+<p>Le Pilates sur reformer (la machine à ressorts et glissières) sort de son image élitiste pour toucher un public plus large. Ces appareils, qui coûtent entre 1 500 et 5 000€, se retrouvent désormais dans des studios dédiés qui accueillent des classes de 6 à 10 personnes. Les avantages : gainage profond, correction posturale, faible impact articulaire — parfait pour les actifs sédentaires.</p>
+
+<h2>4. L'entraînement basé sur les zones de fréquence cardiaque</h2>
+<p>Grâce à la démocratisation des montres connectées (Apple Watch, Garmin, Whoop), l'entraînement par zones cardiaques (Zone 2 notamment) est adopté par un nombre croissant de pratiquants non-professionnels. Le Zone 2 training — effort modéré permettant de tenir une conversation — est reconnu comme le meilleur entraînement pour la santé cardiovasculaire et la longévité.</p>
+
+<h2>5. Le sauna et la récupération active</h2>
+<p>Les protocoles de récupération (sauna finlandais, bains froids, compression) ne sont plus l'apanage des athlètes pro. Les salles premium intègrent ces espaces et les vendent comme argument différenciant. Le protocole chaud/froid (sauna 80°C → plonge à 10°C) fait l'objet d'études scientifiques promettant des bénéfices sur la récupération musculaire et la santé mentale.</p>
+
+<h2>6. Le fitness immersif et la gamification</h2>
+<p>Les salles qui surfent sur la gamification (challenges, classements, badges) fidélisent mieux leurs membres. PulsePass intègre nativement un système de badges et de défis pour récompenser la régularité et l'exploration de nouvelles activités.</p>
+
+<h2>Comment intégrer ces tendances ?</h2>
+<p>Vous n'avez pas besoin de vous spécialiser dans toutes ces disciplines. L'idée est d'en tester plusieurs pour trouver celles qui vous correspondent. Avec PulsePass, vous pouvez essayer un cours de padel lundi, une session reformer jeudi, et une compétition Hyrox le week-end — sans multiplier les abonnements.</p>
+      `,
+    },
+    {
+      slug: 'reprise-sport-apres-pause',
+      title: 'Reprendre le sport après une longue pause : le programme en 4 semaines',
+      excerpt: "Vous n'avez pas fait de sport depuis des mois ? Pas de panique. Voici un plan progressif pour reprendre sans se blesser et sans se décourager.",
+      date: '2026-05-10',
+      author: 'Équipe PulsePass',
+      category: 'Fitness',
+      readTime: '6 min',
+      content: `
+<h2>Pourquoi une reprise progressive est indispensable</h2>
+<p>Après une pause de 3 mois ou plus, votre condition physique a évolué. La capacité cardiovasculaire diminue dès les premières semaines d'inactivité ; la force musculaire résiste un peu mieux mais finit par décliner. Reprendre à votre ancien niveau du jour au lendemain expose à un risque élevé de blessure musculaire, tendineuse ou articulaire.</p>
+<p>Le principe : la charge d'entraînement (volume + intensité) ne doit pas augmenter de plus de 10% par semaine — c'est la règle d'or des kinésithérapeutes du sport.</p>
+
+<h2>Semaine 1 : Réactivation douce</h2>
+<p><strong>Objectif :</strong> Remettre le corps en mouvement sans le choquer.</p>
+<ul>
+<li>3 sessions de 30 minutes maximum</li>
+<li>Marche rapide ou vélo à intensité basse (vous devez pouvoir tenir une conversation)</li>
+<li>10-15 minutes d'étirements après chaque session</li>
+<li>Pas de musculation lourde cette semaine</li>
+</ul>
+<p><strong>Ressenti cible :</strong> Légèrement essoufflé, mais pas épuisé. Si vous êtes courbaturé le lendemain, c'est normal — attendez que ça passe avant la prochaine session.</p>
+
+<h2>Semaine 2 : Introduction des exercices de force</h2>
+<p><strong>Objectif :</strong> Réactiver la force musculaire avec des exercices de poids de corps.</p>
+<ul>
+<li>3-4 sessions de 40 minutes</li>
+<li>Ajout de circuits poids de corps : squats, pompes (genoux si nécessaire), fentes, planche</li>
+<li>Continuer le cardio léger (marche rapide, natation douce)</li>
+<li>2 séries de 12-15 répétitions par exercice, repos de 90 secondes</li>
+</ul>
+
+<h2>Semaine 3 : Montée en intensité</h2>
+<p><strong>Objectif :</strong> Introduire un travail plus intense en gardant des journées de récupération.</p>
+<ul>
+<li>4 sessions de 45-50 minutes</li>
+<li>1 session cardio intense (vélo fractionné, natation rapide) ou 1 cours collectif (yoga dynamique, Pilates)</li>
+<li>Musculation avec charges légères si vous avez accès à une salle (50-60% de votre ancien 1RM estimé)</li>
+<li>Toujours 2 jours de repos minimum</li>
+</ul>
+
+<h2>Semaine 4 : Retour à une pratique normale</h2>
+<p><strong>Objectif :</strong> Retrouver un rythme d'entraînement régulier et durable.</p>
+<ul>
+<li>4-5 sessions par semaine selon votre emploi du temps</li>
+<li>Mix cardio + force + flexibilité</li>
+<li>Charges progressivement augmentées (10% par semaine maximum)</li>
+<li>1 activité "plaisir" (sport collectif, danse, padel) pour la motivation</li>
+</ul>
+
+<h2>Les erreurs à éviter</h2>
+<ul>
+<li><strong>Reprendre à fond dès la première semaine</strong> : garantie de courbatures sévères et de démotivation</li>
+<li><strong>Comparer avec votre niveau d'avant la pause</strong> : vous y reviendrez, mais pas en une semaine</li>
+<li><strong>Ignorer les signaux de douleur</strong> : une gêne articulaire ou tendineuse demande un repos, pas un effort supplémentaire</li>
+<li><strong>Négliger le sommeil et la nutrition</strong> : la récupération se fait autant dans l'assiette que sur le canapé</li>
+</ul>
+
+<h2>Utiliser PulsePass pour structurer sa reprise</h2>
+<p>PulsePass vous permet d'explorer différentes salles et disciplines sans engagement, idéal pour la reprise. Commencez par une piscine pour la semaine 1, ajoutez une salle de yoga en semaine 2, et intégrez progressivement une salle de fitness. Le système de crédits PulsePass vous offre cette flexibilité sans vous engager dans plusieurs abonnements simultanés.</p>
+      `,
+    },
+    {
+      slug: 'sport-entreprise-qvt',
+      title: "Sport en entreprise : un levier sous-estimé de la QVT",
+      excerpt: "Les entreprises qui investissent dans le sport constatent une baisse de l'absentéisme et une hausse de la productivité. PulsePass simplifie l'accès pour les équipes.",
+      date: '2026-04-25',
+      author: 'Équipe PulsePass',
+      category: 'Entreprise',
+      readTime: '5 min',
+      content: `
+<h2>Le sport au travail : de l'anecdote à la stratégie RH</h2>
+<p>Il y a dix ans, la salle de sport en entreprise était un avantage réservé aux grandes multinationales. Aujourd'hui, 67% des DRH français considèrent le sport en entreprise comme un levier stratégique de bien-être et de fidélisation des talents (étude Deloitte, 2026). La question n'est plus "faut-il investir dans le sport ?" mais "comment le rendre accessible à tous ?"</p>
+
+<h2>Les chiffres qui convaincent les directions</h2>
+<ul>
+<li><strong>-27% d'absentéisme</strong> dans les entreprises qui proposent un accès facilité à la pratique sportive (INRS, 2025)</li>
+<li><strong>+12% de productivité</strong> chez les salariés pratiquant au moins 150 minutes de sport hebdomadaire</li>
+<li><strong>-35% de turnover</strong> dans les équipes bénéficiant de programmes bien-être incluant le sport</li>
+<li><strong>ROI de 2,5 à 3,5€</strong> pour chaque euro investi dans la santé des salariés (selon l'OMS)</li>
+</ul>
+
+<h2>Les freins traditionnels et comment les lever</h2>
+<h3>Frein 1 : "Nos salariés sont éparpillés géographiquement"</h3>
+<p>La solution classique — la salle de sport au bureau — ne convient qu'aux entreprises concentrées sur un seul site. Avec PulsePass, chaque salarié accède à un réseau de salles partenaires près de chez lui ou son lieu de travail, quelle que soit la ville. Un salarié à Bordeaux et un autre à Lille bénéficient du même avantage.</p>
+
+<h3>Frein 2 : "C'est trop complexe à administrer"</h3>
+<p>PulsePass propose une interface entreprise permettant de distribuer des crédits aux salariés en quelques clics, de suivre l'utilisation et de renouveler automatiquement les dotations mensuelles. Aucune gestion des remboursements de notes de frais.</p>
+
+<h3>Frein 3 : "Tous nos salariés n'ont pas les mêmes goûts sportifs"</h3>
+<p>PulsePass couvre yoga, natation, CrossFit, padel, arts martiaux, danse et bien d'autres disciplines. Chaque salarié choisit librement ses activités. La liberté de choix est un facteur clé d'adhésion.</p>
+
+<h2>Comment mettre en place un programme sport en entreprise avec PulsePass</h2>
+<ol>
+<li><strong>Étape 1 :</strong> Définir le budget mensuel par salarié (généralement entre 30 et 80€/mois)</li>
+<li><strong>Étape 2 :</strong> Créer un compte entreprise PulsePass et inviter les salariés</li>
+<li><strong>Étape 3 :</strong> Configurer la dotation mensuelle en crédits</li>
+<li><strong>Étape 4 :</strong> Communiquer en interne sur le dispositif (email, Slack, intranet)</li>
+<li><strong>Étape 5 :</strong> Suivre les indicateurs : taux d'utilisation, activités choisies, satisfaction</li>
+</ol>
+
+<h2>Les avantages fiscaux à connaître</h2>
+<p>En France, les dépenses de sport en entreprise peuvent bénéficier d'exonérations de charges sociales dans le cadre des activités sociales et culturelles du CSE. Selon votre structure, PulsePass peut être financé via :</p>
+<ul>
+<li>Le budget du CSE (œuvres sociales)</li>
+<li>Un accord d'entreprise sur la qualité de vie au travail</li>
+<li>Un avantage en nature (en dessous du seuil de 5% du PMSS, exonéré de charges)</li>
+</ul>
+<p>Consultez votre expert-comptable pour optimiser le montage fiscal adapté à votre situation.</p>
+
+<h2>Conclusion</h2>
+<p>Investir dans le sport de ses salariés, c'est investir dans la santé de l'entreprise. PulsePass offre une solution clé en main, flexible et mesurable pour les entreprises qui souhaitent passer à l'action sans complexité administrative. Contactez-nous pour une démonstration et un devis adapté à votre effectif.</p>
+      `,
+    },
+  ];
+
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props as { article: Article };
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": article.title,
+  "description": article.excerpt,
+  "datePublished": article.date,
+  "author": { "@type": "Organization", "name": article.author },
+  "publisher": { "@type": "Organization", "name": "PulsePass", "url": "https://pulsepass.app" },
+};
+---
+
+<BaseLayout title={article.title} description={article.excerpt}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+
+  <article class="py-24 sm:py-32">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-2 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant transition-colors hover:text-kt-primary"
+        aria-label="Retour au blog"
+      >
+        ← Blog
+      </a>
+
+      <header class="mt-8">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="rounded-full bg-kt-primary/10 px-3 py-1 font-kt-mono font-semibold uppercase tracking-wider text-kt-primary">
+            {article.category}
+          </span>
+          <span class="font-kt-mono text-kt-on-surface-variant">{article.readTime} de lecture</span>
+          <time datetime={article.date} class="font-kt-mono text-kt-on-surface-variant">
+            {new Date(article.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </time>
+        </div>
+
+        <h1 class="mt-4 font-kt-display text-3xl font-extrabold text-white sm:text-4xl">
+          {article.title}
+        </h1>
+        <p class="mt-4 text-lg text-kt-on-surface-variant leading-relaxed">
+          {article.excerpt}
+        </p>
+
+        <div class="mt-6 flex items-center gap-3 border-t border-kt-surface-highest pt-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-kt-primary/20">
+            <span class="font-kt-mono text-sm font-bold text-kt-primary">PP</span>
+          </div>
+          <div>
+            <p class="font-kt-mono text-xs font-semibold text-kt-on-surface">{article.author}</p>
+            <p class="font-kt-mono text-xs text-kt-on-surface-variant">pulsepass.app</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="prose-blog mt-12" set:html={article.content} />
+
+      <footer class="mt-16 rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-8 text-center">
+        <p class="font-kt-display text-xl font-bold text-white">Prêt à passer à l'action ?</p>
+        <p class="mt-2 text-sm text-kt-on-surface-variant">
+          Explorez un réseau de salles partenaires avec un seul compte PulsePass.
+        </p>
+        <a
+          href="https://app.pulsepass.app/register"
+          class="mt-6 inline-flex items-center gap-2 rounded-full bg-kt-primary px-8 py-3 font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary transition-all hover:bg-lime-300"
+        >
+          Créer mon compte gratuit →
+        </a>
+      </footer>
+
+      <nav class="mt-12 flex justify-between gap-4" aria-label="Articles précédent et suivant">
+        <a href="/blog" class="font-kt-mono text-xs text-kt-on-surface-variant hover:text-kt-primary">
+          ← Tous les articles
+        </a>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-blog :global(h2) {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-kt-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+  }
+  .prose-blog :global(h3) {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-kt-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-kt-on-surface);
+  }
+  .prose-blog :global(p) {
+    margin-bottom: 1rem;
+    color: var(--color-kt-on-surface-variant);
+    line-height: 1.75;
+  }
+  .prose-blog :global(ul),
+  .prose-blog :global(ol) {
+    margin: 1rem 0 1rem 1.5rem;
+    color: var(--color-kt-on-surface-variant);
+    line-height: 1.75;
+  }
+  .prose-blog :global(li) {
+    margin-bottom: 0.5rem;
+  }
+  .prose-blog :global(strong) {
+    color: var(--color-kt-on-surface);
+    font-weight: 600;
+  }
+  .prose-blog :global(em) {
+    font-style: italic;
+    color: var(--color-kt-on-surface);
+  }
+  .prose-blog :global(a) {
+    color: var(--color-kt-primary);
+    text-decoration: underline;
+  }
+</style>

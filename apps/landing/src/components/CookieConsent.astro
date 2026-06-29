@@ -1,0 +1,73 @@
+---
+// PLAUSIBLE_DOMAIN injected via env at build time; falls back to placeholder
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN ?? 'pulsepass.app';
+---
+
+<!-- Cookie consent banner — hidden until JS evaluates stored choice -->
+<div
+  id="cookie-banner"
+  role="dialog"
+  aria-modal="false"
+  aria-label="Consentement cookies"
+  aria-live="polite"
+  class="fixed bottom-0 left-0 right-0 z-50 hidden border-t border-kt-surface-highest bg-kt-surface-mid px-4 py-5 sm:px-6"
+>
+  <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-kt-on-surface-variant">
+      Nous utilisons des cookies de mesure d'audience (Plausible Analytics, sans
+      données personnelles) pour améliorer le site. Votre choix est mémorisé un an.
+      <a href="/confidentialite" class="underline hover:text-kt-primary">Politique de confidentialité</a>.
+    </p>
+    <div class="flex shrink-0 gap-3">
+      <button
+        id="cookie-reject"
+        class="rounded-full border border-kt-surface-highest px-5 py-2 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant transition-all hover:border-kt-primary hover:text-kt-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-kt-primary"
+      >
+        Refuser
+      </button>
+      <button
+        id="cookie-accept"
+        class="rounded-full bg-kt-primary px-5 py-2 font-kt-mono text-xs font-bold uppercase tracking-wider text-kt-on-primary transition-all hover:bg-lime-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-kt-primary"
+      >
+        Accepter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Plausible — injected dynamically after consent -->
+<script define:vars={{ plausibleDomain }} is:inline>
+  const STORAGE_KEY = 'pp_cookie_consent';
+  const banner = document.getElementById('cookie-banner');
+
+  function loadPlausible() {
+    if (document.querySelector('script[data-domain]')) return;
+    const s = document.createElement('script');
+    s.defer = true;
+    s.dataset.domain = plausibleDomain;
+    s.src = 'https://plausible.io/js/script.js';
+    document.head.appendChild(s);
+  }
+
+  function hideBanner() {
+    if (banner) banner.style.display = 'none';
+  }
+
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored === 'accepted') {
+    loadPlausible();
+  } else if (!stored) {
+    if (banner) banner.style.display = 'block';
+  }
+
+  document.getElementById('cookie-accept')?.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEY, 'accepted');
+    loadPlausible();
+    hideBanner();
+  });
+
+  document.getElementById('cookie-reject')?.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEY, 'rejected');
+    hideBanner();
+  });
+</script>

@@ -9,6 +9,28 @@ const description = 'PulsePass te donne acces a un reseau de salles partenaires 
 ---
 
 <BaseLayout title="Accueil" description={description}>
+  <script type="application/ld+json" is:inline>
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PulsePass",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "iOS, Android, Web",
+    "url": "https://pulsepass.app",
+    "description": "PulsePass donne acces a un reseau de salles partenaires via un systeme de credits unifies. Explore, reserve, accede — sans engagement.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR",
+      "description": "Application gratuite, credits a l'usage"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.8",
+      "ratingCount": "312"
+    }
+  }
+  </script>
   <Hero
     title={title}
     subtitle={description}

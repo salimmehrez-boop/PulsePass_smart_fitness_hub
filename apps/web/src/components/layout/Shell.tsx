@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { logout } from '@/lib/auth';
 import { useNetworkStatus } from '@/components/OfflineBanner';
 
@@ -23,6 +23,7 @@ const navItems: NavItem[] = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const online = useNetworkStatus();
 
   async function handleLogout() {
@@ -40,13 +41,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/home" className="font-kt-display text-lg font-extrabold text-white tracking-tight" aria-label="PulsePass — Accueil">PulsePass</Link>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigation application">
-          {navItems.map((item) => (
-            <Link key={item.href} href={item.href}
-              className="flex items-center gap-3 rounded-xl px-4 py-3 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant transition-all duration-200 hover:bg-kt-surface-high hover:text-kt-on-surface focus-visible:ring-2 focus-visible:ring-kt-primary focus-visible:ring-offset-2 focus-visible:ring-offset-kt-surface">
-              <span className="text-base" aria-hidden="true">{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(item.href + '/');
+            return (
+              <Link key={item.href} href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 font-kt-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200 hover:bg-kt-surface-high hover:text-kt-on-surface focus-visible:ring-2 focus-visible:ring-kt-primary focus-visible:ring-offset-2 focus-visible:ring-offset-kt-surface ${active ? 'bg-kt-surface-high text-kt-on-surface' : 'text-kt-on-surface-variant'}`}>
+                <span className="text-base" aria-hidden="true">{item.icon}</span>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="border-t border-kt-border p-4">
           {!online && (
