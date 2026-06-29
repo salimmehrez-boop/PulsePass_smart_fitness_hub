@@ -2,16 +2,24 @@
 export interface Props {
   title: string;
   description: string;
+  /** Short title for <title> tag (≤55 chars). Falls back to `title` if omitted. */
+  pageTitle?: string;
   image?: string;
   lang?: string;
 }
 
 const {
   title,
+  pageTitle,
   description,
   image = '/images/og-default.png',
   lang = 'fr',
 } = Astro.props;
+
+// <title> tag budget: 70 chars total including " | PulsePass" (12 chars)
+const titleTag = pageTitle ?? (title.length <= 58 ? title : title.slice(0, 55).trimEnd() + '…');
+// meta description: 50–160 chars ideal
+const descTag = description.length <= 160 ? description : description.slice(0, 157).trimEnd() + '…';
 
 const siteUrl = 'https://pulsepass.app';
 ---
@@ -20,8 +28,8 @@ const siteUrl = 'https://pulsepass.app';
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{title} | PulsePass</title>
-<meta name="description" content={description} />
+<title>{titleTag} | PulsePass</title>
+<meta name="description" content={descTag} />
 
 <meta property="og:title" content={`${title} | PulsePass`} />
 <meta property="og:description" content={description} />
