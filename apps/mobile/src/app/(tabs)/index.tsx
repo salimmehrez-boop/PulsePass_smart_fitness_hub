@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
 import { Card, Typography, Button, kineticTokens } from '@pulsepass/ui';
 import { useAuthStore } from '../../stores/auth';
 import { useWalletStore } from '../../stores/wallet';
@@ -101,7 +102,7 @@ export default function HomeScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Typography variant="headline">
-          {greeting()}, {firstName} 👋
+          {greeting()}, {firstName}
         </Typography>
         <Typography variant="caption">
           {new Date().toLocaleDateString('fr-FR', {
@@ -115,18 +116,21 @@ export default function HomeScreen() {
       {/* Stats row */}
       <View style={styles.statsRow}>
         <Card style={styles.statCard}>
+          <MaterialIcons name="toll" size={18} color={kineticTokens.colors.primary} />
           <Typography variant="display" style={styles.statValue}>
             {balance}
           </Typography>
           <Typography variant="caption">Crédits</Typography>
         </Card>
         <Card style={styles.statCard}>
+          <MaterialIcons name="fitness-center" size={18} color={kineticTokens.colors.primary} />
           <Typography variant="display" style={styles.statValue}>
             {sessionsThisWeek}
           </Typography>
           <Typography variant="caption">Séances / sem.</Typography>
         </Card>
         <Card style={styles.statCard}>
+          <MaterialIcons name="military-tech" size={18} color={kineticTokens.colors.primary} />
           <Typography variant="display" style={styles.statValue}>
             {earnedBadges.length}
           </Typography>
@@ -186,9 +190,9 @@ export default function HomeScreen() {
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voir tous les badges" onPress={() => router.push('/(tabs)/badges')}>
             <Card style={styles.badgeCard}>
               <View style={styles.row}>
-                <Typography variant="headline" style={styles.badgeEmoji}>
-                  🏅
-                </Typography>
+                <View style={styles.badgeIconWrap}>
+                  <MaterialIcons name="military-tech" size={28} color="#ffa500" />
+                </View>
                 <View style={styles.badgeText}>
                   <Typography variant="label" color={kineticTokens.colors.primary}>
                     {latestBadge.name}
@@ -265,9 +269,15 @@ const styles = StyleSheet.create({
   badgeCard: {
     gap: kineticTokens.spacing.sm,
   },
-  badgeEmoji: {
-    fontSize: 32,
-    lineHeight: 40,
+  badgeIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#2a1500',
+    borderWidth: 2,
+    borderColor: '#ffa500',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badgeText: {
     flex: 1,

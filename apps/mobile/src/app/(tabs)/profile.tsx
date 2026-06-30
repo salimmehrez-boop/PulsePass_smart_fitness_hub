@@ -30,15 +30,15 @@ const ACTIVITY_LABELS: Record<string, string> = {
 };
 
 const ACTIVITY_ICONS: Record<string, string> = {
-  YOGA: '🧘',
-  PADEL: '🏓',
-  SWIMMING: '🏊',
-  CROSSFIT: '💪',
-  RUNNING: '🏃',
-  PILATES: '🤸',
-  MUSCULATION: '🏋️',
-  BOXING: '🥊',
-  DANCE: '💃',
+  YOGA: 'self-improvement',
+  PADEL: 'sports-tennis',
+  SWIMMING: 'pool',
+  CROSSFIT: 'fitness-center',
+  RUNNING: 'directions-run',
+  PILATES: 'accessibility-new',
+  MUSCULATION: 'fitness-center',
+  BOXING: 'sports-mma',
+  DANCE: 'music-note',
 };
 
 function formatShortDate(iso: string): string {
@@ -159,7 +159,7 @@ export default function ProfileScreen() {
 
         {/* Credit balance */}
         <View style={styles.creditRow}>
-          <View style={styles.creditIcon}><Text style={styles.creditIconText}>⚡</Text></View>
+          <View style={styles.creditIcon}><MaterialIcons name="bolt" size={22} color={LIME} /></View>
           <View style={styles.creditInfo}>
             <Text style={styles.creditLabel}>Solde Actuel</Text>
             <Text style={styles.creditValue}>{balance} Crédits</Text>
@@ -179,7 +179,9 @@ export default function ProfileScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll}>
               {earnedBadges.map(badge => (
                 <View key={badge.id} style={styles.badgeCard}>
-                  <View style={styles.badgeIcon}><Text style={styles.badgeEmoji}>🏅</Text></View>
+                  <View style={styles.badgeIcon}>
+                    <MaterialIcons name="military-tech" size={26} color="#ffa500" />
+                  </View>
                   <Text style={styles.badgeName}>{badge.name}</Text>
                   <Text style={styles.badgeDesc} numberOfLines={2}>{badge.description}</Text>
                 </View>
@@ -201,13 +203,20 @@ export default function ProfileScreen() {
             {recentActivity.map(b => (
               <View key={b.id} style={styles.activityItem}>
                 <View style={styles.activityIcon}>
-                  <Text style={styles.activityEmoji}>{ACTIVITY_ICONS[b.slot.activityType] ?? '🏃'}</Text>
+                  <MaterialIcons
+                    name={(ACTIVITY_ICONS[b.slot.activityType] ?? 'directions-run') as any}
+                    size={20}
+                    color={LIME}
+                  />
                 </View>
                 <View style={styles.activityInfo}>
                   <Text style={styles.activityType}>
                     {ACTIVITY_LABELS[b.slot.activityType] ?? b.slot.activityType}
                   </Text>
-                  <Text style={styles.activityFacility}>📍 {b.slot.facility.name}</Text>
+                  <View style={styles.activityFacilityRow}>
+                    <MaterialIcons name="place" size={12} color={ON_VARIANT} />
+                    <Text style={styles.activityFacility}>{b.slot.facility.name}</Text>
+                  </View>
                   <View style={styles.activityMeta}>
                     <Text style={styles.activityMetaText}>Durée: 60 Mins</Text>
                     <Text style={styles.activityMetaText}>Date: {formatShortDate(b.slot.startAt)}</Text>
@@ -454,7 +463,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  creditIconText: { fontSize: 20 },
   creditInfo: { flex: 1 },
   creditLabel: { fontFamily: 'Inter', fontSize: 11, color: ON_VARIANT },
   creditValue: { fontFamily: 'Montserrat', fontSize: 16, fontWeight: '700', color: LIME },
@@ -496,7 +504,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#ffa500',
   },
-  badgeEmoji: { fontSize: 24 },
   badgeName: {
     fontFamily: 'Montserrat',
     fontSize: 12,
@@ -528,7 +535,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  activityEmoji: { fontSize: 20 },
+  activityFacilityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
   activityInfo: { flex: 1, gap: 2 },
   activityType: {
     fontFamily: 'Montserrat',
@@ -540,6 +551,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 12,
     color: ON_VARIANT,
+    flex: 1,
   },
   activityMeta: {
     flexDirection: 'row',

@@ -4,7 +4,7 @@ export { Icon } from './components/Icon';
 export { Input } from './components/Input';
 export { Typography } from './components/Typography';
 export { kineticTokens } from './theme/tokens';
-export type { ButtonProps, ButtonVariant } from './components/Button';
+export type { ButtonProps, ButtonVariant, ButtonSize } from './components/Button';
 export type { CardProps } from './components/Card';
 export type { IconProps, IconName } from './components/Icon';
 export type { InputProps } from './components/Input';

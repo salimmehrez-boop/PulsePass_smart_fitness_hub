@@ -61,11 +61,11 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_ICONS: Record<string, string> = {
-  FOOTBALL: '⚽', PADEL: '🎾', HIKING: '🥾', FISHING: '🎣',
-  RUNNING: '🏃', CYCLING: '🚴', TENNIS: '🎾', SWIMMING: '🏊',
-  BASKETBALL: '🏀', VOLLEYBALL: '🏐', YOGA: '🧘', BOXING: '🥊',
-  CROSSFIT: '💪', DANCE: '💃', PILATES: '🤸', MUSCULATION: '🏋️',
-  TRIATHLON: '🏊', OTHER: '🏅',
+  FOOTBALL: 'sports-soccer', PADEL: 'sports-tennis', HIKING: 'terrain', FISHING: 'water',
+  RUNNING: 'directions-run', CYCLING: 'directions-bike', TENNIS: 'sports-tennis', SWIMMING: 'pool',
+  BASKETBALL: 'sports-basketball', VOLLEYBALL: 'sports-volleyball', YOGA: 'self-improvement', BOXING: 'sports-mma',
+  CROSSFIT: 'fitness-center', DANCE: 'music-note', PILATES: 'accessibility-new', MUSCULATION: 'fitness-center',
+  TRIATHLON: 'pool', OTHER: 'sports',
 };
 
 function formatDate(iso: string) {
@@ -82,14 +82,16 @@ function ActivityCard({ activity, onPress, myStatus }: {
   const label = activity.activityType
     ? (TYPE_LABELS[activity.activityType] ?? activity.activityType)
     : activity.customActivityLabel ?? 'Activité';
-  const icon = activity.activityType ? (TYPE_ICONS[activity.activityType] ?? '🏅') : '🏅';
+  const icon = activity.activityType ? (TYPE_ICONS[activity.activityType] ?? 'sports') : 'sports';
   const isFull = activity.status === 'FULL';
   const buddies = activity.buddyParticipants ?? [];
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardIcon}>{icon}</Text>
+        <View style={styles.cardIconWrap}>
+          <MaterialIcons name={icon as any} size={20} color={LIME} />
+        </View>
         <View style={styles.cardMeta}>
           <Text style={styles.cardLabel}>{label.toUpperCase()}</Text>
           {myStatus === 'INVITED' && (
@@ -238,7 +240,7 @@ export default function ActivitiesScreen() {
       <View style={styles.tabRow}>
         <TouchableOpacity style={[styles.tabBtn, tab === 'mine' && styles.tabBtnActive]} onPress={() => setTab('mine')}>
           <Text style={[styles.tabBtnText, tab === 'mine' && styles.tabBtnTextActive]}>
-            Mes activités {invitations.length > 0 ? `(${invitations.length} 🔔)` : ''}
+            Mes activités {invitations.length > 0 ? `(${invitations.length})` : ''}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.tabBtn, tab === 'discover' && styles.tabBtnActive]} onPress={() => setTab('discover')}>
@@ -291,7 +293,7 @@ export default function ActivitiesScreen() {
               showsUserLocation={geoEnabled}
             >
               {mappableActivities.map(a => {
-                const icon = a.activityType ? (TYPE_ICONS[a.activityType] ?? '🏅') : '🏅';
+                const icon = a.activityType ? (TYPE_ICONS[a.activityType] ?? 'sports') : 'sports';
                 return (
                   <Marker
                     key={a.id}
@@ -301,7 +303,7 @@ export default function ActivitiesScreen() {
                     onCalloutPress={() => router.push(`/activities/${a.id}` as never)}
                   >
                     <View style={styles.mapPin}>
-                      <Text style={styles.mapPinIcon}>{icon}</Text>
+                      <MaterialIcons name={icon as any} size={18} color={LIME} />
                     </View>
                     <Callout tooltip={false} />
                   </Marker>
@@ -409,10 +411,10 @@ const styles = StyleSheet.create({
   mapContainer: { flex: 1 },
   map: { flex: 1 },
   mapPin: {
-    backgroundColor: SURFACE, borderRadius: 20, padding: 6,
+    backgroundColor: SURFACE, borderRadius: 20, padding: 8,
     borderWidth: 2, borderColor: LIME,
+    alignItems: 'center', justifyContent: 'center',
   },
-  mapPinIcon: { fontSize: 20 },
   scroll: { flex: 1 },
   content: { padding: 20, gap: 24, paddingBottom: 100 },
   section: { gap: 12 },
@@ -423,7 +425,10 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: SURFACE_HIGH,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cardIcon: { fontSize: 24 },
+  cardIconWrap: {
+    width: 36, height: 36, borderRadius: 10,
+    backgroundColor: '#1a2400', alignItems: 'center', justifyContent: 'center',
+  },
   cardMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   cardLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, fontWeight: '600', color: LIME, letterSpacing: 1 },
   badge: {

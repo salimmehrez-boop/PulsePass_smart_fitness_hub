@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const BG = '#031427';
 const STROKE = '#1b2b3f';
 const WHITE = '#d3e4fe';
+const LIME = '#c3f400';
 
 interface AppHeaderProps {
   title?: string;
@@ -24,25 +25,29 @@ export function AppHeader({ title = 'PULSEPASS', showBack, onBack, onSearch, rig
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.row}>
         {showBack ? (
-          <TouchableOpacity style={styles.iconBtn} onPress={onBack} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.iconBtn} onPress={onBack} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retour">
             <MaterialIcons name="arrow-back" size={24} color={WHITE} />
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-            <MaterialIcons name="menu" size={24} color={WHITE} />
-          </TouchableOpacity>
+          <View style={styles.iconBtn} />
         )}
 
         <Text style={styles.title}>{title}</Text>
 
         <View style={styles.rightSlot}>
           {rightAction ?? (
-            <TouchableOpacity style={styles.iconBtn} onPress={onSearch} activeOpacity={0.7}>
-              <MaterialIcons name={rightIcon ?? 'search'} size={24} color={WHITE} />
-            </TouchableOpacity>
+            rightIcon ? (
+              <TouchableOpacity style={styles.iconBtn} onPress={onSearch} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Action">
+                <MaterialIcons name={rightIcon} size={24} color={WHITE} />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.iconBtn} />
+            )
           )}
         </View>
       </View>
+      {/* Lime accent line */}
+      <View style={styles.accentLine} />
     </View>
   );
 }
@@ -69,12 +74,18 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     color: WHITE,
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: 2,
+    fontFamily: 'Montserrat',
   },
   rightSlot: {
     width: 40,
     alignItems: 'flex-end',
+  },
+  accentLine: {
+    height: 1,
+    backgroundColor: LIME,
+    opacity: 0.25,
   },
 });
