@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 
 const publicPaths = [
   '/login',
+  '/logout',
   '/register',
   '/forgot-password',
   '/reset-password',
@@ -24,7 +25,7 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (accessToken && isPublic(pathname)) {
+  if (accessToken && isPublic(pathname) && pathname !== '/logout') {
     return NextResponse.redirect(new URL('/home', request.url));
   }
 
