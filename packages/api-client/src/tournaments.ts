@@ -50,7 +50,8 @@ export interface TournamentFilters {
 export async function getTournaments(filters: TournamentFilters = {}): Promise<Tournament[]> {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(filters)) { if (v != null && v !== '') p.append(k, String(v)); }
-  return api.get(`/tournaments?${p.toString()}`) as Promise<Tournament[]>;
+  const res = (await api.get(`/tournaments?${p.toString()}`)) as { items: Tournament[] } | Tournament[];
+  return Array.isArray(res) ? res : res.items;
 }
 
 export async function getTournament(id: string): Promise<TournamentDetail> {
