@@ -118,7 +118,7 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.profileActions}>
             <TouchableOpacity style={styles.editBtn} onPress={() => router.push('/edit-profile')}>
-              <Text style={styles.editBtnText}>EDIT PROFILE</Text>
+              <Text style={styles.editBtnText}>MODIFIER</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareBtn}>
               <MaterialIcons name="share" size={18} color={ON_SURFACE} />
@@ -130,14 +130,14 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionAccent} />
-            <Text style={styles.sectionTitle}>FITNESS STATISTICS</Text>
-            <Text style={styles.sectionPeriod}>Last 30 Days</Text>
+            <Text style={styles.sectionTitle}>STATISTIQUES FITNESS</Text>
+            <Text style={styles.sectionPeriod}>30 derniers jours</Text>
           </View>
 
           {[
-            { icon: 'fitness-center', label: 'Total Workouts', value: totalWorkouts.toString(), unit: '' },
-            { icon: 'local-fire-department', label: 'Calories Burned', value: calories.toLocaleString('fr-FR'), unit: 'KCAL' },
-            { icon: 'timer', label: 'Active Minutes', value: activeMinutes.toLocaleString('fr-FR'), unit: 'MINS' },
+            { icon: 'fitness-center', label: 'Total séances', value: totalWorkouts.toString(), unit: '' },
+            { icon: 'local-fire-department', label: 'Calories brûlées', value: calories.toLocaleString('fr-FR'), unit: 'KCAL' },
+            { icon: 'timer', label: 'Minutes actives', value: activeMinutes.toLocaleString('fr-FR'), unit: 'MINS' },
           ].map(stat => (
             <View key={stat.label} style={styles.statCard}>
               <View style={styles.statIconWrap}>
@@ -174,7 +174,7 @@ export default function ProfileScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionAccent} />
-              <Text style={styles.sectionTitle}>ACHIEVEMENTS & BADGES</Text>
+              <Text style={styles.sectionTitle}>RÉALISATIONS & BADGES</Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll}>
               {earnedBadges.map(badge => (
@@ -195,9 +195,9 @@ export default function ProfileScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionAccent} />
-              <Text style={styles.sectionTitle}>RECENT ACTIVITY</Text>
+              <Text style={styles.sectionTitle}>ACTIVITÉ RÉCENTE</Text>
               <TouchableOpacity onPress={() => router.push('/my-bookings')}>
-                <Text style={styles.viewAll}>VIEW ALL HISTORY</Text>
+                <Text style={styles.viewAll}>VOIR HISTORIQUE</Text>
               </TouchableOpacity>
             </View>
             {recentActivity.map(b => (

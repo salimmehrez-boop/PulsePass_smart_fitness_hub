@@ -9,8 +9,8 @@ type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tab
 const PILL_BG = '#c3f400';   // primary-container
 const PILL_TEXT = '#283500'; // on-primary
 const INACTIVE = '#c4c9ac';  // on-surface-variant
-const BAR_BG = '#1c1b1b';    // surface-container-low
-const STROKE = '#333333';
+const BAR_BG = '#031427';
+const STROKE = '#1b2b3f';
 
 type TabDef = {
   route: string;

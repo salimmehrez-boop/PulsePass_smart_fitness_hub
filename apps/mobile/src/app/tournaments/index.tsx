@@ -278,7 +278,7 @@ export default function TournamentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F0F0F' },
+  container: { flex: 1, backgroundColor: '#031427' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -289,25 +289,28 @@ const styles = StyleSheet.create({
   },
   backBtn: { padding: 4 },
   headerTitle: { color: kineticTokens.colors['on-surface'], fontSize: 22, fontWeight: '700' },
-  filterRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 8 },
+  filterRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, alignItems: 'center' },
   filterChip: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 7,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: kineticTokens.colors['on-surface-variant'],
+    borderColor: '#1b2b3f',
+    backgroundColor: '#0b1c30',
   },
   filterChipActive: {
     backgroundColor: kineticTokens.colors['primary-container'],
     borderColor: kineticTokens.colors['primary-container'],
   },
-  filterChipText: { color: kineticTokens.colors['on-surface-variant'] },
+  filterChipText: { color: kineticTokens.colors['on-surface-variant'], fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   list: { padding: 16, gap: 12 },
   card: {
-    backgroundColor: '#1C1C1E',
-    borderRadius: 12,
+    backgroundColor: '#0b1c30',
+    borderRadius: 16,
     padding: 16,
     gap: 8,
+    borderWidth: 1,
+    borderColor: '#1b2b3f',
   },
   cardHeader: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   sportBadge: {
