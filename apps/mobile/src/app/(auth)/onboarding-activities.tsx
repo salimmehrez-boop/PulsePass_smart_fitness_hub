@@ -1,20 +1,21 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, ScrollView, View } from 'react-native';
-import { Button, Typography, kineticTokens } from '@pulsepass/ui';
+import { StyleSheet, ScrollView, View, Text } from 'react-native';
+import { Button, kineticTokens } from '@pulsepass/ui';
 import { SelectableOption } from '../../components/SelectableOption';
+import { OnboardingHeader } from '../../components/OnboardingHeader';
 import { useOnboardingStore } from '../../stores/onboarding';
 import type { ActivityType } from '../../lib/auth';
 
-const ACTIVITIES: { value: ActivityType; label: string }[] = [
-  { value: 'YOGA', label: 'Yoga' },
-  { value: 'PADEL', label: 'Padel' },
-  { value: 'SWIMMING', label: 'Natation' },
-  { value: 'CROSSFIT', label: 'CrossFit' },
-  { value: 'RUNNING', label: 'Running' },
-  { value: 'PILATES', label: 'Pilates' },
-  { value: 'MUSCULATION', label: 'Musculation' },
-  { value: 'BOXING', label: 'Boxe' },
-  { value: 'DANCE', label: 'Danse' },
+const ACTIVITIES: { value: ActivityType; label: string; description: string }[] = [
+  { value: 'YOGA', label: 'Yoga', description: 'Postures, respiration et méditation' },
+  { value: 'PADEL', label: 'Padel', description: 'Sport de raquette en double' },
+  { value: 'SWIMMING', label: 'Natation', description: 'Cardio complet à faible impact' },
+  { value: 'CROSSFIT', label: 'CrossFit', description: 'Entraînement fonctionnel intense' },
+  { value: 'RUNNING', label: 'Running', description: 'Course à pied indoor et outdoor' },
+  { value: 'PILATES', label: 'Pilates', description: 'Gainage, posture et renforcement' },
+  { value: 'MUSCULATION', label: 'Musculation', description: 'Poids libres et machines' },
+  { value: 'BOXING', label: 'Boxe', description: 'Cardio et technique de frappe' },
+  { value: 'DANCE', label: 'Danse', description: 'Rythme, expression et cardio' },
 ];
 
 export default function OnboardingActivitiesScreen() {
@@ -31,23 +32,29 @@ export default function OnboardingActivitiesScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Typography variant="headline" style={styles.title}>
-          Activités préférées
-        </Typography>
-        <Typography variant="caption">Sélectionne les activités qui t'intéressent</Typography>
-      </View>
+      <OnboardingHeader
+        step={2}
+        totalSteps={4}
+        icon="sports"
+        title="Tes activités"
+        subtitle="Choisis les sports qui t'intéressent"
+      />
 
       <View style={styles.options}>
         {ACTIVITIES.map(activity => (
           <SelectableOption
             key={activity.value}
             label={activity.label}
+            description={activity.description}
             selected={activities.includes(activity.value)}
             onPress={() => toggleActivity(activity.value)}
           />
         ))}
       </View>
+
+      {activities.length > 0 && (
+        <Text style={styles.selectionHint}>{activities.length} activité{activities.length > 1 ? 's' : ''} sélectionnée{activities.length > 1 ? 's' : ''}</Text>
+      )}
 
       <Button
         title="Continuer"
@@ -67,13 +74,14 @@ const styles = StyleSheet.create({
     gap: kineticTokens.spacing.lg,
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
-  header: {
+  options: {
     gap: kineticTokens.spacing.sm,
   },
-  title: {
-    color: kineticTokens.colors.primary,
-  },
-  options: {
-    gap: kineticTokens.spacing.md,
+  selectionHint: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    color: '#c3f400',
+    letterSpacing: 1,
+    marginTop: -8,
   },
 });

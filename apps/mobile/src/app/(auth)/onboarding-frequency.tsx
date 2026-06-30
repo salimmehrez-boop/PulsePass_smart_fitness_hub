@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { StyleSheet, ScrollView, View } from 'react-native';
-import { Button, Typography, kineticTokens } from '@pulsepass/ui';
+import { StyleSheet, ScrollView, View, Text } from 'react-native';
+import { Button, kineticTokens } from '@pulsepass/ui';
+import { MaterialIcons } from '@expo/vector-icons';
 import { SelectableOption } from '../../components/SelectableOption';
+import { OnboardingHeader } from '../../components/OnboardingHeader';
 import { useOnboardingStore } from '../../stores/onboarding';
 import { updateFitnessProfile } from '../../lib/auth';
 import type { Frequency } from '../../lib/auth';
 
-const FREQUENCIES: { value: Frequency; label: string }[] = [
-  { value: 'DAILY', label: 'Tous les jours' },
-  { value: 'THREE_WEEK', label: '3 fois par semaine' },
-  { value: 'TWO_WEEK', label: '2 fois par semaine' },
-  { value: 'WEEKLY', label: 'Une fois par semaine' },
-  { value: 'OCCASIONAL', label: "À l'occasion" },
+const ERROR = '#ffb4ab';
+
+const FREQUENCIES: { value: Frequency; label: string; description: string }[] = [
+  { value: 'DAILY', label: 'Tous les jours', description: 'Objectif élite — 7 séances / semaine' },
+  { value: 'THREE_WEEK', label: '3 fois par semaine', description: 'Rythme optimal pour progresser vite' },
+  { value: 'TWO_WEEK', label: '2 fois par semaine', description: 'Idéal pour rester actif régulièrement' },
+  { value: 'WEEKLY', label: 'Une fois par semaine', description: 'Pour commencer en douceur' },
+  { value: 'OCCASIONAL', label: "À l'occasion", description: 'Quand l\'envie est là' },
 ];
 
 export default function OnboardingFrequencyScreen() {
@@ -28,12 +32,7 @@ export default function OnboardingFrequencyScreen() {
     setIsLoading(true);
 
     try {
-      await updateFitnessProfile({
-        goals,
-        activities,
-        level,
-        frequency,
-      });
+      await updateFitnessProfile({ goals, activities, level, frequency });
       reset();
       router.replace('/(tabs)');
     } catch {
@@ -44,18 +43,20 @@ export default function OnboardingFrequencyScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Typography variant="headline" style={styles.title}>
-          Ta fréquence
-        </Typography>
-        <Typography variant="caption">Combien de fois par semaine veux-tu t'entraîner ?</Typography>
-      </View>
+      <OnboardingHeader
+        step={4}
+        totalSteps={4}
+        icon="calendar-today"
+        title="Ta fréquence"
+        subtitle="Combien de fois par semaine veux-tu t'entraîner ?"
+      />
 
       <View style={styles.options}>
         {FREQUENCIES.map(item => (
           <SelectableOption
             key={item.value}
             label={item.label}
+            description={item.description}
             selected={frequency === item.value}
             onPress={() => useOnboardingStore.getState().setFrequency(item.value)}
           />
@@ -63,9 +64,10 @@ export default function OnboardingFrequencyScreen() {
       </View>
 
       {error && (
-        <Typography variant="caption" color={kineticTokens.colors.error}>
-          {error}
-        </Typography>
+        <View style={styles.errorBanner}>
+          <MaterialIcons name="error-outline" size={15} color={ERROR} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
       )}
 
       <Button title="Terminer" onPress={handleFinish} loading={isLoading} disabled={!frequency} />
@@ -82,13 +84,23 @@ const styles = StyleSheet.create({
     gap: kineticTokens.spacing.lg,
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
-  header: {
+  options: {
     gap: kineticTokens.spacing.sm,
   },
-  title: {
-    color: kineticTokens.colors.primary,
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#3d1515',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#7a2929',
   },
-  options: {
-    gap: kineticTokens.spacing.md,
+  errorText: {
+    flex: 1,
+    fontFamily: 'Inter',
+    fontSize: 13,
+    color: ERROR,
   },
 });

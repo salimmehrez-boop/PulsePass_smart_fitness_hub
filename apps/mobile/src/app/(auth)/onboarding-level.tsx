@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, ScrollView, View } from 'react-native';
-import { Button, Typography, kineticTokens } from '@pulsepass/ui';
+import { Button, kineticTokens } from '@pulsepass/ui';
 import { SelectableOption } from '../../components/SelectableOption';
+import { OnboardingHeader } from '../../components/OnboardingHeader';
 import { useOnboardingStore } from '../../stores/onboarding';
 import type { FitnessLevel } from '../../lib/auth';
 
@@ -18,18 +19,20 @@ export default function OnboardingLevelScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Typography variant="headline" style={styles.title}>
-          Ton niveau
-        </Typography>
-        <Typography variant="caption">Comment décrirais-tu ton niveau actuel ?</Typography>
-      </View>
+      <OnboardingHeader
+        step={3}
+        totalSteps={4}
+        icon="bar-chart"
+        title="Ton niveau"
+        subtitle="Comment décrirais-tu ton niveau actuel ?"
+      />
 
       <View style={styles.options}>
         {LEVELS.map(item => (
           <SelectableOption
             key={item.value}
-            label={`${item.label}\n${item.description}`}
+            label={item.label}
+            description={item.description}
             selected={level === item.value}
             onPress={() => setLevel(item.value)}
           />
@@ -54,13 +57,7 @@ const styles = StyleSheet.create({
     gap: kineticTokens.spacing.lg,
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
-  header: {
-    gap: kineticTokens.spacing.sm,
-  },
-  title: {
-    color: kineticTokens.colors.primary,
-  },
   options: {
-    gap: kineticTokens.spacing.md,
+    gap: kineticTokens.spacing.sm,
   },
 });

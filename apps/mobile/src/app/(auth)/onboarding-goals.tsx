@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, ScrollView, View } from 'react-native';
-import { Button, Typography, kineticTokens } from '@pulsepass/ui';
+import { StyleSheet, ScrollView, View, Text } from 'react-native';
+import { Button, kineticTokens } from '@pulsepass/ui';
 import { SelectableOption } from '../../components/SelectableOption';
+import { OnboardingHeader } from '../../components/OnboardingHeader';
 import { useOnboardingStore } from '../../stores/onboarding';
 import type { FitnessGoal } from '../../lib/auth';
 
-const GOALS: { value: FitnessGoal; label: string }[] = [
-  { value: 'WEIGHT_LOSS', label: 'Perdre du poids' },
-  { value: 'MUSCLE_GAIN', label: 'Prendre du muscle' },
-  { value: 'ENDURANCE', label: 'Améliorer mon endurance' },
-  { value: 'FLEXIBILITY', label: 'Gagner en souplesse' },
-  { value: 'WELLNESS', label: 'Bien-être général' },
+const GOALS: { value: FitnessGoal; label: string; description: string }[] = [
+  { value: 'WEIGHT_LOSS', label: 'Perdre du poids', description: 'Brûler des calories et affiner ta silhouette' },
+  { value: 'MUSCLE_GAIN', label: 'Prendre du muscle', description: 'Développer ta masse musculaire' },
+  { value: 'ENDURANCE', label: 'Améliorer mon endurance', description: 'Courir plus loin, plus longtemps' },
+  { value: 'FLEXIBILITY', label: 'Gagner en souplesse', description: 'Yoga, pilates et mobilité' },
+  { value: 'WELLNESS', label: 'Bien-être général', description: 'Réduire le stress et te sentir mieux' },
 ];
 
 export default function OnboardingGoalsScreen() {
@@ -27,23 +28,29 @@ export default function OnboardingGoalsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Typography variant="headline" style={styles.title}>
-          Tes objectifs
-        </Typography>
-        <Typography variant="caption">Sélectionne jusqu'à 3 objectifs</Typography>
-      </View>
+      <OnboardingHeader
+        step={1}
+        totalSteps={4}
+        icon="flag"
+        title="Tes objectifs"
+        subtitle="Sélectionne jusqu'à 3 objectifs fitness"
+      />
 
       <View style={styles.options}>
         {GOALS.map(goal => (
           <SelectableOption
             key={goal.value}
             label={goal.label}
+            description={goal.description}
             selected={goals.includes(goal.value)}
             onPress={() => toggleGoal(goal.value)}
           />
         ))}
       </View>
+
+      {goals.length > 0 && (
+        <Text style={styles.selectionHint}>{goals.length} / 3 sélectionné{goals.length > 1 ? 's' : ''}</Text>
+      )}
 
       <Button
         title="Continuer"
@@ -62,13 +69,14 @@ const styles = StyleSheet.create({
     gap: kineticTokens.spacing.lg,
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
-  header: {
+  options: {
     gap: kineticTokens.spacing.sm,
   },
-  title: {
-    color: kineticTokens.colors.primary,
-  },
-  options: {
-    gap: kineticTokens.spacing.md,
+  selectionHint: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    color: '#c3f400',
+    letterSpacing: 1,
+    marginTop: -8,
   },
 });
