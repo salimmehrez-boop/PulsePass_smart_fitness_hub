@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 
 export function useNetworkStatus() {
-  const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
+    setOnline(navigator.onLine);
     function handleOnline() { setOnline(true); }
     function handleOffline() { setOnline(false); }
     window.addEventListener('online', handleOnline);
