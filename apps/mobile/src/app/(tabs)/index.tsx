@@ -217,11 +217,13 @@ export default function HomeScreen() {
           title="Trouver une salle"
           onPress={() => router.push('/(tabs)/explore')}
           variant="primary"
+          style={{ borderRadius: 14 }}
         />
         <Button
           title="Recharger mes crédits"
           onPress={() => router.push('/purchase-credits')}
           variant="secondary"
+          style={{ borderRadius: 14 }}
         />
       </View>
     </ScrollView>

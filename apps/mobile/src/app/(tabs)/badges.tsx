@@ -13,12 +13,12 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { AppHeader } from '../../components/AppHeader';
 import { api } from '../../lib/api';
 
-const BG = '#131313';
-const SURFACE = '#201f1f';
-const STROKE = '#333333';
-const LIME = '#ccff00';
-const ON_SURFACE = '#e5e2e1';
-const ON_VAR = '#c4c9ac';
+const BG = '#031427';
+const SURFACE = '#0b1c30';
+const STROKE = '#1b2b3f';
+const LIME = '#c3f400';
+const ON_SURFACE = '#d3e4fe';
+const ON_VAR = '#8a95a8';
 const BLUE = '#0072EE';
 const RED = '#FF6B42';
 
@@ -177,7 +177,7 @@ export default function TicketsScreen() {
 
   return (
     <View style={styles.root}>
-      <AppHeader title="MES TICKETS" />
+      <AppHeader title="Pass" />
 
       {loading ? (
         <View style={styles.centered}>
@@ -227,7 +227,7 @@ export default function TicketsScreen() {
               </Text>
               <TouchableOpacity
                 style={styles.browseBtn}
-                onPress={() => router.push('/(tabs)/events' as any)}
+                onPress={() => router.push('/(tabs)/activities' as any)}
               >
                 <Text style={styles.browseBtnText}>VOIR LES ÉVÉNEMENTS</Text>
               </TouchableOpacity>
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   emptySubtitle: { color: ON_VAR, fontSize: 13, textAlign: 'center', lineHeight: 20 },
   browseBtn: {
     backgroundColor: LIME,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 24,
     paddingVertical: 14,
     marginTop: 8,

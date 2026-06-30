@@ -142,7 +142,7 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.container}>
-      <AppHeader title="EXPLORER" />
+      <AppHeader title="Explorer" />
       {/* View toggle */}
       <View style={styles.header}>
         <View style={styles.viewToggle}>

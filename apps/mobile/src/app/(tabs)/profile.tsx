@@ -91,7 +91,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="PulsePass" rightIcon="notifications-none" />
+      <AppHeader title="Profil" rightIcon="notifications-none" />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
         {/* Profile header */}
