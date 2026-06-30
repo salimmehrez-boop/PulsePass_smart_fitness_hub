@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react';
 import { View, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
 import { getTransactions, type Transaction } from '../lib/auth';
 import { useWalletStore } from '../stores/wallet';
+import { AppHeader } from '../components/AppHeader';
+
 
 type TransactionMeta = {
   label: string;
@@ -17,25 +20,25 @@ const TX_META: Record<string, TransactionMeta> = {
     label: 'Recharge',
     sign: '+',
     color: kineticTokens.colors.success,
-    icon: '↑',
+    icon: 'arrow-upward',
   },
   DEBIT: {
     label: 'Séance',
     sign: '-',
     color: kineticTokens.colors.error,
-    icon: '↓',
+    icon: 'arrow-downward',
   },
   REFUND: {
     label: 'Remboursement',
     sign: '+',
     color: kineticTokens.colors.primary,
-    icon: '↩',
+    icon: 'undo',
   },
   BONUS: {
     label: 'Bonus badge',
     sign: '+',
     color: kineticTokens.colors.tertiary,
-    icon: '★',
+    icon: 'star',
   },
 };
 
@@ -63,17 +66,15 @@ function formatDate(iso: string): string {
 function TransactionRow({ item }: { item: Transaction }) {
   const meta = TX_META[item.type] ?? {
     label: item.type,
-    sign: '+',
+    sign: '+' as const,
     color: kineticTokens.colors['on-surface'],
-    icon: '•',
+    icon: 'radio-button-unchecked',
   };
 
   return (
     <View style={styles.row}>
       <View style={[styles.iconBadge, { backgroundColor: meta.color + '22' }]}>
-        <Typography variant="label" color={meta.color}>
-          {meta.icon}
-        </Typography>
+        <MaterialIcons name={meta.icon as any} size={18} color={meta.color} />
       </View>
 
       <View style={styles.rowContent}>
@@ -84,8 +85,7 @@ function TransactionRow({ item }: { item: Transaction }) {
       </View>
 
       <Typography variant="label" color={meta.color}>
-        {meta.sign}
-        {item.amount} CR
+        {meta.sign}{item.amount} CR
       </Typography>
     </View>
   );
@@ -123,7 +123,9 @@ export default function WalletHistoryScreen() {
     .reduce((sum, t) => sum + t.amount, 0);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.screen}>
+      <AppHeader title="Wallet" />
+
       {/* Solde + stats */}
       <Card style={styles.balanceCard}>
         <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
@@ -163,10 +165,7 @@ export default function WalletHistoryScreen() {
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                load(true);
-              }}
+              onRefresh={() => { setRefreshing(true); load(true); }}
               tintColor={kineticTokens.colors.primary}
             />
           }
@@ -199,7 +198,7 @@ export default function WalletHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: kineticTokens.colors.background,
   },
@@ -213,29 +212,19 @@ const styles = StyleSheet.create({
     paddingTop: kineticTokens.spacing.sm,
     gap: kineticTokens.spacing.md,
   },
-  stat: {
-    flex: 1,
-    gap: 2,
-  },
+  stat: { flex: 1, gap: 2 },
   divider: {
     width: 1,
     height: 32,
     backgroundColor: kineticTokens.colors['surface-container-high'],
   },
-  loader: {
-    marginTop: kineticTokens.spacing.xl,
-  },
+  loader: { marginTop: kineticTokens.spacing.xl },
   list: {
     paddingHorizontal: kineticTokens.spacing.lg,
     paddingBottom: kineticTokens.spacing.xl * 2,
   },
-  listHeader: {
-    marginBottom: kineticTokens.spacing.md,
-  },
-  empty: {
-    textAlign: 'center',
-    marginTop: kineticTokens.spacing.xl,
-  },
+  listHeader: { marginBottom: kineticTokens.spacing.md },
+  empty: { textAlign: 'center', marginTop: kineticTokens.spacing.xl },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -249,10 +238,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowContent: {
-    flex: 1,
-    gap: 2,
-  },
+  rowContent: { flex: 1, gap: 2 },
   separator: {
     height: 1,
     backgroundColor: kineticTokens.colors['surface-container-low'],
