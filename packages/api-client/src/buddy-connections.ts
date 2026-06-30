@@ -2,7 +2,8 @@ import { api } from './client';
 import type { BuddyConnection } from './types';
 
 export async function getBuddyConnections(): Promise<BuddyConnection[]> {
-  return (await api.get('/buddy-connections')) as BuddyConnection[];
+  const res = (await api.get('/buddy-connections')) as { buddies: BuddyConnection[] } | BuddyConnection[];
+  return Array.isArray(res) ? res : res.buddies;
 }
 
 export async function sendBuddyRequest(userId: string): Promise<BuddyConnection> {
