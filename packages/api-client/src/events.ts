@@ -104,7 +104,8 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventItem[]
   for (const [k, v] of Object.entries(filters)) {
     if (v !== undefined && v !== null && v !== '') p.append(k, String(v));
   }
-  return api.get(`/events?${p.toString()}`) as Promise<EventItem[]>;
+  const res = (await api.get(`/events?${p.toString()}`)) as { items: EventItem[] } | EventItem[];
+  return Array.isArray(res) ? res : res.items;
 }
 
 export async function getEvent(id: string): Promise<EventItem> {
