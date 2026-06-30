@@ -3,10 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CTASection from '../components/CTASection.astro';
 
 const packages = [
-  { credits: 5, price: 4.99, bonus: 0, label: 'Decouverte', highlight: false },
-  { credits: 10, price: 8.99, bonus: 1, label: 'Essentiel', highlight: false },
-  { credits: 20, price: 15.99, bonus: 3, label: 'Regulier', highlight: true },
-  { credits: 50, price: 34.99, bonus: 8, label: 'Intensif', highlight: false },
+  { credits: 5, price: 4.99, bonus: 0, label: 'Decouverte', highlight: false, desc: 'Parfait pour tester' },
+  { credits: 10, price: 8.99, bonus: 1, label: 'Essentiel', highlight: false, desc: 'Pour commencer' },
+  { credits: 20, price: 15.99, bonus: 3, label: 'Regulier', highlight: true, desc: 'Le plus populaire' },
+  { credits: 50, price: 34.99, bonus: 8, label: 'Intensif', highlight: false, desc: 'Pour les assidus' },
 ];
 
 const faq = [
@@ -16,85 +16,135 @@ const faq = [
   { q: 'Y a-t-il un abonnement ?', a: 'Non, PulsePass fonctionne sans abonnement. Tu payes uniquement les credits que tu consommes, quand tu en as besoin.' },
   { q: 'Quels moyens de paiement sont acceptes ?', a: 'Carte bancaire (Visa, Mastercard), Apple Pay et Google Pay. Les paiements sont securises via Stripe.' },
 ];
+
+const features = [
+  'Credits sans expiration',
+  'Acces a 20+ salles partenaires',
+  'QR Code instantane',
+  'Annulation gratuite 24h avant',
+  'Buddy System inclus',
+  'Badges & recompenses',
+];
 ---
 
-<BaseLayout title="Tarifs" description="Decouvre les forfaits de credits PulsePass. Pas d'abonnement, tu payes uniquement les seances que tu reserves. A partir de 4.99&euro;.">
-  <section class="py-24 sm:py-32">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center">
-        <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
-          Simple et transparent
-        </h1>
-        <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
-          Pas d'abonnement, pas d'engagement. Tu achetes des credits et tu les utilises quand tu veux.
-        </p>
+<BaseLayout title="Tarifs" description="Decouvre les forfaits de credits PulsePass. Pas d'abonnement, tu payes uniquement les seances que tu reserves. A partir de 4.99€.">
+  <!-- Header -->
+  <section class="relative overflow-hidden py-24 sm:py-32">
+    <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-kt-primary/6 blur-3xl" aria-hidden="true"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block rounded-full border border-kt-primary/30 bg-kt-primary/8 px-4 py-1.5 font-kt-mono text-xs font-semibold uppercase tracking-widest text-kt-primary mb-5">
+        Tarifs
+      </span>
+      <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
+        Simple et transparent
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
+        Pas d'abonnement, pas d'engagement. Tu achetes des credits et tu les utilises quand tu veux.
+      </p>
+
+      <!-- What's included -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+        {features.map((f) => (
+          <div class="flex items-center gap-2 rounded-full border border-kt-surface-highest bg-kt-surface-mid px-4 py-2">
+            <svg class="h-3.5 w-3.5 text-kt-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span class="font-kt-mono text-xs text-kt-on-surface-variant">{f}</span>
+          </div>
+        ))}
       </div>
+    </div>
+  </section>
+
+  <section class="pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
       <!-- Pricing cards -->
-      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {packages.map((pkg) => (
-          <div class={`relative rounded-2xl border p-8 text-center transition-all hover:scale-105 ${
+          <div class={`relative flex flex-col rounded-2xl border p-8 text-center transition-all duration-200 hover:scale-[1.02] ${
             pkg.highlight
-              ? 'border-kt-primary bg-kt-primary/5 shadow-lg shadow-kt-primary/10'
-              : 'border-kt-surface-highest bg-kt-surface-mid'
+              ? 'border-kt-primary/40 bg-kt-primary/5 shadow-[0_0_48px_-8px_rgba(195,244,0,0.2)]'
+              : 'border-kt-surface-highest bg-kt-surface-mid hover:border-kt-primary/25 hover:shadow-[0_8px_32px_-8px_rgba(195,244,0,0.06)]'
           }`}>
             {pkg.highlight && (
-              <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-kt-primary px-4 py-1 font-kt-mono text-xs font-bold uppercase text-kt-on-primary">
-                Populaire
-              </span>
+              <>
+                {/* Top accent line */}
+                <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-kt-primary to-transparent rounded-t-2xl" aria-hidden="true"></div>
+                <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-kt-primary px-4 py-1 font-kt-mono text-xs font-bold uppercase tracking-wider text-kt-on-primary shadow-[0_0_16px_rgba(195,244,0,0.4)]">
+                  Plus populaire
+                </span>
+              </>
             )}
+
             <span class="font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant">{pkg.label}</span>
-            <div class="mt-4">
-              <span class="font-kt-display text-5xl font-extrabold text-white">{pkg.credits}</span>
-              <span class="font-kt-mono text-sm text-kt-on-surface-variant"> credits</span>
-            </div>
-            <div class="mt-2">
-              <span class="font-kt-display text-2xl font-bold text-kt-primary">{pkg.price.toFixed(2)}&euro;</span>
+            <p class="mt-1 font-kt-body text-xs text-kt-on-surface-variant">{pkg.desc}</p>
+
+            <div class="mt-6">
+              <span class="font-kt-display text-5xl font-extrabold text-white tabular-nums">{pkg.credits}</span>
+              <span class="font-kt-mono text-sm text-kt-on-surface-variant"> cr</span>
             </div>
             {pkg.bonus > 0 && (
-              <span class="mt-2 inline-block rounded-full bg-kt-success/10 px-3 py-1 font-kt-mono text-xs text-kt-success">
-                +{pkg.bonus} credits offerts
+              <span class="mt-2 inline-flex items-center justify-center gap-1 rounded-full bg-kt-success/10 px-3 py-1 font-kt-mono text-xs text-kt-success">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                {pkg.bonus} credits offerts
               </span>
             )}
+            {pkg.bonus === 0 && <div class="mt-2 h-6" aria-hidden="true"></div>}
+
+            <div class="mt-4">
+              <span class="font-kt-display text-3xl font-bold text-kt-primary tabular-nums">{pkg.price.toFixed(2)}&euro;</span>
+            </div>
+            <p class="mt-1 font-kt-mono text-xs text-kt-on-surface-variant">
+              ~{(pkg.price / (pkg.credits + pkg.bonus)).toFixed(2)}&euro;/credit
+            </p>
+
             <a
               href="https://app.pulsepass.app/register"
-              class={`mt-6 block w-full rounded-full py-3 font-kt-mono text-sm font-bold uppercase tracking-wider transition-all ${
+              class={`mt-8 flex items-center justify-center gap-2 rounded-full py-3 font-kt-mono text-sm font-bold uppercase tracking-wider transition-all duration-200 ${
                 pkg.highlight
-                  ? 'bg-kt-primary text-kt-on-primary hover:bg-lime-300'
+                  ? 'bg-kt-primary text-kt-on-primary hover:bg-lime-300 hover:shadow-[0_0_20px_rgba(195,244,0,0.4)]'
                   : 'border border-kt-surface-highest text-kt-on-surface hover:border-kt-primary hover:text-kt-primary'
               }`}
             >
               Commencer
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
             </a>
           </div>
         ))}
       </div>
 
-      <!-- Simulator -->
-      <div class="mt-20 rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-8 sm:p-12">
-        <div class="text-center">
-          <h2 class="font-kt-display text-2xl font-bold text-white">
-            Estime ton budget
+      <!-- Credit simulator -->
+      <div class="mt-20 overflow-hidden rounded-2xl border border-kt-surface-highest bg-kt-surface-mid">
+        <div class="border-b border-kt-surface-highest px-8 py-6">
+          <h2 class="font-kt-display text-xl font-bold text-white">
+            Estime ton budget mensuel
           </h2>
-          <p class="mt-2 text-kt-on-surface-variant">
+          <p class="mt-1 text-sm text-kt-on-surface-variant">
             En moyenne, une seance coute entre 1 et 5 credits selon l'activite et la salle.
           </p>
         </div>
-        <div class="mt-8 grid gap-6 sm:grid-cols-3">
+        <div class="grid gap-px bg-kt-surface-highest sm:grid-cols-3">
           {[
-            { label: 'Occasionnel', sessions: 4, desc: '1 seance / semaine' },
-            { label: 'Regulier', sessions: 8, desc: '2 seances / semaine' },
-            { label: 'Intensif', sessions: 12, desc: '3 seances / semaine' },
+            { label: 'Occasionnel', sessions: 4, desc: '1 seance / semaine', color: 'text-kt-tertiary', bg: 'bg-kt-tertiary/10' },
+            { label: 'Regulier', sessions: 8, desc: '2 seances / semaine', color: 'text-kt-primary', bg: 'bg-kt-primary/10' },
+            { label: 'Intensif', sessions: 12, desc: '3 seances / semaine', color: 'text-kt-warning', bg: 'bg-kt-warning/10' },
           ].map((plan) => (
-            <div class="rounded-xl border border-kt-surface-highest bg-kt-surface p-6 text-center">
-              <span class="font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-primary">{plan.label}</span>
-              <p class="mt-1 text-sm text-kt-on-surface-variant">{plan.desc}</p>
+            <div class="bg-kt-surface-mid p-8 text-center">
+              <span class={`inline-block rounded-full px-3 py-1 font-kt-mono text-xs font-bold uppercase tracking-wider ${plan.bg} ${plan.color} mb-3`}>{plan.label}</span>
+              <p class="text-sm text-kt-on-surface-variant">{plan.desc}</p>
               <div class="mt-4">
-                <span class="font-kt-display text-3xl font-extrabold text-white">~{plan.sessions * 2}-{plan.sessions * 4}</span>
-                <span class="font-kt-mono text-sm text-kt-on-surface-variant"> credits/mois</span>
+                <span class={`font-kt-display text-3xl font-extrabold tabular-nums ${plan.color}`}>
+                  ~{plan.sessions * 2}–{plan.sessions * 4}
+                </span>
+                <span class="font-kt-mono text-sm text-kt-on-surface-variant"> cr/mois</span>
               </div>
-              <p class="mt-2 text-xs text-kt-on-surface-variant">
-                Soit environ {(plan.sessions * 2 * 0.8).toFixed(0)}-{(plan.sessions * 4 * 0.8).toFixed(0)}&euro;/mois
+              <p class="mt-2 font-kt-body text-xs text-kt-on-surface-variant">
+                Soit ~{(plan.sessions * 2 * 0.8).toFixed(0)}–{(plan.sessions * 4 * 0.8).toFixed(0)}&euro;/mois
               </p>
             </div>
           ))}
@@ -103,19 +153,19 @@ const faq = [
 
       <!-- FAQ -->
       <div class="mt-20">
-        <h2 class="text-center font-kt-display text-2xl font-bold text-white">
+        <h2 class="text-center font-kt-display text-2xl font-bold text-white mb-10">
           Questions frequentes
         </h2>
-        <div class="mx-auto mt-10 max-w-2xl divide-y divide-kt-surface-highest">
+        <div class="mx-auto max-w-2xl divide-y divide-kt-surface-highest">
           {faq.map((item) => (
             <details class="group py-5">
-              <summary class="flex cursor-pointer items-center justify-between font-kt-display text-lg font-semibold text-white marker:content-none">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-kt-display text-base font-semibold text-white transition-colors hover:text-kt-primary focus-visible:outline-none focus-visible:text-kt-primary">
                 {item.q}
-                <svg class="h-5 w-5 shrink-0 text-kt-on-surface-variant group-open:rotate-180 transition-transform" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                <svg class="h-5 w-5 shrink-0 text-kt-on-surface-variant transition-transform duration-200 group-open:rotate-180 group-open:text-kt-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"/>
                 </svg>
               </summary>
-              <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed">{item.a}</p>
+              <p class="mt-3 text-sm text-kt-on-surface-variant leading-relaxed pr-8">{item.a}</p>
             </details>
           ))}
         </div>

@@ -7,43 +7,131 @@ const navLinks = [
   { href: '/blog', label: 'Blog' },
   { href: '/a-propos', label: 'A propos' },
 ];
+
+const currentPath = Astro.url.pathname;
 ---
 
-<header class="fixed top-0 z-50 w-full border-b border-kt-surface-highest bg-kt-bg/85 backdrop-blur-xl">
-  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-    <a href="/" class="flex items-center gap-3">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-kt-primary">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<header class="fixed top-0 z-50 w-full transition-all duration-300" id="site-header">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 border-b border-transparent bg-kt-bg/0 backdrop-blur-xl transition-all duration-300" id="header-backdrop" aria-hidden="true"></div>
+
+  <div class="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <!-- Logo -->
+    <a href="/" class="group flex items-center gap-3" aria-label="PulsePass — Accueil">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-kt-primary transition-all duration-200 group-hover:shadow-[0_0_16px_rgba(195,244,0,0.5)]">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M3 10h3l2-6 4 12 2-6h3" stroke="#001428" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <span class="font-kt-display text-xl font-extrabold text-white tracking-tight">PulsePass</span>
+      <span class="font-kt-display text-xl font-extrabold tracking-tight text-white">PulsePass</span>
     </a>
 
-    <nav class="hidden items-center gap-8 md:flex">
-      {navLinks.map(({ href, label }) => (
-        <a
-          href={href}
-          class="font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface-variant transition-colors hover:text-kt-primary"
-        >
-          {label}
-        </a>
-      ))}
+    <!-- Desktop nav -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+      {navLinks.map(({ href, label }) => {
+        const isActive = href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+        return (
+          <a
+            href={href}
+            aria-current={isActive ? 'page' : undefined}
+            class={`relative rounded-lg px-4 py-2 font-kt-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200 hover:text-kt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kt-primary ${
+              isActive ? 'text-kt-primary' : 'text-kt-on-surface-variant'
+            }`}
+          >
+            {isActive && (
+              <span class="absolute inset-x-3 bottom-0 h-px bg-kt-primary rounded-full" aria-hidden="true"></span>
+            )}
+            {label}
+          </a>
+        );
+      })}
     </nav>
 
-    <div class="flex items-center gap-3">
+    <!-- Desktop CTAs -->
+    <div class="hidden items-center gap-3 md:flex">
       <a
         href="https://app.pulsepass.app/login"
-        class="rounded-full border border-kt-surface-highest px-4 py-2 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface transition-colors hover:border-kt-primary hover:text-kt-primary"
+        class="rounded-full border border-kt-surface-highest px-4 py-2 font-kt-mono text-xs font-semibold uppercase tracking-wider text-kt-on-surface transition-all duration-200 hover:border-kt-primary hover:text-kt-primary"
       >
         Connexion
       </a>
       <a
         href="https://app.pulsepass.app/register"
-        class="rounded-full bg-kt-primary px-4 py-2 font-kt-mono text-xs font-bold uppercase tracking-wider text-kt-on-primary transition-colors hover:bg-lime-300"
+        class="rounded-full bg-kt-primary px-4 py-2 font-kt-mono text-xs font-bold uppercase tracking-wider text-kt-on-primary transition-all duration-200 hover:bg-lime-300 hover:scale-105 hover:shadow-[0_0_16px_rgba(195,244,0,0.4)]"
       >
         Essayer
       </a>
     </div>
+
+    <!-- Mobile menu button -->
+    <button
+      id="mobile-menu-btn"
+      class="flex items-center justify-center rounded-lg border border-kt-surface-highest p-2 text-kt-on-surface-variant transition-colors hover:border-kt-primary hover:text-kt-primary md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kt-primary"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg id="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+      <svg id="icon-close" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-kt-surface-highest bg-kt-surface/95 backdrop-blur-xl md:hidden"
+    role="navigation"
+    aria-label="Navigation mobile"
+  >
+    <div class="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6">
+      {navLinks.map(({ href, label }) => {
+        const isActive = href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+        return (
+          <a
+            href={href}
+            class={`flex items-center rounded-xl px-4 py-3 font-kt-mono text-sm font-semibold uppercase tracking-wider transition-all duration-200 ${
+              isActive
+                ? 'bg-kt-surface-high text-kt-primary'
+                : 'text-kt-on-surface-variant hover:bg-kt-surface-high hover:text-kt-on-surface'
+            }`}
+          >
+            {label}
+          </a>
+        );
+      })}
+      <div class="border-t border-kt-surface-highest pt-4 flex flex-col gap-3">
+        <a href="https://app.pulsepass.app/login" class="block rounded-xl border border-kt-surface-highest px-4 py-3 text-center font-kt-mono text-sm font-semibold uppercase tracking-wider text-kt-on-surface">Connexion</a>
+        <a href="https://app.pulsepass.app/register" class="block rounded-xl bg-kt-primary px-4 py-3 text-center font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary">Essayer gratuitement</a>
+      </div>
+    </div>
   </div>
 </header>
+
+<script>
+  // Mobile menu toggle
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('icon-open');
+  const iconClose = document.getElementById('icon-close');
+
+  btn?.addEventListener('click', () => {
+    const isOpen = menu?.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(isOpen));
+    iconOpen?.classList.toggle('hidden', isOpen);
+    iconClose?.classList.toggle('hidden', !isOpen);
+  });
+
+  // Scroll shadow effect
+  const backdrop = document.getElementById('header-backdrop');
+  const onScroll = () => {
+    const scrolled = window.scrollY > 8;
+    backdrop?.classList.toggle('border-kt-surface-highest', scrolled);
+    backdrop?.classList.toggle('bg-kt-bg/90', scrolled);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

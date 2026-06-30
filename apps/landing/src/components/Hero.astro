@@ -10,35 +10,105 @@ const {
   title,
   subtitle,
   ctaPrimary = { label: 'Essayer gratuitement', href: 'https://app.pulsepass.app/register' },
-  ctaSecondary = { label: 'Decouvrir les fonctionnalites', href: '/fonctionnalites' },
+  ctaSecondary = { label: 'Voir les fonctionnalites', href: '/fonctionnalites' },
 } = Astro.props;
 ---
 
-<section class="relative overflow-hidden py-24 sm:py-32 lg:py-40">
-  <div class="absolute inset-0 bg-gradient-to-b from-kt-primary/5 to-transparent" aria-hidden="true" />
-  <div class="absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-kt-primary/5 blur-3xl" aria-hidden="true" />
-  <div class="absolute -bottom-20 left-0 h-[400px] w-[400px] rounded-full bg-kt-tertiary/5 blur-3xl" aria-hidden="true" />
+<section class="relative overflow-hidden py-28 sm:py-36 lg:py-44">
+  <!-- Ambient blobs -->
+  <div class="pointer-events-none absolute -top-60 right-0 h-[700px] w-[700px] rounded-full bg-kt-primary/8 blur-[120px] animate-float-slow" aria-hidden="true" />
+  <div class="pointer-events-none absolute -bottom-40 -left-20 h-[500px] w-[500px] rounded-full bg-kt-tertiary/6 blur-[100px] animate-float-slower" aria-hidden="true" />
+  <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[300px] w-[300px] rounded-full bg-kt-primary/4 blur-[80px]" aria-hidden="true" />
 
-  <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-    <h1 class="font-kt-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-      {title}
+  <!-- Grid overlay -->
+  <div
+    class="pointer-events-none absolute inset-0 opacity-[0.025]"
+    style="background-image: linear-gradient(rgba(195,244,0,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(195,244,0,0.6) 1px, transparent 1px); background-size: 48px 48px;"
+    aria-hidden="true"
+  />
+
+  <!-- Radial fade over grid -->
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,transparent_40%,#031427_100%)]" aria-hidden="true" />
+
+  <div class="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+    <!-- Badge pill -->
+    <div class="animate-fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-kt-primary/30 bg-kt-primary/8 px-4 py-1.5" style="animation-delay:0ms">
+      <span class="h-1.5 w-1.5 rounded-full bg-kt-primary animate-pulse" aria-hidden="true"></span>
+      <span class="font-kt-mono text-xs font-semibold uppercase tracking-widest text-kt-primary">
+        Sans abonnement · Sans engagement
+      </span>
+    </div>
+
+    <!-- Headline -->
+    <h1 class="animate-fade-up font-kt-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl" style="animation-delay:80ms">
+      Le sport<br />
+      <span class="relative inline-block">
+        <span class="text-kt-primary">sans</span>
+      </span>
+      {' '}abonnement
     </h1>
-    <p class="mx-auto mt-6 max-w-2xl font-kt-body text-lg text-kt-on-surface-variant leading-relaxed">
+
+    <!-- Subtitle -->
+    <p class="animate-fade-up mx-auto mt-6 max-w-2xl font-kt-body text-lg text-kt-on-surface-variant leading-relaxed sm:text-xl" style="animation-delay:160ms">
       {subtitle}
     </p>
-    <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+
+    <!-- CTAs -->
+    <div class="animate-fade-up mt-10 flex flex-wrap items-center justify-center gap-4" style="animation-delay:240ms">
       <a
         href={ctaPrimary.href}
-        class="rounded-full bg-kt-primary px-8 py-3.5 font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary transition-all hover:bg-lime-300 hover:scale-105"
+        class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-kt-primary px-8 py-4 font-kt-mono text-sm font-bold uppercase tracking-wider text-kt-on-primary transition-all duration-200 hover:bg-lime-300 hover:scale-105 animate-pulse-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kt-primary focus-visible:ring-offset-2 focus-visible:ring-offset-kt-bg"
       >
+        <span class="absolute inset-0 animate-shimmer opacity-0 group-hover:opacity-100 transition-opacity duration-300" aria-hidden="true"></span>
         {ctaPrimary.label}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
       </a>
       <a
         href={ctaSecondary.href}
-        class="rounded-full border border-kt-surface-highest px-8 py-3.5 font-kt-mono text-sm font-semibold uppercase tracking-wider text-kt-on-surface transition-all hover:border-kt-primary hover:text-kt-primary"
+        class="inline-flex items-center gap-2 rounded-full border border-kt-surface-highest px-8 py-4 font-kt-mono text-sm font-semibold uppercase tracking-wider text-kt-on-surface transition-all duration-200 hover:border-kt-primary hover:text-kt-primary hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kt-primary"
       >
         {ctaSecondary.label}
       </a>
+    </div>
+
+    <!-- Social proof -->
+    <div class="animate-fade-up mt-12 flex flex-wrap items-center justify-center gap-6 sm:gap-10" style="animation-delay:320ms">
+      <div class="flex items-center gap-2">
+        <!-- Star icons -->
+        <div class="flex" aria-label="4.8 sur 5 étoiles">
+          {Array.from({length: 5}).map((_, i) => (
+            <svg class={`h-4 w-4 ${i < 5 ? 'text-kt-warning' : 'text-kt-surface-highest'}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          ))}
+        </div>
+        <span class="font-kt-mono text-xs text-kt-on-surface-variant">
+          <strong class="text-white">4.8</strong>/5 — 312 avis
+        </span>
+      </div>
+      <div class="h-4 w-px bg-kt-surface-highest hidden sm:block" aria-hidden="true"></div>
+      <div class="flex items-center gap-2">
+        <!-- User avatars placeholder -->
+        <div class="flex -space-x-2" aria-hidden="true">
+          {['#c3f400','#a2eeff','#bf5af2','#ffbb00'].map((color) => (
+            <div class="h-7 w-7 rounded-full border-2 border-kt-bg" style={`background-color: ${color}33;`}></div>
+          ))}
+        </div>
+        <span class="font-kt-mono text-xs text-kt-on-surface-variant">
+          <strong class="text-white">2 000+</strong> sportifs actifs
+        </span>
+      </div>
+      <div class="h-4 w-px bg-kt-surface-highest hidden sm:block" aria-hidden="true"></div>
+      <div class="flex items-center gap-1.5">
+        <svg class="h-4 w-4 text-kt-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span class="font-kt-mono text-xs text-kt-on-surface-variant">
+          <strong class="text-white">20+</strong> salles partenaires
+        </span>
+      </div>
     </div>
   </div>
 </section>

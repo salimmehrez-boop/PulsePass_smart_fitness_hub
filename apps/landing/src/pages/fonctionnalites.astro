@@ -4,91 +4,149 @@ import CTASection from '../components/CTASection.astro';
 
 const allFeatures = [
   {
-    icon: '🗺️',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>`,
+    color: 'text-kt-primary',
+    bg: 'bg-kt-primary/10',
+    tag: 'Explorer',
     title: 'Carte Interactive',
     description: 'Visualise toutes les salles partenaires sur une carte. Filtre par activite (Yoga, CrossFit, Padel...), par equipement ou par budget.',
     details: ['Geolocalisation en temps reel', 'Filtres avances (activite, prix, note)', 'Mode liste ou carte'],
+    preview: { lines: ['Yoga — 1.2 km', 'CrossFit — 800 m', 'Natation — 2.1 km'], accent: '#c3f400' },
   },
   {
-    icon: '📅',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>`,
+    color: 'text-kt-tertiary',
+    bg: 'bg-kt-tertiary/10',
+    tag: 'Reserver',
     title: 'Reservation Flexible',
     description: 'Reserve un creneau en quelques secondes. Choisis ton horaire, confirme et ton creneau est verrouille.',
     details: ['Paiement par credit uniquement', 'Annulation gratuite jusqu\'a 24h avant', 'Remboursement automatique'],
+    preview: { lines: ['Lun 09:00 — CrossFit', 'Mar 18:30 — Yoga', 'Jeu 07:00 — Natation'], accent: '#a2eeff' },
   },
   {
-    icon: '📱',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>`,
+    color: 'text-kt-data-purple',
+    bg: 'bg-kt-data-purple/10',
+    tag: 'Acces',
     title: 'QR Code Dynamique',
     description: 'Ton pass d\'acces est un QR code unique qui se regenere toutes les 15 secondes pour une securite maximale.',
     details: ['Signature HMAC-SHA256', 'Refresh automatique', 'Fonctionne hors-ligne'],
+    preview: { lines: ['Valide 15s', 'Securise HMAC', 'Hors-ligne OK'], accent: '#bf5af2' },
   },
   {
-    icon: '👥',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>`,
+    color: 'text-kt-data-blue',
+    bg: 'bg-kt-data-blue/10',
+    tag: 'Communaute',
     title: 'Buddy System',
     description: 'Ouvre ta session aux autres membres, trouve des partenaires d\'entrainement et messenger en temps reel.',
     details: ['Sessions publiques filtrables', 'Chat integre', 'Demandes de connexion'],
+    preview: { lines: ['3 buddies en ligne', 'Session ouverte', 'Chat actif'], accent: '#2d7ff9' },
   },
   {
-    icon: '🏆',
-    title: 'Gamification',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>`,
+    color: 'text-kt-warning',
+    bg: 'bg-kt-warning/10',
+    tag: 'Gamification',
+    title: 'Badges & Recompenses',
     description: 'Collectionne des badges bases sur ta regularite et ta diversite. Chaque badge debloque des credits bonus.',
     details: ['Badges d\'assiduite', 'Badges de diversite', 'Cartes de partage'],
+    preview: { lines: ['7 jours de suite 🔥', 'Diversite x5 ⚡', '3 credits bonus'], accent: '#ffbb00' },
   },
   {
-    icon: '🤖',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>`,
+    color: 'text-kt-success',
+    bg: 'bg-kt-success/10',
+    tag: 'IA',
     title: 'IA Coach Personnel',
     description: 'Un moteur d\'intelligence artificielle analyse ton profil fitness et tes donnees de sante pour te recommander les meilleures activites.',
     details: ['Recommandations personnalisees', 'Base sur ton historique', 'Synchronisation wearables'],
+    preview: { lines: ['Yoga recommande', 'Cardio — haut potentiel', 'Recup — demain'], accent: '#00ff88' },
   },
   {
-    icon: '💳',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>`,
+    color: 'text-kt-primary',
+    bg: 'bg-kt-primary/10',
+    tag: 'Credits',
     title: 'Portefeuille Credits',
     description: 'Un systeme de credits simple et transparent. Recharge ton portefeuille et depense uniquement ce que tu consommes.',
     details: ['Forfaits de 5 a 50 credits', 'Bonus credits offerts', 'Historique complet'],
+    preview: { lines: ['18 credits dispo', '+3 bonus actifs', 'Expiration : jamais'], accent: '#c3f400' },
   },
   {
-    icon: '📊',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>`,
+    color: 'text-kt-tertiary',
+    bg: 'bg-kt-tertiary/10',
+    tag: 'Partenaires',
     title: 'Espace Partenaire',
     description: 'Les salles partenaires disposent d\'un dashboard complet pour gerer leurs creneaux, suivre leur activite et encaisser leurs revenus.',
     details: ['Dashboard analytics', 'Gestion des creneaux', 'Export des versements'],
+    preview: { lines: ['12 check-ins auj.', 'Revenue: 240€', '3 creneaux dispo'], accent: '#a2eeff' },
   },
 ];
 ---
 
 <BaseLayout title="Fonctionnalites" description="Decouvre toutes les fonctionnalites de PulsePass : exploration, reservation, QR code, buddy system, gamification, IA et espace partenaire.">
-  <section class="py-24 sm:py-32">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center">
-        <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
-          Toutes les fonctionnalites
-        </h1>
-        <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
-          PulsePass repense l'acces au sport avec des outils modernes pour les sportifs et les salles partenaires.
-        </p>
-      </div>
+  <!-- Page header -->
+  <section class="relative overflow-hidden py-24 sm:py-32">
+    <div class="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-kt-primary/6 blur-3xl" aria-hidden="true"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block rounded-full border border-kt-primary/30 bg-kt-primary/8 px-4 py-1.5 font-kt-mono text-xs font-semibold uppercase tracking-widest text-kt-primary mb-5">
+        Tout inclus
+      </span>
+      <h1 class="font-kt-display text-4xl font-extrabold text-white sm:text-5xl">
+        Toutes les fonctionnalites
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-kt-on-surface-variant">
+        PulsePass repense l'acces au sport avec des outils modernes pour les sportifs et les salles partenaires.
+      </p>
+    </div>
+  </section>
 
-      <div class="mt-20 space-y-20">
+  <!-- Features alternating -->
+  <section class="pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="space-y-24">
         {allFeatures.map((feature, i) => (
           <div class={`flex flex-col gap-12 lg:flex-row lg:items-center ${i % 2 === 1 ? 'lg:flex-row-reverse' : ''}`}>
+            <!-- Text -->
             <div class="flex-1">
-              <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-kt-primary/10 text-2xl">
-                {feature.icon}
+              <span class={`inline-block rounded-full px-3 py-1 font-kt-mono text-xs font-bold uppercase tracking-widest mb-4 ${feature.bg} ${feature.color}`}>
+                {feature.tag}
+              </span>
+              <div class={`mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl ${feature.bg} ${feature.color}`}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={feature.icon} />
               </div>
-              <h2 class="font-kt-display text-2xl font-bold text-white">{feature.title}</h2>
+              <h2 class="font-kt-display text-2xl font-bold text-white sm:text-3xl">{feature.title}</h2>
               <p class="mt-3 text-kt-on-surface-variant leading-relaxed">{feature.description}</p>
-              <ul class="mt-6 space-y-2">
+              <ul class="mt-6 space-y-2.5">
                 {feature.details.map((detail) => (
-                  <li class="flex items-center gap-2 text-sm text-kt-on-surface-variant">
-                    <svg class="h-4 w-4 shrink-0 text-kt-primary" viewBox="0 0 16 16" fill="currentColor">
-                      <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" clip-rule="evenodd"/>
+                  <li class="flex items-center gap-3 text-sm text-kt-on-surface-variant">
+                    <svg class={`h-4 w-4 shrink-0 ${feature.color}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"/>
                     </svg>
                     {detail}
                   </li>
                 ))}
               </ul>
             </div>
+
+            <!-- Visual preview -->
             <div class="flex-1">
-              <div class="aspect-video rounded-2xl border border-kt-surface-highest bg-kt-surface-mid flex items-center justify-center">
-                <span class="font-kt-mono text-xs text-kt-on-surface-variant uppercase tracking-wider">Capture {feature.icon}</span>
+              <div class="relative aspect-video overflow-hidden rounded-2xl border border-kt-surface-highest bg-kt-surface-mid flex flex-col justify-center p-8 gap-3">
+                <!-- Glow dot -->
+                <div class="absolute top-4 right-4 h-2 w-2 rounded-full" style={`background-color: ${feature.preview.accent}; box-shadow: 0 0 8px ${feature.preview.accent};`} aria-hidden="true"></div>
+
+                <!-- Tag -->
+                <p class="font-kt-mono text-[10px] uppercase tracking-widest" style={`color: ${feature.preview.accent};`}>{feature.tag}</p>
+
+                <!-- Preview lines -->
+                {feature.preview.lines.map((line, li) => (
+                  <div class="flex items-center gap-3 rounded-xl bg-kt-surface-high px-4 py-3 border border-kt-surface-highest" style={`opacity: ${1 - li * 0.15};`}>
+                    <div class="h-2 w-2 rounded-full shrink-0" style={`background-color: ${feature.preview.accent};`} aria-hidden="true"></div>
+                    <span class="font-kt-mono text-xs text-kt-on-surface">{line}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

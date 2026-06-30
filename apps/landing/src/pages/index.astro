@@ -6,6 +6,33 @@ import CTASection from '../components/CTASection.astro';
 
 const title = 'Le sport sans abonnement';
 const description = 'PulsePass te donne acces a un reseau de salles partenaires via un systeme de credits unifies. Explore, reserve, accede — sans engagement.';
+
+const steps = [
+  {
+    step: '01',
+    title: 'Credite ton compte',
+    desc: 'Achete des credits une seule fois. Pas de prelevement, pas d\'abonnement cache.',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>`,
+  },
+  {
+    step: '02',
+    title: 'Trouve ta seance',
+    desc: 'Explore la carte, filtre par activite, compare les salles et choisis ton creneau.',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>`,
+  },
+  {
+    step: '03',
+    title: 'Scanne et profite',
+    desc: 'Ton QR code te donne acces a la salle. Entraine-toi, c\'est tout.',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>`,
+  },
+];
+
+const stats = [
+  { value: '20+', label: 'Salles partenaires', color: 'text-kt-primary' },
+  { value: '10 000+', label: 'Seances reservees', color: 'text-kt-tertiary' },
+  { value: '4.8/5', label: 'Satisfaction', color: 'text-kt-warning' },
+];
 ---
 
 <BaseLayout title="Accueil" description={description}>
@@ -17,29 +44,21 @@ const description = 'PulsePass te donne acces a un reseau de salles partenaires 
     "applicationCategory": "HealthApplication",
     "operatingSystem": "iOS, Android, Web",
     "url": "https://pulsepass.app",
-    "description": "PulsePass donne acces a un reseau de salles partenaires via un systeme de credits unifies. Explore, reserve, accede — sans engagement.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "EUR",
-      "description": "Application gratuite, credits a l'usage"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "ratingCount": "312"
-    }
+    "description": "PulsePass donne acces a un reseau de salles partenaires via un systeme de credits unifies.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "312" }
   }
   </script>
-  <Hero
-    title={title}
-    subtitle={description}
-  />
+
+  <Hero title={title} subtitle={description} />
 
   <!-- How it works -->
-  <section class="py-16 sm:py-24">
+  <section class="py-20 sm:py-28">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="text-center">
+        <span class="inline-block rounded-full border border-kt-primary/30 bg-kt-primary/8 px-4 py-1.5 font-kt-mono text-xs font-semibold uppercase tracking-widest text-kt-primary mb-4">
+          Simple comme bonjour
+        </span>
         <h2 class="font-kt-display text-3xl font-extrabold text-white sm:text-4xl">
           Comment ca marche ?
         </h2>
@@ -48,16 +67,20 @@ const description = 'PulsePass te donne acces a un reseau de salles partenaires 
         </p>
       </div>
 
-      <div class="mt-16 grid gap-8 sm:grid-cols-3">
-        {[
-          { step: '01', title: 'Credite ton compte', desc: 'Achete des credits une seule fois. Pas de prelevement, pas d\'abonnement cache.' },
-          { step: '02', title: 'Trouve ta seance', desc: 'Explore la carte, filtre par activite, compare les salles et choisis ton creneau.' },
-          { step: '03', title: 'Scanne et profite', desc: 'Ton QR code te donne acces a la salle. Entraine-toi, c\'est tout.' },
-        ].map((item) => (
-          <div class="text-center">
-            <span class="inline-block rounded-xl bg-kt-primary/10 px-4 py-2 font-kt-mono text-sm font-bold text-kt-primary">{item.step}</span>
-            <h3 class="mt-4 font-kt-display text-lg font-bold text-white">{item.title}</h3>
-            <p class="mt-2 text-sm text-kt-on-surface-variant leading-relaxed">{item.desc}</p>
+      <div class="mt-16 grid gap-8 sm:grid-cols-3 relative">
+        <!-- Connecting line (desktop) -->
+        <div class="absolute top-8 left-1/6 right-1/6 h-px bg-gradient-to-r from-transparent via-kt-primary/30 to-transparent hidden sm:block" aria-hidden="true"></div>
+
+        {steps.map((item, i) => (
+          <div class="relative text-center group">
+            <div class="relative mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-kt-surface-mid border border-kt-surface-highest transition-all duration-200 group-hover:border-kt-primary/40 group-hover:shadow-[0_0_24px_rgba(195,244,0,0.1)]">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c3f400" aria-hidden="true" set:html={item.icon} />
+              <span class="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-kt-primary font-kt-mono text-[10px] font-bold text-kt-on-primary">
+                {i + 1}
+              </span>
+            </div>
+            <h3 class="font-kt-display text-lg font-bold text-white">{item.title}</h3>
+            <p class="mt-2 text-sm text-kt-on-surface-variant leading-relaxed max-w-xs mx-auto">{item.desc}</p>
           </div>
         ))}
       </div>
@@ -67,18 +90,53 @@ const description = 'PulsePass te donne acces a un reseau de salles partenaires 
   <FeatureGrid />
 
   <!-- Stats -->
-  <section class="border-y border-kt-surface-highest bg-kt-surface py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-8 text-center sm:grid-cols-3">
-        {[
-          { value: '20+', label: 'Salles partenaires' },
-          { value: '10 000+', label: 'Seances reservees' },
-          { value: '4.8/5', label: 'Satisfaction utilisateurs' },
-        ].map((stat) => (
-          <div>
-            <span class="font-kt-display text-4xl font-extrabold text-kt-primary">{stat.value}</span>
-            <p class="mt-2 font-kt-mono text-xs uppercase tracking-wider text-kt-on-surface-variant">{stat.label}</p>
+  <section class="relative overflow-hidden border-y border-kt-surface-highest bg-kt-surface py-16">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_50%,rgba(195,244,0,0.04),transparent)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-12 text-center sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div class="group">
+            <span class={`font-kt-display text-5xl font-extrabold tabular-nums ${stat.color} transition-all duration-200 group-hover:drop-shadow-[0_0_16px_currentColor]`}>
+              {stat.value}
+            </span>
+            <p class="mt-3 font-kt-mono text-xs uppercase tracking-widest text-kt-on-surface-variant">{stat.label}</p>
           </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials mini -->
+  <section class="py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-14">
+        <h2 class="font-kt-display text-3xl font-extrabold text-white">Ce qu'ils en disent</h2>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-3">
+        {[
+          { name: 'Marie L.', role: 'Yogini, Paris', quote: 'Je teste une nouvelle salle chaque semaine sans exploser mon budget. PulsePass a change ma routine sport.' },
+          { name: 'Thomas K.', role: 'Crossfitter, Lyon', quote: 'Le QR code fonctionne parfaitement, acces instantane. Plus besoin de carte physique.' },
+          { name: 'Sara B.', role: 'Nageuse, Bordeaux', quote: 'J\'ai trouve un partenaire de natation grace au buddy system. Top fonctionnalite !' },
+        ].map(({ name, role, quote }) => (
+          <figure class="group rounded-2xl border border-kt-surface-highest bg-kt-surface-mid p-6 transition-all duration-200 hover:border-kt-primary/25 hover:-translate-y-1">
+            <div class="flex mb-3">
+              {Array.from({length: 5}).map(() => (
+                <svg class="h-4 w-4 text-kt-warning" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              ))}
+            </div>
+            <blockquote class="text-sm text-kt-on-surface-variant leading-relaxed italic">"{quote}"</blockquote>
+            <figcaption class="mt-4 flex items-center gap-3">
+              <div class="h-8 w-8 rounded-full bg-kt-primary/20 flex items-center justify-center font-kt-mono text-xs font-bold text-kt-primary">
+                {name.charAt(0)}
+              </div>
+              <div>
+                <p class="font-kt-display text-sm font-bold text-white">{name}</p>
+                <p class="font-kt-mono text-xs text-kt-on-surface-variant">{role}</p>
+              </div>
+            </figcaption>
+          </figure>
         ))}
       </div>
     </div>
