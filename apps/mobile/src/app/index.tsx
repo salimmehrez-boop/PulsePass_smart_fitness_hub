@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  Platform,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Text, Platform } from 'react-native';
 import { useGoogleAuth, type OAuthTokens } from '../hooks/useGoogleAuth';
 import { useAuthStore } from '../stores/auth';
 import { api } from '../lib/api';
@@ -64,24 +58,22 @@ export default function WelcomeScreen() {
 
       {/* Hero content */}
       <View style={styles.hero}>
-        <Text style={styles.heroLabel}>VOTRE PERFORMANCE. NOTRE PASS.</Text>
+        <Text style={styles.heroLabel}>VOTRE ENTREPRISE. VOTRE PASS.</Text>
         <Text style={styles.heroTitle}>
-          Accédez aux{'\n'}meilleures espaces de{'\n'}fitness en un clin d'œil.
+          Votre avantage fitness{'\n'}entreprise, dans un{'\n'}seul pass.
         </Text>
       </View>
 
       {/* Actions */}
       <View style={styles.actions}>
-        {error && (
-          <Text style={styles.errorText}>{error}</Text>
-        )}
+        {error && <Text style={styles.errorText}>{error}</Text>}
 
         <TouchableOpacity
           style={styles.primaryBtn}
-          onPress={() => router.push('/register')}
+          onPress={() => router.push('/login')}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryBtnText}>Commencer →</Text>
+          <Text style={styles.primaryBtnText}>Se connecter →</Text>
         </TouchableOpacity>
 
         <View style={styles.dividerRow}>
@@ -120,13 +112,9 @@ export default function WelcomeScreen() {
           <Text style={styles.socialBtnText}>Connexion via Facebook</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.loginLink}
-          onPress={() => router.push('/login')}
-        >
+        <TouchableOpacity style={styles.loginLink} onPress={() => router.push('/login')}>
           <Text style={styles.loginLinkText}>
-            Vous avez déjà un compte ?{' '}
-            <Text style={styles.loginLinkAccent}>Se connecter</Text>
+            Vous avez déjà un compte ? <Text style={styles.loginLinkAccent}>Se connecter</Text>
           </Text>
         </TouchableOpacity>
       </View>

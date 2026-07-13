@@ -33,6 +33,8 @@ export interface PartnerSlotInput {
   endAt: string;
   capacity: number;
   creditCost: number;
+  gymPayoutMad?: number;
+  cancellationWindowHours: number;
 }
 
 export interface PartnerSlotUpdateInput {
@@ -41,6 +43,8 @@ export interface PartnerSlotUpdateInput {
   endAt?: string;
   capacity?: number;
   creditCost?: number;
+  gymPayoutMad?: number | null;
+  cancellationWindowHours?: number;
   status?: TimeSlotStatus;
 }
 
@@ -54,6 +58,8 @@ export interface PartnerSlotListItem {
   capacity: number;
   currentBookings: number;
   creditCost: number;
+  gymPayoutMad: number | null;
+  cancellationWindowHours: number;
   status: TimeSlotStatus;
 }
 
@@ -71,6 +77,9 @@ export interface PartnerPayoutItem {
   facilityName: string;
   totalCredits: number;
   checkedInBookings: number;
+  grossMad: number;
+  commissionMad: number;
+  netMad: number;
 }
 
 export interface PartnerFacility {
@@ -352,19 +361,18 @@ export function createPartnerService(
     },
 
     async exportPayoutsCsv(partnerId) {
-      const payouts = await prisma.booking.findMany({
-        where: { status: 'CHECKED_IN', slot: { facility: { partnerId } } },
+      const payouts = await prisma.gymPayable.findMany({
+        where: { partnerId, status: { in: ['ELIGIBLE', 'IN_BATCH', 'PAID'] } },
         include: {
-          user: { select: { firstName: true, lastName: true, email: true } },
-          slot: {
-            select: {
-              activityType: true,
-              startAt: true,
-              facility: { select: { name: true } },
+          facility: { select: { name: true } },
+          booking: {
+            include: {
+              user: { select: { firstName: true, lastName: true, email: true } },
+              slot: { select: { activityType: true, startAt: true } },
             },
           },
         },
-        orderBy: { checkedInAt: 'desc' },
+        orderBy: { eligibleAt: 'desc' },
       });
 
       const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
@@ -374,18 +382,24 @@ export function createPartnerService(
         'Date séance',
         'Membre',
         'Email',
-        'Crédits',
-        'Check-in',
+        'Brut MAD',
+        'Commission MAD',
+        'Net MAD',
+        'Statut',
       ].join(',');
       const rows = payouts.map(b =>
         [
-          escape(b.slot.facility.name),
-          escape(b.slot.activityType),
-          escape(b.slot.startAt.toISOString().slice(0, 10)),
-          escape(`${b.user.firstName ?? ''} ${b.user.lastName ?? ''}`.trim()),
-          escape(b.user.email),
-          String(b.creditsDeducted),
-          escape(b.checkedInAt!.toISOString().slice(0, 16).replace('T', ' ')),
+          escape(b.facility.name),
+          escape(b.booking.slot.activityType),
+          escape(b.booking.slot.startAt.toISOString().slice(0, 10)),
+          escape(
+            `${b.booking.user.firstName ?? ''} ${b.booking.user.lastName ?? ''}`.trim()
+          ),
+          escape(b.booking.user.email),
+          String(b.grossAmountMad),
+          String(b.commissionMad),
+          String(b.netAmountMad),
+          escape(b.status),
         ].join(',')
       );
 
@@ -416,6 +430,8 @@ export function createPartnerService(
         capacity: slot.capacity,
         currentBookings: slot.currentBookings,
         creditCost: slot.creditCost,
+        gymPayoutMad: slot.gymPayoutMad,
+        cancellationWindowHours: slot.cancellationWindowHours,
         status: slot.status,
       }));
     },
@@ -446,6 +462,8 @@ export function createPartnerService(
           endAt,
           capacity: input.capacity,
           creditCost: input.creditCost,
+          gymPayoutMad: input.gymPayoutMad,
+          cancellationWindowHours: input.cancellationWindowHours,
         },
         include: { facility: { select: { name: true } } },
       });
@@ -460,6 +478,8 @@ export function createPartnerService(
         capacity: slot.capacity,
         currentBookings: slot.currentBookings,
         creditCost: slot.creditCost,
+        gymPayoutMad: slot.gymPayoutMad,
+        cancellationWindowHours: slot.cancellationWindowHours,
         status: slot.status,
       };
     },
@@ -503,6 +523,8 @@ export function createPartnerService(
           endAt,
           capacity: input.capacity,
           creditCost: input.creditCost,
+          gymPayoutMad: input.gymPayoutMad,
+          cancellationWindowHours: input.cancellationWindowHours,
           status: input.status,
         },
         include: { facility: { select: { name: true } } },
@@ -518,6 +540,8 @@ export function createPartnerService(
         capacity: updated.capacity,
         currentBookings: updated.currentBookings,
         creditCost: updated.creditCost,
+        gymPayoutMad: updated.gymPayoutMad,
+        cancellationWindowHours: updated.cancellationWindowHours,
         status: updated.status,
       };
     },
@@ -546,20 +570,42 @@ export function createPartnerService(
 
           const wallet = await tx.wallet.findUnique({ where: { userId: booking.userId } });
           if (wallet && booking.creditsDeducted > 0) {
+            const attributed =
+              booking.employerCreditsDeducted +
+              booking.employeeCreditsDeducted +
+              booking.promotionalCreditsDeducted;
+            const employeeRefund =
+              booking.employeeCreditsDeducted + Math.max(0, booking.creditsDeducted - attributed);
             await tx.wallet.update({
               where: { id: wallet.id },
-              data: { balance: { increment: booking.creditsDeducted } },
-            });
-            await tx.transaction.create({
               data: {
-                walletId: wallet.id,
-                type: 'REFUND',
-                amount: booking.creditsDeducted,
-                currency: 'EUR',
-                bookingId: booking.id,
+                balance: { increment: booking.creditsDeducted },
+                employerBalance: { increment: booking.employerCreditsDeducted },
+                employeeBalance: { increment: employeeRefund },
+                promotionalBalance: { increment: booking.promotionalCreditsDeducted },
               },
             });
+            const refunds = [
+              { source: 'EMPLOYER' as const, amount: booking.employerCreditsDeducted },
+              { source: 'EMPLOYEE' as const, amount: employeeRefund },
+              { source: 'PROMOTIONAL' as const, amount: booking.promotionalCreditsDeducted },
+            ].filter(item => item.amount > 0);
+            await tx.transaction.createMany({
+              data: refunds.map(item => ({
+                walletId: wallet.id,
+                type: 'REFUND',
+                amount: item.amount,
+                currency: 'MAD',
+                bookingId: booking.id,
+                organizationId: booking.organizationId,
+                fundingSource: item.source,
+              })),
+            });
           }
+          await tx.gymPayable.updateMany({
+            where: { bookingId: booking.id, status: { in: ['PENDING', 'ELIGIBLE'] } },
+            data: { status: 'CANCELLED' },
+          });
         }
       });
     },
@@ -597,27 +643,28 @@ export function createPartnerService(
     },
 
     async listPayouts(partnerId) {
-      const bookings = await prisma.booking.findMany({
-        where: {
-          status: 'CHECKED_IN',
-          slot: { facility: { partnerId } },
-        },
-        include: {
-          slot: { select: { facility: { select: { id: true, name: true } } } },
-        },
+      const payables = await prisma.gymPayable.findMany({
+        where: { partnerId, status: { in: ['ELIGIBLE', 'IN_BATCH', 'PAID'] } },
+        include: { facility: { select: { id: true, name: true } } },
       });
 
       const map = new Map<string, PartnerPayoutItem>();
-      for (const booking of bookings) {
-        const facility = booking.slot.facility;
+      for (const payable of payables) {
+        const facility = payable.facility;
         const entry = map.get(facility.id) ?? {
           facilityId: facility.id,
           facilityName: facility.name,
           totalCredits: 0,
           checkedInBookings: 0,
+          grossMad: 0,
+          commissionMad: 0,
+          netMad: 0,
         };
-        entry.totalCredits += booking.creditsDeducted;
+        entry.totalCredits += payable.netAmountMad;
         entry.checkedInBookings += 1;
+        entry.grossMad += payable.grossAmountMad;
+        entry.commissionMad += payable.commissionMad;
+        entry.netMad += payable.netAmountMad;
         map.set(facility.id, entry);
       }
 

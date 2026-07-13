@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { SettlementError } from '../services/settlement.js';
 
 const updateUserSchema = z.object({
   role: z.enum(['USER', 'PARTNER', 'ADMIN']).optional(),
@@ -12,6 +13,19 @@ const listUsersSchema = z.object({
   search: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+});
+const settlementPeriodSchema = z.object({
+  periodStart: z.coerce.date(),
+  periodEnd: z.coerce.date(),
+});
+const settlementStatusSchema = z.object({
+  status: z.enum(['APPROVED', 'PROCESSING', 'PAID', 'FAILED']),
+  externalReference: z.string().min(1).optional(),
+});
+const slotCommercialTermsSchema = z.object({
+  gymPayoutMad: z.number().int().positive().nullable().optional(),
+  commissionRateBps: z.number().int().min(0).max(10_000).optional(),
+  cancellationWindowHours: z.number().int().min(0).max(168).optional(),
 });
 
 export async function adminRoutes(app: FastifyInstance) {
@@ -193,27 +207,23 @@ export async function adminRoutes(app: FastifyInstance) {
     return reply.status(204).send();
   });
 
+  app.patch('/slots/:id/commercial-terms', { preHandler: adminGuard }, async (request, reply) => {
+    const parsed = slotCommercialTermsSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    const { id } = request.params as { id: string };
+    const slot = await app.prisma.timeSlot.findUnique({ where: { id } });
+    if (!slot) return reply.status(404).send({ error: 'Créneau introuvable.' });
+    return reply.send(await app.prisma.timeSlot.update({ where: { id }, data: parsed.data }));
+  });
+
   // ── Payouts preview ────────────────────────────────────────────────────────
 
   app.get('/payouts', { preHandler: adminGuard }, async (_request, reply) => {
-    const checkedInBookings = await app.prisma.booking.findMany({
-      where: { status: 'CHECKED_IN' },
-      select: {
-        creditsDeducted: true,
-        slot: {
-          select: {
-            facilityId: true,
-            facility: {
-              select: {
-                partnerId: true,
-                name: true,
-                partner: {
-                  select: { id: true, email: true, firstName: true, lastName: true },
-                },
-              },
-            },
-          },
-        },
+    const payables = await app.prisma.gymPayable.findMany({
+      where: { status: { in: ['ELIGIBLE', 'IN_BATCH', 'PAID'] } },
+      include: {
+        facility: { select: { id: true, name: true } },
+        partner: { select: { id: true, email: true, firstName: true, lastName: true } },
       },
     });
 
@@ -221,42 +231,93 @@ export async function adminRoutes(app: FastifyInstance) {
       string,
       {
         partner: { id: string; email: string; firstName: string | null; lastName: string | null };
-        facilities: Map<string, { name: string; credits: number }>;
-        totalCredits: number;
+        facilities: Map<string, { id: string; name: string; grossMad: number; netMad: number }>;
+        grossMad: number;
+        commissionMad: number;
+        netMad: number;
       }
     >();
 
-    for (const booking of checkedInBookings) {
-      const { facility } = booking.slot;
-      const partnerId = facility.partnerId;
+    for (const payable of payables) {
+      const partnerId = payable.partnerId;
 
       if (!payoutMap.has(partnerId)) {
         payoutMap.set(partnerId, {
-          partner: facility.partner,
+          partner: payable.partner,
           facilities: new Map(),
-          totalCredits: 0,
+          grossMad: 0,
+          commissionMad: 0,
+          netMad: 0,
         });
       }
 
       const entry = payoutMap.get(partnerId)!;
-      entry.totalCredits += booking.creditsDeducted;
+      entry.grossMad += payable.grossAmountMad;
+      entry.commissionMad += payable.commissionMad;
+      entry.netMad += payable.netAmountMad;
 
-      const facilityEntry = entry.facilities.get(facility.name) ?? {
-        name: facility.name,
-        credits: 0,
+      const facilityEntry = entry.facilities.get(payable.facilityId) ?? {
+        id: payable.facility.id,
+        name: payable.facility.name,
+        grossMad: 0,
+        netMad: 0,
       };
-      facilityEntry.credits += booking.creditsDeducted;
-      entry.facilities.set(facility.name, facilityEntry);
+      facilityEntry.grossMad += payable.grossAmountMad;
+      facilityEntry.netMad += payable.netAmountMad;
+      entry.facilities.set(payable.facilityId, facilityEntry);
     }
 
     const payouts = Array.from(payoutMap.values()).map(entry => ({
       partner: entry.partner,
-      totalCredits: entry.totalCredits,
+      grossMad: entry.grossMad,
+      commissionMad: entry.commissionMad,
+      netMad: entry.netMad,
       facilities: Array.from(entry.facilities.values()),
     }));
 
-    payouts.sort((a, b) => b.totalCredits - a.totalCredits);
+    payouts.sort((a, b) => b.netMad - a.netMad);
 
     return reply.send(payouts);
+  });
+
+  app.post('/settlements/refresh', { preHandler: adminGuard }, async (_request, reply) => {
+    return reply.send(await app.settlementService.refresh());
+  });
+
+  app.post('/settlements/batches', { preHandler: adminGuard }, async (request, reply) => {
+    const parsed = settlementPeriodSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    try {
+      return reply
+        .status(201)
+        .send(
+          await app.settlementService.createBatch(parsed.data.periodStart, parsed.data.periodEnd)
+        );
+    } catch (error) {
+      if (error instanceof SettlementError) return reply.status(400).send({ error: error.message });
+      throw error;
+    }
+  });
+
+  app.get('/settlements/batches', { preHandler: adminGuard }, async (_request, reply) => {
+    return reply.send(await app.settlementService.listBatches());
+  });
+
+  app.patch('/settlements/batches/:id', { preHandler: adminGuard }, async (request, reply) => {
+    const parsed = settlementStatusSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    try {
+      const { id } = request.params as { id: string };
+      return reply.send(
+        await app.settlementService.updateBatch(
+          id,
+          parsed.data.status,
+          parsed.data.externalReference
+        )
+      );
+    } catch (error) {
+      if (error instanceof SettlementError) return reply.status(400).send({ error: error.message });
+      throw error;
+    }
   });
 }

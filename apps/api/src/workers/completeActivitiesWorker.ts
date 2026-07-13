@@ -1,6 +1,7 @@
 import { Worker } from 'bullmq';
 import { PrismaClient } from '@prisma/client';
 import { createCasualActivityService } from '../services/casualActivity.js';
+import { createSettlementService } from '../services/settlement.js';
 import {
   getBullMQConnection,
   getCompleteActivitiesQueue,
@@ -15,6 +16,7 @@ export function startCompleteActivitiesWorker(): void {
 
   const prisma = new PrismaClient();
   const casualActivityService = createCasualActivityService(prisma);
+  const settlementService = createSettlementService(prisma);
 
   const queue = getCompleteActivitiesQueue();
   if (queue) {
@@ -34,6 +36,7 @@ export function startCompleteActivitiesWorker(): void {
     'complete-activities',
     async () => {
       await casualActivityService.completeExpired();
+      await settlementService.refresh();
     },
     { connection, concurrency: 1 }
   );

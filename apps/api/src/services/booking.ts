@@ -2,6 +2,13 @@ import type { PrismaClient, BookingStatus, TimeSlotStatus } from '@prisma/client
 import crypto from 'crypto';
 
 const QR_TTL_SECONDS = 15;
+const configuredCommissionRateBps = Number(process.env.DEFAULT_COMMISSION_RATE_BPS ?? 0);
+const DEFAULT_COMMISSION_RATE_BPS =
+  Number.isInteger(configuredCommissionRateBps) &&
+  configuredCommissionRateBps >= 0 &&
+  configuredCommissionRateBps <= 10_000
+    ? configuredCommissionRateBps
+    : 0;
 
 function loadQrSecret(): string {
   const secret = process.env.QR_SECRET;
@@ -143,6 +150,37 @@ export function createBookingService(prisma: PrismaClient): BookingService {
           throw new BookingError('Crédits insuffisants.');
         }
 
+        // Wallets created before source attribution are normalized as employee-funded.
+        const attributedBalance =
+          wallet.employerBalance + wallet.employeeBalance + wallet.promotionalBalance;
+        const legacyEmployeeCredits = Math.max(0, wallet.balance - attributedBalance);
+        const employeeAvailable = wallet.employeeBalance + legacyEmployeeCredits;
+        let remaining = slot.creditCost;
+        const promotionalCreditsDeducted = Math.min(wallet.promotionalBalance, remaining);
+        remaining -= promotionalCreditsDeducted;
+        const employerCreditsDeducted = Math.min(wallet.employerBalance, remaining);
+        remaining -= employerCreditsDeducted;
+        const employeeCreditsDeducted = Math.min(employeeAvailable, remaining);
+        remaining -= employeeCreditsDeducted;
+        if (remaining > 0) throw new BookingError('Crédits insuffisants.');
+
+        const membership = await tx.organizationMember.findFirst({
+          where: {
+            userId,
+            status: 'ACTIVE',
+            organization: { status: { in: ['PILOT', 'ACTIVE'] } },
+          },
+          orderBy: { createdAt: 'asc' },
+        });
+
+        const cancellationDeadline = new Date(
+          slot.startAt.getTime() - slot.cancellationWindowHours * 60 * 60 * 1000
+        );
+        const gymPayoutMad = slot.gymPayoutMad ?? slot.creditCost;
+        const commissionRateBps = slot.commissionRateBps || DEFAULT_COMMISSION_RATE_BPS;
+        const commissionMad = Math.round((gymPayoutMad * commissionRateBps) / 10_000);
+        const netGymPayableMad = gymPayoutMad - commissionMad;
+
         const nextStatus: TimeSlotStatus =
           slot.currentBookings + 1 >= slot.capacity ? 'FULL' : 'OPEN';
 
@@ -156,15 +194,13 @@ export function createBookingService(prisma: PrismaClient): BookingService {
 
         await tx.wallet.update({
           where: { id: wallet.id },
-          data: { balance: { decrement: slot.creditCost } },
-        });
-
-        await tx.transaction.create({
           data: {
-            walletId: wallet.id,
-            type: 'DEBIT',
-            amount: slot.creditCost,
-            currency: 'EUR',
+            balance: { decrement: slot.creditCost },
+            employeeBalance: {
+              increment: legacyEmployeeCredits - employeeCreditsDeducted,
+            },
+            employerBalance: { decrement: employerCreditsDeducted },
+            promotionalBalance: { decrement: promotionalCreditsDeducted },
           },
         });
 
@@ -177,6 +213,15 @@ export function createBookingService(prisma: PrismaClient): BookingService {
             status: 'CONFIRMED',
             creditsDeducted: slot.creditCost,
             qrToken,
+            organizationId: membership?.organizationId,
+            cancellationDeadline,
+            gymPayoutMad,
+            commissionRateBps,
+            commissionMad,
+            netGymPayableMad,
+            employerCreditsDeducted,
+            employeeCreditsDeducted,
+            promotionalCreditsDeducted,
           },
           include: {
             slot: {
@@ -196,8 +241,36 @@ export function createBookingService(prisma: PrismaClient): BookingService {
           },
         });
 
+        const deductions = [
+          { source: 'PROMOTIONAL' as const, amount: promotionalCreditsDeducted },
+          { source: 'EMPLOYER' as const, amount: employerCreditsDeducted },
+          { source: 'EMPLOYEE' as const, amount: employeeCreditsDeducted },
+        ].filter(item => item.amount > 0);
+        await tx.transaction.createMany({
+          data: deductions.map(item => ({
+            walletId: wallet.id,
+            bookingId: newBooking.id,
+            organizationId: membership?.organizationId,
+            type: 'DEBIT' as const,
+            amount: item.amount,
+            currency: 'MAD',
+            fundingSource: item.source,
+          })),
+        });
+        await tx.gymPayable.create({
+          data: {
+            bookingId: newBooking.id,
+            partnerId: slot.facility.partnerId,
+            facilityId: slot.facilityId,
+            grossAmountMad: gymPayoutMad,
+            commissionMad,
+            netAmountMad: netGymPayableMad,
+            eligibleAt: slot.endAt,
+          },
+        });
+
         return { booking: newBooking, updatedSlot };
-      });
+      }, { isolationLevel: 'Serializable' });
 
       return {
         id: booking.booking.id,
@@ -293,23 +366,45 @@ export function createBookingService(prisma: PrismaClient): BookingService {
           },
         });
 
+        const refundEligible =
+          !booking.cancellationDeadline || new Date() <= booking.cancellationDeadline;
         const wallet = await tx.wallet.findUnique({ where: { userId } });
-        if (wallet && booking.creditsDeducted > 0) {
+        if (wallet && booking.creditsDeducted > 0 && refundEligible) {
           await tx.wallet.update({
             where: { id: wallet.id },
-            data: { balance: { increment: booking.creditsDeducted } },
-          });
-          await tx.transaction.create({
             data: {
-              walletId: wallet.id,
-              type: 'REFUND',
-              amount: booking.creditsDeducted,
-              currency: 'EUR',
+              balance: { increment: booking.creditsDeducted },
+              employerBalance: { increment: booking.employerCreditsDeducted },
+              employeeBalance: { increment: booking.employeeCreditsDeducted },
+              promotionalBalance: { increment: booking.promotionalCreditsDeducted },
             },
+          });
+          const refunds = [
+            { source: 'EMPLOYER' as const, amount: booking.employerCreditsDeducted },
+            { source: 'EMPLOYEE' as const, amount: booking.employeeCreditsDeducted },
+            { source: 'PROMOTIONAL' as const, amount: booking.promotionalCreditsDeducted },
+          ].filter(item => item.amount > 0);
+          await tx.transaction.createMany({
+            data: refunds.map(item => ({
+              walletId: wallet.id,
+              bookingId: booking.id,
+              organizationId: booking.organizationId,
+              type: 'REFUND' as const,
+              amount: item.amount,
+              currency: 'MAD',
+              fundingSource: item.source,
+            })),
           });
         }
 
-        return { creditsRefunded: booking.creditsDeducted };
+        if (refundEligible) {
+          await tx.gymPayable.updateMany({
+            where: { bookingId, status: { in: ['PENDING', 'ELIGIBLE'] } },
+            data: { status: 'CANCELLED' },
+          });
+        }
+
+        return { creditsRefunded: refundEligible ? booking.creditsDeducted : 0 };
       });
     },
 

@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { View, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Card, Typography, kineticTokens } from '@pulsepass/ui';
-import { getTransactions, type Transaction } from '../lib/auth';
+import { getTransactions, getWallet, type Transaction } from '../lib/auth';
 import { useWalletStore } from '../stores/wallet';
 import { AppHeader } from '../components/AppHeader';
 
@@ -12,10 +13,16 @@ type TransactionMeta = {
   label: string;
   sign: '+' | '-';
   color: string;
-  icon: string;
+  icon: ComponentProps<typeof MaterialIcons>['name'];
 };
 
 const TX_META: Record<string, TransactionMeta> = {
+  CREDIT: {
+    label: 'Crédit wallet',
+    sign: '+',
+    color: kineticTokens.colors.success,
+    icon: 'account-balance-wallet',
+  },
   PURCHASE: {
     label: 'Recharge',
     sign: '+',
@@ -74,13 +81,16 @@ function TransactionRow({ item }: { item: Transaction }) {
   return (
     <View style={styles.row}>
       <View style={[styles.iconBadge, { backgroundColor: meta.color + '22' }]}>
-        <MaterialIcons name={meta.icon as any} size={18} color={meta.color} />
+        <MaterialIcons name={meta.icon} size={18} color={meta.color} />
       </View>
 
       <View style={styles.rowContent}>
         <Typography variant="label">{meta.label}</Typography>
         <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
           {formatDate(item.createdAt)}
+          {item.fundingSource
+            ? ` · ${item.fundingSource === 'EMPLOYER' ? 'Entreprise' : item.fundingSource === 'EMPLOYEE' ? 'Personnel' : 'Bonus'}`
+            : ''}
         </Typography>
       </View>
 
@@ -92,26 +102,27 @@ function TransactionRow({ item }: { item: Transaction }) {
 }
 
 export default function WalletHistoryScreen() {
-  const { balance } = useWalletStore();
+  const { balance, employerBalance, employeeBalance, promotionalBalance, setWallet } = useWalletStore();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  async function load(quiet = false) {
+  const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
     try {
-      const data = await getTransactions();
+      const [data, wallet] = await Promise.all([getTransactions(), getWallet()]);
       setTransactions(data);
+      setWallet(wallet);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, [setWallet]);
 
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [])
+    }, [load])
   );
 
   const totalIn = transactions
@@ -134,6 +145,11 @@ export default function WalletHistoryScreen() {
         <Typography variant="display" color={kineticTokens.colors.primary}>
           {balance} CR
         </Typography>
+        <View style={styles.statsRow}>
+          <WalletSource label="Entreprise" value={employerBalance} />
+          <WalletSource label="Personnel" value={employeeBalance} />
+          <WalletSource label="Bonus" value={promotionalBalance} />
+        </View>
         <View style={styles.statsRow}>
           <View style={styles.stat}>
             <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
@@ -193,6 +209,19 @@ export default function WalletHistoryScreen() {
           renderItem={({ item }) => <TransactionRow item={item} />}
         />
       )}
+    </View>
+  );
+}
+
+function WalletSource({ label, value }: { label: string; value: number }) {
+  return (
+    <View style={styles.stat}>
+      <Typography variant="caption" color={kineticTokens.colors['on-surface-variant']}>
+        {label}
+      </Typography>
+      <Typography variant="label" color={kineticTokens.colors['on-surface']}>
+        {value} MAD
+      </Typography>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AuthShell } from '@/components/layout/AuthShell';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +12,8 @@ import '@/lib/api';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const invitationToken = searchParams.get('invitation') ?? '';
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -24,12 +26,11 @@ export default function RegisterPage() {
     setError('');
     setLoading(true);
     try {
-      await apiRegister({ email, password, firstName, lastName });
+      if (!invitationToken) throw new Error("Une invitation d'entreprise valide est requise.");
+      await apiRegister({ email, password, firstName, lastName, invitationToken });
       router.push('/onboarding/goals');
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erreur lors de l'inscription",
-      );
+      setError(err instanceof Error ? err.message : "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }
@@ -39,13 +40,20 @@ export default function RegisterPage() {
     <AuthShell>
       <Card padding="lg">
         <h1 className="text-center font-kt-display text-2xl font-bold text-white">
-          Inscription
+          Activer mon invitation
         </h1>
         <p className="mt-2 text-center font-kt-body text-sm text-kt-on-surface-variant">
-          Cree ton compte et commence a t&apos;entrainer
+          Accès réservé aux employés invités par leur entreprise
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          {!invitationToken && (
+            <div className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3">
+              <p className="font-kt-mono text-xs text-kt-error">
+                Ouvrez le lien d&apos;invitation envoyé par votre entreprise.
+              </p>
+            </div>
+          )}
           {error && (
             <div className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3">
               <p className="font-kt-mono text-xs text-kt-error">{error}</p>
@@ -56,14 +64,14 @@ export default function RegisterPage() {
             <Input
               label="Prenom"
               value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
+              onChange={e => setFirstName(e.target.value)}
               placeholder="Jean"
               required
             />
             <Input
               label="Nom"
               value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
+              onChange={e => setLastName(e.target.value)}
               placeholder="Dupont"
               required
             />
@@ -73,7 +81,7 @@ export default function RegisterPage() {
             label="Email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             placeholder="jean.dupont@email.com"
             required
             autoComplete="email"
@@ -82,15 +90,15 @@ export default function RegisterPage() {
             label="Mot de passe"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             placeholder="8 caracteres minimum"
             required
             minLength={8}
             autoComplete="new-password"
           />
 
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? 'Creation...' : "Creer mon compte"}
+          <Button type="submit" disabled={loading || !invitationToken} className="w-full">
+            {loading ? 'Creation...' : 'Creer mon compte'}
           </Button>
         </form>
 

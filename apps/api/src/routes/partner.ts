@@ -22,6 +22,8 @@ const createSlotSchema = z.object({
   endAt: z.string().datetime(),
   capacity: z.number().int().positive(),
   creditCost: z.number().int().positive(),
+  gymPayoutMad: z.number().int().positive().optional(),
+  cancellationWindowHours: z.number().int().min(0).max(168).default(24),
 });
 
 const updateSlotSchema = z.object({
@@ -30,6 +32,8 @@ const updateSlotSchema = z.object({
   endAt: z.string().datetime().optional(),
   capacity: z.number().int().positive().optional(),
   creditCost: z.number().int().positive().optional(),
+  gymPayoutMad: z.number().int().positive().nullable().optional(),
+  cancellationWindowHours: z.number().int().min(0).max(168).optional(),
   status: z.enum(['OPEN', 'FULL']).optional(),
 });
 

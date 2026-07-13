@@ -1,8 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { getAuthUser } from '../lib/auth.js';
-import { WalletError, CREDIT_PACKAGES } from '../services/wallet.js';
-import crypto from 'crypto';
+import { WalletError, CREDIT_PACKAGES, creditWallet } from '../services/wallet.js';
 
 const purchaseSchema = z.object({
   packageId: z.string().min(1),
@@ -61,22 +60,28 @@ export async function walletRoutes(app: FastifyInstance) {
       if (!pkg) {
         return reply.status(400).send({ error: 'Forfait inconnu.' });
       }
-      const totalCredits = pkg.credits + pkg.bonusCredits;
-      const wallet = await app.prisma.wallet.upsert({
-        where: { userId: authUser.sub },
-        create: { userId: authUser.sub, balance: totalCredits },
-        update: { balance: { increment: totalCredits } },
+      const wallet = await app.prisma.$transaction(async tx => {
+        let updated = await creditWallet(tx, {
+          userId: authUser.sub,
+          amount: pkg.credits,
+          source: 'EMPLOYEE',
+        });
+        if (pkg.bonusCredits > 0) {
+          updated = await creditWallet(tx, {
+            userId: authUser.sub,
+            amount: pkg.bonusCredits,
+            source: 'PROMOTIONAL',
+            type: 'BONUS',
+          });
+        }
+        return updated;
       });
-      await app.prisma.transaction.create({
-        data: {
-          walletId: wallet.id,
-          type: 'PURCHASE',
-          amount: totalCredits,
-          currency: pkg.currency.toUpperCase(),
-          cmiOrderId: crypto.randomUUID(),
-        },
+      return reply.send({
+        balance: wallet.balance,
+        employerBalance: wallet.employerBalance,
+        employeeBalance: wallet.employeeBalance,
+        promotionalBalance: wallet.promotionalBalance,
       });
-      return reply.send({ balance: wallet.balance });
     } catch (error) {
       if (error instanceof WalletError) {
         return reply.status(400).send({ error: error.message });

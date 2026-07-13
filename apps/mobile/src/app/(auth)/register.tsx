@@ -1,12 +1,20 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
-import { View, Text, StyleSheet, TextInput, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Button, kineticTokens } from '@pulsepass/ui';
 import { register } from '../../lib/auth';
 import { useAuthStore } from '../../stores/auth';
 import { api } from '../../lib/api';
-import { SocialLoginButtons } from '../../components/SocialLoginButtons';
 
 const BG = '#031427';
 const SURFACE = '#0b1c30';
@@ -20,7 +28,11 @@ const ERROR = '#ffb4ab';
 function PasswordRule({ met, label }: { met: boolean; label: string }) {
   return (
     <View style={[styles.rule, met && styles.ruleMet]}>
-      <MaterialIcons name={met ? 'check' : 'remove'} size={10} color={met ? ON_PRIMARY : ON_VARIANT} />
+      <MaterialIcons
+        name={met ? 'check' : 'remove'}
+        size={10}
+        color={met ? ON_PRIMARY : ON_VARIANT}
+      />
       <Text style={[styles.ruleText, met && styles.ruleTextMet]}>{label}</Text>
     </View>
   );
@@ -28,6 +40,7 @@ function PasswordRule({ met, label }: { met: boolean; label: string }) {
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { invitation } = useLocalSearchParams<{ invitation?: string }>();
   const { loginSuccess } = useAuthStore();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -52,9 +65,17 @@ export default function RegisterScreen() {
     return null;
   }
 
-  async function finishAuth(tokens: { accessToken: string; refreshToken: string; expiresIn: number }) {
+  async function finishAuth(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
     const user = (await api.get('/users/me')) as {
-      id: string; email: string; firstName: string | null; lastName: string | null; role: string;
+      id: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      role: string;
     };
     loginSuccess(tokens, user);
   }
@@ -62,10 +83,23 @@ export default function RegisterScreen() {
   async function handleRegister() {
     setError(null);
     const passwordError = validatePassword(password);
-    if (passwordError) { setError(passwordError); return; }
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
     setIsLoading(true);
     try {
-      const tokens = await register({ email, password, firstName, lastName });
+      if (!invitation) {
+        setError("Ouvrez le lien d'invitation envoyé par votre entreprise.");
+        return;
+      }
+      const tokens = await register({
+        email,
+        password,
+        firstName,
+        lastName,
+        invitationToken: invitation,
+      });
       await finishAuth(tokens);
       router.replace('/verify-email');
     } catch {
@@ -75,35 +109,37 @@ export default function RegisterScreen() {
     }
   }
 
-  async function handleSocialSuccess(tokens: { accessToken: string; refreshToken: string; expiresIn: number }) {
-    setError(null);
-    setIsLoading(true);
-    try {
-      await finishAuth(tokens);
-      router.replace('/(tabs)');
-    } catch {
-      setError('Impossible de finaliser la connexion sociale.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {/* Brand */}
         <View style={styles.brand}>
           <View style={styles.logoMark}>
             <MaterialIcons name="bolt" size={32} color={ON_PRIMARY} />
           </View>
           <Text style={styles.logoText}>PULSEPASS</Text>
-          <Text style={styles.tagline}>Commence ton aventure.</Text>
+          <Text style={styles.tagline}>Votre avantage fitness entreprise.</Text>
         </View>
 
         {/* Form card */}
         <View style={styles.card}>
-          <Text style={styles.formTitle}>Créer un compte</Text>
+          <Text style={styles.formTitle}>Activer mon invitation</Text>
+
+          {!invitation && (
+            <View style={styles.errorBanner}>
+              <MaterialIcons name="business" size={15} color={ERROR} />
+              <Text style={styles.errorText}>
+                L'inscription est réservée aux employés invités par leur entreprise.
+              </Text>
+            </View>
+          )}
 
           {/* Prénom */}
           <View style={styles.fieldGroup}>
@@ -188,7 +224,11 @@ export default function RegisterScreen() {
                 accessibilityLabel={showPassword ? 'Masquer' : 'Afficher'}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <MaterialIcons name={showPassword ? 'visibility-off' : 'visibility'} size={18} color={ON_VARIANT} />
+                <MaterialIcons
+                  name={showPassword ? 'visibility-off' : 'visibility'}
+                  size={18}
+                  color={ON_VARIANT}
+                />
               </TouchableOpacity>
             </View>
             {password.length > 0 && (
@@ -211,12 +251,10 @@ export default function RegisterScreen() {
             title="S'inscrire"
             onPress={handleRegister}
             loading={isLoading}
-            disabled={!email || !password || !firstName}
+            disabled={!invitation || !email || !password || !firstName}
             style={styles.submitBtn}
           />
         </View>
-
-        <SocialLoginButtons onSuccess={handleSocialSuccess} onError={setError} />
 
         <View style={styles.loginRow}>
           <Text style={styles.loginPrompt}>Déjà un compte ?</Text>

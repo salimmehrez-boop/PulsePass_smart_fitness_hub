@@ -13,6 +13,32 @@ enum Role {
   ADMIN
 }
 
+enum OrganizationStatus {
+  PILOT
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum OrganizationMemberRole {
+  EMPLOYEE
+  ADMIN
+}
+
+enum EligibilityStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
 enum FitnessGoal {
   WEIGHT_LOSS
   MUSCLE_GAIN
@@ -134,6 +160,30 @@ enum TransactionType {
   BONUS
 }
 
+enum FundingSource {
+  EMPLOYER
+  EMPLOYEE
+  PROMOTIONAL
+}
+
+enum PayableStatus {
+  PENDING
+  ELIGIBLE
+  IN_BATCH
+  PAID
+  FAILED
+  DISPUTED
+  CANCELLED
+}
+
+enum SettlementBatchStatus {
+  DRAFT
+  APPROVED
+  PROCESSING
+  PAID
+  FAILED
+}
+
 enum PayoutStatus {
   PENDING
   PROCESSED
@@ -215,100 +265,171 @@ enum MatchStatus {
 }
 
 enum EquipmentType {
-  CARDIO         // Tapis, vélos, elliptiques
-  FREE_WEIGHTS   // Poids libres — haltères, barres, kettlebells
-  MACHINES       // Machines guidées de musculation
-  CROSSFIT       // Rack, rameurs, anneaux, corde
-  BOXING         // Ring, sacs de frappe
-  MAT_AREA       // Tatami, espace sol, étirements
-  CYCLING        // Vélos spinning / cycling indoor
-  PILATES        // Reformers Pilates
-  CLIMBING       // Mur d'escalade
-  SWIMMING_LANE  // Couloirs de natation
+  CARDIO // Tapis, vélos, elliptiques
+  FREE_WEIGHTS // Poids libres — haltères, barres, kettlebells
+  MACHINES // Machines guidées de musculation
+  CROSSFIT // Rack, rameurs, anneaux, corde
+  BOXING // Ring, sacs de frappe
+  MAT_AREA // Tatami, espace sol, étirements
+  CYCLING // Vélos spinning / cycling indoor
+  PILATES // Reformers Pilates
+  CLIMBING // Mur d'escalade
+  SWIMMING_LANE // Couloirs de natation
 }
 
 enum AmenityType {
   SAUNA
-  HAMMAM         // Bain maure / hammam
+  HAMMAM // Bain maure / hammam
   JACUZZI
   SPA
-  POOL           // Piscine de loisir / détente
-  SHOWERS        // Douches et vestiaires
-  LOCKERS        // Casiers sécurisés
+  POOL // Piscine de loisir / détente
+  SHOWERS // Douches et vestiaires
+  LOCKERS // Casiers sécurisés
   PARKING
   WIFI
-  BAR            // Bar à jus / snack / nutrition
+  BAR // Bar à jus / snack / nutrition
   RESTAURANT
-  SHOP           // Boutique sportive
-  CHILDCARE      // Garderie enfants
-  TOWEL_SERVICE  // Location / prêt de serviettes
-  PHYSIO         // Kinésithérapeute sur place
+  SHOP // Boutique sportive
+  CHILDCARE // Garderie enfants
+  TOWEL_SERVICE // Location / prêt de serviettes
+  PHYSIO // Kinésithérapeute sur place
 }
 
 model User {
-  id            String    @id @default(uuid())
-  email         String    @unique
-  password      String?
-  provider      AuthProvider @default(EMAIL)
-  providerId    String?
-  firstName     String?
-  lastName      String?
-  phone         String?
-  avatarUrl     String?
-  dateOfBirth   DateTime?
-  gender        String?
-  preferredLanguage String @default("fr")
-  role          Role      @default(USER)
-  isActive      Boolean   @default(true)
-  emailVerified DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                String       @id @default(uuid())
+  email             String       @unique
+  password          String?
+  provider          AuthProvider @default(EMAIL)
+  providerId        String?
+  firstName         String?
+  lastName          String?
+  phone             String?
+  avatarUrl         String?
+  dateOfBirth       DateTime?
+  gender            String?
+  preferredLanguage String       @default("fr")
+  role              Role         @default(USER)
+  isActive          Boolean      @default(true)
+  emailVerified     DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 
-  fitnessProfile FitnessProfile?
-  wallet         Wallet?
-  devices        Device[]
-  refreshTokens  RefreshToken[]
-  emailVerificationToken EmailVerificationToken?
-  passwordResetToken PasswordResetToken?
-  bookings       Booking[]
-  userBadges     UserBadge[]
-  sentMessages     Message[] @relation("SentMessages")
-  receivedMessages Message[] @relation("ReceivedMessages")
-  ownedFacilities  Facility[]
-  wearableConnections WearableConnection[]
-  wearableDataPoints WearableDataPoint[]
-  blocksGiven     UserBlock[]   @relation("BlockerRelation")
-  blocksReceived  UserBlock[]   @relation("BlockedRelation")
-  reportsGiven    UserReport[]  @relation("ReporterRelation")
-  reportsReceived UserReport[]  @relation("ReportedRelation")
-  brandMemberships BrandMember[]
-  organizedEvents  Event[]
-  eventRegistrations EventRegistration[]
-  eventWallPosts   EventWallPost[]
-  eventWallReplies EventWallReply[]
-  carpoolOffers    CarpoolOffer[]
-  createdTournaments Tournament[]      @relation("TournamentCreator")
-  tournamentParticipations TournamentParticipant[]
-  trainingPackSubscriptions TrainingPackSubscription[]
-  sentConnections      BuddyConnection[] @relation("SentConnections")
-  receivedConnections  BuddyConnection[] @relation("ReceivedConnections")
-  organizedActivities  CasualActivity[]  @relation("OrganizedActivities")
-  activityParticipations CasualActivityParticipant[]
+  fitnessProfile                 FitnessProfile?
+  wallet                         Wallet?
+  devices                        Device[]
+  refreshTokens                  RefreshToken[]
+  emailVerificationToken         EmailVerificationToken?
+  passwordResetToken             PasswordResetToken?
+  bookings                       Booking[]
+  userBadges                     UserBadge[]
+  sentMessages                   Message[]                   @relation("SentMessages")
+  receivedMessages               Message[]                   @relation("ReceivedMessages")
+  ownedFacilities                Facility[]
+  wearableConnections            WearableConnection[]
+  wearableDataPoints             WearableDataPoint[]
+  blocksGiven                    UserBlock[]                 @relation("BlockerRelation")
+  blocksReceived                 UserBlock[]                 @relation("BlockedRelation")
+  reportsGiven                   UserReport[]                @relation("ReporterRelation")
+  reportsReceived                UserReport[]                @relation("ReportedRelation")
+  brandMemberships               BrandMember[]
+  organizedEvents                Event[]
+  eventRegistrations             EventRegistration[]
+  eventWallPosts                 EventWallPost[]
+  eventWallReplies               EventWallReply[]
+  carpoolOffers                  CarpoolOffer[]
+  createdTournaments             Tournament[]                @relation("TournamentCreator")
+  tournamentParticipations       TournamentParticipant[]
+  trainingPackSubscriptions      TrainingPackSubscription[]
+  sentConnections                BuddyConnection[]           @relation("SentConnections")
+  receivedConnections            BuddyConnection[]           @relation("ReceivedConnections")
+  organizedActivities            CasualActivity[]            @relation("OrganizedActivities")
+  activityParticipations         CasualActivityParticipant[]
+  organizationMemberships        OrganizationMember[]
+  organizationInvitationsCreated OrganizationInvitation[]    @relation("InvitationCreator")
+  gymPayables                    GymPayable[]                @relation("GymPayablePartner")
 
   @@index([email])
   @@index([role])
   @@map("users")
 }
 
+model Organization {
+  id                   String             @id @default(uuid())
+  name                 String
+  slug                 String             @unique
+  status               OrganizationStatus @default(PILOT)
+  logoUrl              String?
+  primaryColor         String?
+  allowedEmailDomains  String[]
+  employerContribution Int                @default(250)
+  employeeContribution Int                @default(150)
+  monthlyWalletCap     Int                @default(400)
+  setupFeeMad          Int                @default(25000)
+  minimumMonthlyFeeMad Int                @default(8000)
+  activeEmployeeFeeMad Int                @default(35)
+  subscriptionStartsAt DateTime?
+  subscriptionEndsAt   DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  members      OrganizationMember[]
+  invitations  OrganizationInvitation[]
+  bookings     Booking[]
+  transactions Transaction[]
+
+  @@index([status])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String                 @id @default(uuid())
+  organizationId String
+  userId         String
+  role           OrganizationMemberRole @default(EMPLOYEE)
+  status         EligibilityStatus      @default(ACTIVE)
+  eligibleFrom   DateTime               @default(now())
+  eligibleUntil  DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, status])
+  @@map("organization_members")
+}
+
+model OrganizationInvitation {
+  id             String                 @id @default(uuid())
+  organizationId String
+  email          String
+  tokenHash      String                 @unique
+  role           OrganizationMemberRole @default(EMPLOYEE)
+  status         InvitationStatus       @default(PENDING)
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdById    String
+  createdAt      DateTime               @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([email, status])
+  @@map("organization_invitations")
+}
+
 model RefreshToken {
-  id        String    @id @default(uuid())
-  userId    String
-  tokenHash String    @unique
-  expiresAt DateTime
-  revokedAt DateTime?
+  id              String    @id @default(uuid())
+  userId          String
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  revokedAt       DateTime?
   replacedByToken String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -331,12 +452,12 @@ model EmailVerificationToken {
 }
 
 model PasswordResetToken {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  tokenHash String   @unique
+  id        String    @id @default(uuid())
+  userId    String    @unique
+  tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -345,13 +466,13 @@ model PasswordResetToken {
 }
 
 model FitnessProfile {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  goals     FitnessGoal[]
+  id         String         @id @default(uuid())
+  userId     String         @unique
+  goals      FitnessGoal[]
   activities ActivityType[]
-  level     FitnessLevel @default(BEGINNER)
-  frequency Frequency @default(WEEKLY)
-  injuries  String[]
+  level      FitnessLevel   @default(BEGINNER)
+  frequency  Frequency      @default(WEEKLY)
+  injuries   String[]
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -359,14 +480,14 @@ model FitnessProfile {
 }
 
 model Device {
-  id        String   @id @default(uuid())
-  userId    String
-  pushToken String?
-  platform  String
-  userAgent String?
-  ipAddress String?
+  id           String   @id @default(uuid())
+  userId       String
+  pushToken    String?
+  platform     String
+  userAgent    String?
+  ipAddress    String?
   lastActiveAt DateTime @default(now())
-  createdAt DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -375,9 +496,12 @@ model Device {
 }
 
 model Wallet {
-  id      String @id @default(uuid())
-  userId  String @unique
-  balance Int    @default(0)
+  id                 String @id @default(uuid())
+  userId             String @unique
+  balance            Int    @default(0)
+  employerBalance    Int    @default(0)
+  employeeBalance    Int    @default(0)
+  promotionalBalance Int    @default(0)
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
@@ -386,19 +510,24 @@ model Wallet {
 }
 
 model Transaction {
-  id                    String          @id @default(uuid())
-  walletId              String
-  type                  TransactionType
-  amount                Int
-  currency              String          @default("EUR")
-  cmiOrderId            String?
-  bookingId             String?
-  createdAt             DateTime        @default(now())
+  id             String          @id @default(uuid())
+  walletId       String
+  type           TransactionType
+  amount         Int
+  currency       String          @default("EUR")
+  cmiOrderId     String?
+  bookingId      String?
+  organizationId String?
+  fundingSource  FundingSource?
+  createdAt      DateTime        @default(now())
 
-  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  wallet       Wallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   @@index([walletId])
   @@index([cmiOrderId])
+  @@index([bookingId])
+  @@index([organizationId])
   @@map("transactions")
 }
 
@@ -411,8 +540,8 @@ model Brand {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  facilities  Facility[]
-  members     BrandMember[]
+  facilities Facility[]
+  members    BrandMember[]
 
   @@map("brands")
 }
@@ -434,8 +563,8 @@ model BrandMember {
 }
 
 model Facility {
-  id          String   @id @default(uuid())
-  partnerId   String
+  id               String          @id @default(uuid())
+  partnerId        String
   brandId          String?
   name             String
   description      String?
@@ -446,14 +575,15 @@ model Facility {
   equipment        EquipmentType[]
   amenities        AmenityType[]
   superficie       Int?
-  openingHours     Json    @default("{}")
-  geofencingRadius Int     @default(30)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  openingHours     Json            @default("{}")
+  geofencingRadius Int             @default(30)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
-  partner User      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-  brand   Brand?    @relation(fields: [brandId], references: [id], onDelete: SetNull)
-  slots   TimeSlot[]
+  partner     User         @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  brand       Brand?       @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  slots       TimeSlot[]
+  gymPayables GymPayable[]
 
   @@index([partnerId])
   @@index([brandId])
@@ -461,17 +591,20 @@ model Facility {
 }
 
 model TimeSlot {
-  id              String         @id @default(uuid())
-  facilityId      String
-  activityType    ActivityType
-  startAt         DateTime
-  endAt           DateTime
-  capacity        Int
-  currentBookings Int            @default(0)
-  creditCost      Int
-  status          TimeSlotStatus @default(OPEN)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                      String         @id @default(uuid())
+  facilityId              String
+  activityType            ActivityType
+  startAt                 DateTime
+  endAt                   DateTime
+  capacity                Int
+  currentBookings         Int            @default(0)
+  creditCost              Int
+  gymPayoutMad            Int?
+  commissionRateBps       Int            @default(0)
+  cancellationWindowHours Int            @default(24)
+  status                  TimeSlotStatus @default(OPEN)
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
 
   facility Facility  @relation(fields: [facilityId], references: [id], onDelete: Cascade)
   bookings Booking[]
@@ -482,33 +615,93 @@ model TimeSlot {
 }
 
 model Booking {
-  id             String        @id @default(uuid())
-  userId         String
-  slotId         String
-  status         BookingStatus @default(CONFIRMED)
-  creditsDeducted Int
-  qrToken        String?
-  checkedInAt    DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                         String        @id @default(uuid())
+  userId                     String
+  slotId                     String
+  status                     BookingStatus @default(CONFIRMED)
+  creditsDeducted            Int
+  organizationId             String?
+  cancellationDeadline       DateTime?
+  gymPayoutMad               Int           @default(0)
+  commissionRateBps          Int           @default(0)
+  commissionMad              Int           @default(0)
+  netGymPayableMad           Int           @default(0)
+  employerCreditsDeducted    Int           @default(0)
+  employeeCreditsDeducted    Int           @default(0)
+  promotionalCreditsDeducted Int           @default(0)
+  noShowMarkedAt             DateTime?
+  qrToken                    String?
+  checkedInAt                DateTime?
+  createdAt                  DateTime      @default(now())
+  updatedAt                  DateTime      @updatedAt
 
-  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  slot TimeSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot         TimeSlot      @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  payable      GymPayable?
 
   @@index([userId])
   @@index([slotId])
   @@index([userId, status])
+  @@index([organizationId])
   @@map("bookings")
 }
 
+model GymPayable {
+  id             String        @id @default(uuid())
+  bookingId      String        @unique
+  partnerId      String
+  facilityId     String
+  grossAmountMad Int
+  commissionMad  Int
+  netAmountMad   Int
+  status         PayableStatus @default(PENDING)
+  eligibleAt     DateTime
+  batchId        String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  booking  Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  partner  User             @relation("GymPayablePartner", fields: [partnerId], references: [id], onDelete: Restrict)
+  facility Facility         @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  batch    SettlementBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([partnerId, status])
+  @@index([facilityId])
+  @@index([status, eligibleAt])
+  @@index([batchId])
+  @@map("gym_payables")
+}
+
+model SettlementBatch {
+  id                  String                @id @default(uuid())
+  periodStart         DateTime
+  periodEnd           DateTime
+  status              SettlementBatchStatus @default(DRAFT)
+  grossAmountMad      Int                   @default(0)
+  commissionAmountMad Int                   @default(0)
+  netAmountMad        Int                   @default(0)
+  externalReference   String?
+  paidAt              DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  payables GymPayable[]
+
+  @@index([status, createdAt])
+  @@index([periodStart, periodEnd])
+  @@map("settlement_batches")
+}
+
 model Badge {
-  id          String   @id @default(uuid())
-  name        String
-  description String
-  iconUrl     String?
-  criteria    Json
-  creditReward Int     @default(0)
-  createdAt   DateTime @default(now())
+  id           String   @id @default(uuid())
+  name         String
+  description  String
+  iconUrl      String?
+  criteria     Json
+  creditReward Int      @default(0)
+  createdAt    DateTime @default(now())
 
   userBadges UserBadge[]
 
@@ -516,12 +709,12 @@ model Badge {
 }
 
 model UserBadge {
-  id            String   @id @default(uuid())
-  userId        String
-  badgeId       String
-  earnedAt      DateTime @default(now())
-  sharedCount   Int      @default(0)
-  creditsAwarded Int     @default(0)
+  id             String   @id @default(uuid())
+  userId         String
+  badgeId        String
+  earnedAt       DateTime @default(now())
+  sharedCount    Int      @default(0)
+  creditsAwarded Int      @default(0)
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
@@ -545,14 +738,14 @@ model BuddySession {
 }
 
 model Message {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   senderId       String
   receiverId     String
   conversationId String
   content        String
-  type           String   @default("TEXT")
+  type           String    @default("TEXT")
   readAt         DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
   sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
@@ -583,15 +776,15 @@ model WearableConnection {
 }
 
 model WearableDataPoint {
-  id        String          @id @default(uuid())
+  id        String           @id @default(uuid())
   userId    String
   provider  WearableProvider
   date      String
   metric    WearableMetric
   value     Float
   source    String?
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -656,10 +849,10 @@ model Event {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  organizer     User                @relation(fields: [organizerId], references: [id])
-  registrations EventRegistration[]
-  wallPosts     EventWallPost[]
-  carpoolOffers CarpoolOffer[]
+  organizer                 User                       @relation(fields: [organizerId], references: [id])
+  registrations             EventRegistration[]
+  wallPosts                 EventWallPost[]
+  carpoolOffers             CarpoolOffer[]
   trainingPackSubscriptions TrainingPackSubscription[]
 
   @@index([startAt])
@@ -670,19 +863,19 @@ model Event {
 }
 
 model EventRegistration {
-  id              String             @id @default(uuid())
-  eventId         String
-  userId          String
-  status          RegistrationStatus @default(PENDING_PAYMENT)
-  formAnswers     Json               @default("{}")
-  medicalDocUrl   String?
-  bibNumber       String?            @unique
-  waveGroup       String?
-  cmiOrderId String?
-  walletPassId    String?
-  checkedInAt     DateTime?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  id            String             @id @default(uuid())
+  eventId       String
+  userId        String
+  status        RegistrationStatus @default(PENDING_PAYMENT)
+  formAnswers   Json               @default("{}")
+  medicalDocUrl String?
+  bibNumber     String?            @unique
+  waveGroup     String?
+  cmiOrderId    String?
+  walletPassId  String?
+  checkedInAt   DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id])
@@ -704,8 +897,8 @@ model EventWallPost {
   archivedAt DateTime?
   createdAt  DateTime  @default(now())
 
-  event   Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  author  User            @relation(fields: [authorId], references: [id])
+  event   Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author  User             @relation(fields: [authorId], references: [id])
   replies EventWallReply[]
 
   @@index([eventId])
@@ -728,16 +921,16 @@ model EventWallReply {
 }
 
 model CarpoolOffer {
-  id               String   @id @default(uuid())
-  eventId          String
-  driverId         String
-  departureCity    String
-  departureAt      DateTime
+  id                 String   @id @default(uuid())
+  eventId            String
+  driverId           String
+  departureCity      String
+  departureAt        DateTime
   departureLatitude  Float?
   departureLongitude Float?
-  seats            Int
-  acceptsBike      Boolean  @default(false)
-  createdAt        DateTime @default(now())
+  seats              Int
+  acceptsBike        Boolean  @default(false)
+  createdAt          DateTime @default(now())
 
   event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   driver User  @relation(fields: [driverId], references: [id])
@@ -765,7 +958,7 @@ model Tournament {
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
-  creator      User                  @relation("TournamentCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  creator      User                    @relation("TournamentCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   participants TournamentParticipant[]
   matches      TournamentMatch[]
 
@@ -777,18 +970,18 @@ model Tournament {
 }
 
 model TournamentParticipant {
-  id           String                    @id @default(uuid())
+  id           String                      @id @default(uuid())
   tournamentId String
   userId       String
   seed         Int?
   status       TournamentParticipantStatus @default(ACTIVE)
-  createdAt    DateTime                  @default(now())
+  createdAt    DateTime                    @default(now())
 
-  tournament   Tournament       @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  homeMatches  TournamentMatch[] @relation("HomeParticipant")
-  awayMatches  TournamentMatch[] @relation("AwayParticipant")
-  scores       TournamentScore[]
+  tournament  Tournament        @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homeMatches TournamentMatch[] @relation("HomeParticipant")
+  awayMatches TournamentMatch[] @relation("AwayParticipant")
+  scores      TournamentScore[]
 
   @@unique([tournamentId, userId])
   @@index([tournamentId])
@@ -797,26 +990,26 @@ model TournamentParticipant {
 }
 
 model TournamentMatch {
-  id                 String      @id @default(uuid())
-  tournamentId       String
-  round              Int
-  position           Int
-  homeParticipantId  String?
-  awayParticipantId  String?
-  homeScore          Int?
-  awayScore          Int?
-  status             MatchStatus @default(SCHEDULED)
-  scheduledAt        DateTime?
-  disputedReason     String?
-  validatedByHome    Boolean     @default(false)
-  validatedByAway    Boolean     @default(false)
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  id                String      @id @default(uuid())
+  tournamentId      String
+  round             Int
+  position          Int
+  homeParticipantId String?
+  awayParticipantId String?
+  homeScore         Int?
+  awayScore         Int?
+  status            MatchStatus @default(SCHEDULED)
+  scheduledAt       DateTime?
+  disputedReason    String?
+  validatedByHome   Boolean     @default(false)
+  validatedByAway   Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
-  tournament     Tournament       @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  tournament      Tournament             @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
   homeParticipant TournamentParticipant? @relation("HomeParticipant", fields: [homeParticipantId], references: [id], onDelete: SetNull)
   awayParticipant TournamentParticipant? @relation("AwayParticipant", fields: [awayParticipantId], references: [id], onDelete: SetNull)
-  scores         TournamentScore[]
+  scores          TournamentScore[]
 
   @@index([tournamentId])
   @@index([round])
@@ -832,7 +1025,7 @@ model TournamentScore {
   awayScore     Int
   createdAt     DateTime @default(now())
 
-  match       TournamentMatch      @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  match       TournamentMatch       @relation(fields: [matchId], references: [id], onDelete: Cascade)
   participant TournamentParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
 
   @@index([matchId])
@@ -860,8 +1053,8 @@ model TrainingPackSubscription {
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 
-  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  event    Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event    Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
   sessions TrainingPackSession[]
 
   @@unique([userId, eventId])
@@ -924,7 +1117,7 @@ model CasualActivity {
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
-  organizer    User                       @relation("OrganizedActivities", fields: [organizerId], references: [id], onDelete: Cascade)
+  organizer    User                        @relation("OrganizedActivities", fields: [organizerId], references: [id], onDelete: Cascade)
   participants CasualActivityParticipant[]
 
   @@index([organizerId])

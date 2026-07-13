@@ -116,13 +116,34 @@ describe('Booking routes', () => {
       headers: { authorization: `Bearer ${accessToken}` },
     });
 
-    expect(walletResponse.json()).toEqual({ balance: 25 });
+    expect(walletResponse.json()).toEqual({
+      balance: 100,
+      employerBalance: 0,
+      employeeBalance: 100,
+      promotionalBalance: 0,
+    });
 
     const updatedSlot = await app.prisma.timeSlot.findUnique({
       where: { id: slot.id },
     });
 
     expect(updatedSlot?.currentBookings).toBe(1);
+
+    const storedBooking = await app.prisma.booking.findUnique({
+      where: { id: booking.id },
+      include: { payable: true },
+    });
+    expect(storedBooking?.promotionalCreditsDeducted).toBe(5);
+    expect(storedBooking?.employeeCreditsDeducted).toBe(0);
+    expect(storedBooking?.cancellationDeadline).toBeTruthy();
+    expect(storedBooking?.payable?.grossAmountMad).toBe(5);
+    expect(storedBooking?.payable?.status).toBe('PENDING');
+
+    const bookingDebits = await app.prisma.transaction.findMany({
+      where: { bookingId: booking.id, type: 'DEBIT' },
+    });
+    expect(bookingDebits).toHaveLength(1);
+    expect(bookingDebits[0]?.fundingSource).toBe('PROMOTIONAL');
   });
 
   it('lists user bookings', async () => {

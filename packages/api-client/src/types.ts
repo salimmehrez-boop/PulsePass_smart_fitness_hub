@@ -1,9 +1,4 @@
-export type FitnessGoal =
-  | 'WEIGHT_LOSS'
-  | 'MUSCLE_GAIN'
-  | 'ENDURANCE'
-  | 'FLEXIBILITY'
-  | 'WELLNESS';
+export type FitnessGoal = 'WEIGHT_LOSS' | 'MUSCLE_GAIN' | 'ENDURANCE' | 'FLEXIBILITY' | 'WELLNESS';
 
 export type ActivityType =
   | 'YOGA'
@@ -29,6 +24,7 @@ export interface RegisterInput {
   password: string;
   firstName?: string;
   lastName?: string;
+  invitationToken: string;
 }
 
 export interface LoginInput {
@@ -72,6 +68,9 @@ export type FitnessProfileInput = Partial<FitnessProfile>;
 
 export interface Wallet {
   balance: number;
+  employerBalance: number;
+  employeeBalance: number;
+  promotionalBalance: number;
 }
 
 export interface Transaction {
@@ -79,6 +78,8 @@ export interface Transaction {
   type: string;
   amount: number;
   currency: string;
+  fundingSource: 'EMPLOYER' | 'EMPLOYEE' | 'PROMOTIONAL' | null;
+  bookingId: string | null;
   createdAt: string;
 }
 
@@ -93,6 +94,58 @@ export interface CreditPackage {
 export interface PurchaseIntent {
   paymentUrl: string;
   packageId: string;
+}
+
+// ─── Corporate administration ───────────────────────────────────────────
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  status: 'PILOT' | 'ACTIVE' | 'SUSPENDED' | 'TERMINATED';
+  employerContribution: number;
+  employeeContribution: number;
+  monthlyWalletCap: number;
+  setupFeeMad: number;
+  minimumMonthlyFeeMad: number;
+  activeEmployeeFeeMad: number;
+  _count?: { members: number; bookings: number };
+}
+
+export interface OrganizationMember {
+  id: string;
+  role: 'EMPLOYEE' | 'ADMIN';
+  status: 'INVITED' | 'ACTIVE' | 'SUSPENDED' | 'TERMINATED';
+  user: {
+    id: string;
+    email: string;
+    firstName: string | null;
+    lastName: string | null;
+  };
+}
+
+export interface GymPayable {
+  id: string;
+  status: 'PENDING' | 'ELIGIBLE' | 'IN_BATCH' | 'PAID' | 'FAILED' | 'DISPUTED' | 'CANCELLED';
+  grossAmountMad: number;
+  commissionMad: number;
+  netAmountMad: number;
+  facility: { id: string; name: string };
+  partner: { id: string; email: string; firstName: string | null; lastName: string | null };
+}
+
+export interface SettlementBatch {
+  id: string;
+  periodStart: string;
+  periodEnd: string;
+  status: 'DRAFT' | 'APPROVED' | 'PROCESSING' | 'PAID' | 'FAILED';
+  grossAmountMad: number;
+  commissionAmountMad: number;
+  netAmountMad: number;
+  externalReference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  payables: GymPayable[];
 }
 
 // ─── Facility ────────────────────────────────────────────────────────────

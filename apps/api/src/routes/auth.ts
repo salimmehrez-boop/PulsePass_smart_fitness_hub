@@ -7,6 +7,7 @@ const registerSchema = z.object({
   password: z.string().min(8).regex(/[A-Z]/).regex(/[0-9]/),
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
+  invitationToken: z.string().min(32).optional(),
 });
 
 const loginSchema = z.object({
@@ -49,7 +50,8 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(201).send(tokens);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Registration failed';
-      return reply.status(409).send({ error: message });
+      const status = message.includes('invitation') || message.includes('entreprise') ? 403 : 409;
+      return reply.status(status).send({ error: message });
     }
   });
 

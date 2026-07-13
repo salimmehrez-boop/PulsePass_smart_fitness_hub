@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { View, Text, StyleSheet, TextInput, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Button, kineticTokens } from '@pulsepass/ui';
 import { login } from '../../lib/auth';
@@ -28,9 +37,17 @@ export default function LoginScreen() {
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
 
-  async function finishAuth(tokens: { accessToken: string; refreshToken: string; expiresIn: number }) {
+  async function finishAuth(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
     const user = (await api.get('/users/me')) as {
-      id: string; email: string; firstName: string | null; lastName: string | null; role: string;
+      id: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      role: string;
     };
     loginSuccess(tokens, user);
     router.replace('/(tabs)');
@@ -49,7 +66,11 @@ export default function LoginScreen() {
     }
   }
 
-  async function handleSocialSuccess(tokens: { accessToken: string; refreshToken: string; expiresIn: number }) {
+  async function handleSocialSuccess(tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }) {
     setError(null);
     setIsLoading(true);
     try {
@@ -126,10 +147,16 @@ export default function LoginScreen() {
               <TouchableOpacity
                 onPress={() => setShowPassword(v => !v)}
                 accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                accessibilityLabel={
+                  showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                }
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <MaterialIcons name={showPassword ? 'visibility-off' : 'visibility'} size={18} color={ON_VARIANT} />
+                <MaterialIcons
+                  name={showPassword ? 'visibility-off' : 'visibility'}
+                  size={18}
+                  color={ON_VARIANT}
+                />
               </TouchableOpacity>
             </View>
           </View>
@@ -162,12 +189,11 @@ export default function LoginScreen() {
         {/* Social */}
         <SocialLoginButtons onSuccess={handleSocialSuccess} onError={setError} />
 
-        {/* Register */}
+        {/* Corporate access */}
         <View style={styles.registerRow}>
-          <Text style={styles.registerPrompt}>Pas encore de compte ?</Text>
-          <TouchableOpacity onPress={() => router.push('/register')} accessibilityRole="link">
-            <Text style={styles.registerLink}>S'inscrire</Text>
-          </TouchableOpacity>
+          <Text style={styles.registerPrompt}>
+            Nouveau sur PulsePass ? Utilisez le lien d'invitation envoyé par votre entreprise.
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

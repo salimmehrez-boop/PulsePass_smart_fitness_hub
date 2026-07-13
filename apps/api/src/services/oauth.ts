@@ -95,16 +95,21 @@ export async function handleOAuth(
   }
 
   if (!user) {
-    user = await prisma.user.create({
-      data: {
-        email: normalizedEmail,
-        provider: input.provider,
-        providerId: userInfo.providerId,
-        firstName: userInfo.firstName,
-        lastName: userInfo.lastName,
-        emailVerified: new Date(),
+    throw new Error("Compte introuvable. Utilisez d'abord votre invitation d'entreprise.");
+  }
+
+  if (user.role === 'USER') {
+    const now = new Date();
+    const membership = await prisma.organizationMember.findFirst({
+      where: {
+        userId: user.id,
+        status: 'ACTIVE',
+        eligibleFrom: { lte: now },
+        OR: [{ eligibleUntil: null }, { eligibleUntil: { gt: now } }],
+        organization: { status: { in: ['PILOT', 'ACTIVE'] } },
       },
     });
+    if (!membership) throw new Error("Aucune éligibilité d'entreprise active.");
   }
 
   const accessToken = await app.jwt.sign(

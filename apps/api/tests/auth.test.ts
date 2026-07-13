@@ -485,7 +485,12 @@ describe('Auth routes', () => {
     });
 
     expect(walletResponse.statusCode).toBe(200);
-    expect(walletResponse.json()).toEqual({ balance: 0 });
+    expect(walletResponse.json()).toEqual({
+      balance: 0,
+      employerBalance: 0,
+      employeeBalance: 0,
+      promotionalBalance: 0,
+    });
 
     const packagesResponse = await app.inject({
       method: 'GET',

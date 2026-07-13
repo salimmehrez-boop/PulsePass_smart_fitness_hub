@@ -13,6 +13,7 @@ import {
   Users,
   Building2,
   ShieldAlert,
+  Landmark,
   LogOut,
   ArrowLeft,
 } from 'lucide-react';
@@ -30,6 +31,8 @@ const partnerNav: NavItem[] = [
 ];
 
 const adminNav: NavItem[] = [
+  { href: '/admin/organizations', label: 'Entreprises', icon: Building2 },
+  { href: '/admin/settlements', label: 'Règlements', icon: Landmark },
   { href: '/admin/users', label: 'Utilisateurs', icon: Users },
   { href: '/admin/facilities', label: 'Salles', icon: Building2 },
   { href: '/admin/moderation', label: 'Moderation', icon: ShieldAlert },
@@ -70,8 +73,6 @@ export function ShellPartner({ children }: { children: React.ReactNode }) {
     await logout();
     router.push('/login');
   }
-
-  const isAdmin = pathname.startsWith('/admin');
 
   return (
     <div className="flex min-h-screen">

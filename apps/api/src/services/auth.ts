@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from '../lib/passwords.js';
 import { generateRefreshToken, hashToken } from '../lib/tokens.js';
 import { addDays } from '../lib/dates.js';
 import type { EmailVerificationService } from './emailVerification.js';
+import { getPendingInvitation } from './organization.js';
 
 export interface AuthTokens {
   accessToken: string;
@@ -17,6 +18,7 @@ export interface RegisterInput {
   password: string;
   firstName?: string;
   lastName?: string;
+  invitationToken?: string;
 }
 
 export interface LoginInput {
@@ -88,6 +90,21 @@ export function createAuthService(
     }
   }
 
+  async function assertCorporateAccess(user: User): Promise<void> {
+    if (user.role !== 'USER' || process.env.ALLOW_PUBLIC_REGISTRATION === 'true') return;
+    const now = new Date();
+    const membership = await prisma.organizationMember.findFirst({
+      where: {
+        userId: user.id,
+        status: 'ACTIVE',
+        eligibleFrom: { lte: now },
+        OR: [{ eligibleUntil: null }, { eligibleUntil: { gt: now } }],
+        organization: { status: { in: ['PILOT', 'ACTIVE'] } },
+      },
+    });
+    if (!membership) throw new Error("Accès suspendu : aucune éligibilité d'entreprise active.");
+  }
+
   async function generateAuthTokens(
     user: User,
     deviceInfo?: { userAgent?: string; ipAddress?: string }
@@ -144,8 +161,21 @@ export function createAuthService(
   }
 
   async function register(input: RegisterInput): Promise<AuthTokens> {
+    const normalizedEmail = input.email.toLowerCase();
+    const allowPublicRegistration = process.env.ALLOW_PUBLIC_REGISTRATION === 'true';
+    const invitation = input.invitationToken
+      ? await getPendingInvitation(prisma, input.invitationToken)
+      : null;
+
+    if (!allowPublicRegistration && !invitation) {
+      throw new Error("Une invitation d'entreprise valide est requise.");
+    }
+    if (invitation && invitation.email !== normalizedEmail) {
+      throw new Error("Cette invitation n'est pas associée à cet email.");
+    }
+
     const existingUser = await prisma.user.findUnique({
-      where: { email: input.email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
 
     if (existingUser) {
@@ -154,16 +184,33 @@ export function createAuthService(
 
     const passwordHash = await hashPassword(input.password);
 
-    const user = await prisma.user.create({
-      data: {
-        email: input.email.toLowerCase(),
-        password: passwordHash,
-        firstName: input.firstName,
-        lastName: input.lastName,
-        wallet: {
-          create: {},
+    const user = await prisma.$transaction(async tx => {
+      const created = await tx.user.create({
+        data: {
+          email: normalizedEmail,
+          password: passwordHash,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          wallet: { create: {} },
         },
-      },
+      });
+
+      if (invitation) {
+        await tx.organizationMember.create({
+          data: {
+            organizationId: invitation.organizationId,
+            userId: created.id,
+            role: invitation.role,
+            status: 'ACTIVE',
+          },
+        });
+        await tx.organizationInvitation.update({
+          where: { id: invitation.id },
+          data: { status: 'ACCEPTED', acceptedAt: new Date() },
+        });
+      }
+
+      return created;
     });
 
     if (emailVerificationService) {
@@ -203,6 +250,8 @@ export function createAuthService(
       throw new Error('Account deactivated');
     }
 
+    await assertCorporateAccess(user);
+
     await clearFailedAttempts(input.email);
 
     return generateAuthTokens(user, deviceInfo);
@@ -219,6 +268,8 @@ export function createAuthService(
     if (!storedToken || storedToken.revokedAt || storedToken.expiresAt < new Date()) {
       throw new Error('Invalid or expired refresh token');
     }
+
+    await assertCorporateAccess(storedToken.user);
 
     const newRawRefreshToken = generateRefreshToken();
     const newTokenHash = hashToken(newRawRefreshToken);

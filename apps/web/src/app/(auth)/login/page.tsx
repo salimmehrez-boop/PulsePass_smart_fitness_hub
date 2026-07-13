@@ -34,16 +34,17 @@ export default function LoginPage() {
   return (
     <AuthShell>
       <Card padding="lg">
-        <h1 className="text-center font-kt-display text-2xl font-bold text-white">
-          Connexion
-        </h1>
+        <h1 className="text-center font-kt-display text-2xl font-bold text-white">Connexion</h1>
         <p className="mt-2 text-center font-kt-body text-sm text-kt-on-surface-variant">
           Connecte-toi pour acceder a ton compte
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {error && (
-            <div role="alert" className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3">
+            <div
+              role="alert"
+              className="rounded-xl border border-kt-error/30 bg-kt-error/10 px-4 py-3"
+            >
               <p className="font-kt-mono text-xs text-kt-error">{error}</p>
             </div>
           )}
@@ -52,7 +53,7 @@ export default function LoginPage() {
             label="Email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             placeholder="utilisateur@pulsepass.app"
             required
             autoComplete="email"
@@ -61,7 +62,7 @@ export default function LoginPage() {
             label="Mot de passe"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             placeholder="••••••••"
             required
             autoComplete="current-password"
@@ -76,20 +77,13 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <Button
-            type="submit"
-            disabled={loading}
-            className="w-full"
-          >
+          <Button type="submit" disabled={loading} className="w-full">
             {loading ? 'Connexion...' : 'Se connecter'}
           </Button>
         </form>
 
         <p className="mt-6 text-center font-kt-body text-sm text-kt-on-surface-variant">
-          Pas encore de compte ?{' '}
-          <Link href="/register" className="font-semibold text-kt-primary hover:underline">
-            S&apos;inscrire
-          </Link>
+          Nouveau sur PulsePass ? Utilisez le lien d&apos;invitation envoyé par votre entreprise.
         </p>
       </Card>
     </AuthShell>

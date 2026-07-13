@@ -5,7 +5,6 @@ import { Shell } from '@/components/layout/Shell';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import {
   getWallet, getTransactions, getCreditPackages,
@@ -20,6 +19,8 @@ import {
 
 const TX_META: Record<string, { label: string; variant: 'success' | 'info' | 'error' | 'default'; icon: React.ElementType }> = {
   PURCHASE:   { label: 'Achat', variant: 'success', icon: ShoppingCart },
+  CREDIT:     { label: 'Crédit', variant: 'success', icon: ArrowDownCircle },
+  DEBIT:      { label: 'Réservation', variant: 'error', icon: ArrowUpCircle },
   DEDUCTION:  { label: 'Déduction', variant: 'error', icon: ArrowUpCircle },
   REFUND:     { label: 'Remboursement', variant: 'info', icon: RefreshCcw },
   BONUS:      { label: 'Bonus', variant: 'success', icon: Zap },
@@ -105,6 +106,18 @@ export default function WalletPage() {
                 <Coins size={28} className="text-kt-primary" aria-hidden="true" />
               </div>
             </div>
+            <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-kt-border pt-4">
+              {[
+                ['Entreprise', wallet?.employerBalance ?? 0],
+                ['Personnel', wallet?.employeeBalance ?? 0],
+                ['Bonus', wallet?.promotionalBalance ?? 0],
+              ].map(([label, value]) => (
+                <div key={String(label)}>
+                  <p className="font-kt-mono text-[10px] uppercase text-kt-on-surface-variant">{label}</p>
+                  <p className="font-kt-display text-lg font-bold text-white">{Number(value)} MAD</p>
+                </div>
+              ))}
+            </div>
           </div>
 
           {error && (
@@ -129,10 +142,11 @@ export default function WalletPage() {
                   {transactions.slice(0, 20).map((t) => {
                     const meta = TX_META[t.type] ?? TX_META.ADJUSTMENT;
                     const TxIcon = meta.icon;
+                    const isDebit = t.type === 'DEBIT';
                     return (
                       <div key={t.id} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-kt-surface-high">
                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                          t.amount > 0 ? 'bg-kt-success/15 text-kt-success' : 'bg-kt-error/15 text-kt-error'
+                          !isDebit ? 'bg-kt-success/15 text-kt-success' : 'bg-kt-error/15 text-kt-error'
                         }`}>
                           <TxIcon size={16} aria-hidden="true" />
                         </div>
@@ -140,10 +154,11 @@ export default function WalletPage() {
                           <p className="font-kt-body text-sm font-semibold text-white">{meta.label}</p>
                           <p className="font-kt-mono text-xs text-kt-on-surface-variant">
                             {new Date(t.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            {t.fundingSource ? ` · ${t.fundingSource === 'EMPLOYER' ? 'Entreprise' : t.fundingSource === 'EMPLOYEE' ? 'Personnel' : 'Bonus'}` : ''}
                           </p>
                         </div>
-                        <span className={`font-kt-display text-base font-extrabold tabular-nums ${t.amount >= 0 ? 'text-kt-success' : 'text-kt-error'}`}>
-                          {t.amount > 0 ? '+' : ''}{t.amount} <span className="font-kt-mono text-xs font-normal text-kt-on-surface-variant">{t.currency}</span>
+                        <span className={`font-kt-display text-base font-extrabold tabular-nums ${!isDebit ? 'text-kt-success' : 'text-kt-error'}`}>
+                          {isDebit ? '-' : '+'}{t.amount} <span className="font-kt-mono text-xs font-normal text-kt-on-surface-variant">{t.currency}</span>
                         </span>
                       </div>
                     );
@@ -195,10 +210,10 @@ export default function WalletPage() {
                   )}
                   <div className="mt-3 flex items-center justify-between">
                     <span className="font-kt-mono text-lg font-bold text-white tabular-nums">
-                      {pkg.price.toFixed(2)} {pkg.currency}
+                      {(pkg.price / 100).toFixed(0)} {pkg.currency.toUpperCase()}
                     </span>
                     <span className="font-kt-mono text-[10px] text-kt-on-surface-variant">
-                      {(pkg.price / pkg.credits * 100).toFixed(1)} cts/crédit
+                      {(pkg.price / 100 / pkg.credits).toFixed(2)} MAD/crédit
                     </span>
                   </div>
                   <Button

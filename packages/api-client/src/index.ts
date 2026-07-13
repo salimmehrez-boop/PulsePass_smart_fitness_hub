@@ -18,3 +18,4 @@ export * from './events';
 export * from './tournaments';
 export * from './wearables';
 export * from './strava';
+export * from './admin';
