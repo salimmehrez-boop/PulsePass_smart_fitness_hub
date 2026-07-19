@@ -12,6 +12,7 @@ export interface PartnerDashboardMetric {
   facilityId: string;
   facilityName: string;
   revenueCredits: number;
+  netRevenueMad: number;
   checkedInBookings: number;
   totalBookings: number;
   fillRate: number;
@@ -222,7 +223,12 @@ export function createPartnerService(
               // Only fetch bookings within the requested period with minimal fields
               bookings: {
                 where: { createdAt: { gte: start, lte: end } },
-                select: { status: true, userId: true, creditsDeducted: true },
+                select: {
+                  status: true,
+                  userId: true,
+                  creditsDeducted: true,
+                  netGymPayableMad: true,
+                },
               },
             },
           },
@@ -249,6 +255,7 @@ export function createPartnerService(
           facilityId: facility.id,
           facilityName: facility.name,
           revenueCredits: checkedIn.reduce((sum, b) => sum + b.creditsDeducted, 0),
+          netRevenueMad: checkedIn.reduce((sum, b) => sum + b.netGymPayableMad, 0),
           checkedInBookings: checkedIn.length,
           totalBookings: totalBookingsCount,
           fillRate,
@@ -392,9 +399,7 @@ export function createPartnerService(
           escape(b.facility.name),
           escape(b.booking.slot.activityType),
           escape(b.booking.slot.startAt.toISOString().slice(0, 10)),
-          escape(
-            `${b.booking.user.firstName ?? ''} ${b.booking.user.lastName ?? ''}`.trim()
-          ),
+          escape(`${b.booking.user.firstName ?? ''} ${b.booking.user.lastName ?? ''}`.trim()),
           escape(b.booking.user.email),
           String(b.grossAmountMad),
           String(b.commissionMad),

@@ -13,7 +13,10 @@ import 'widgets/password_rule_chip.dart';
 
 /// Port of `apps/mobile/src/app/(auth)/register.tsx`.
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.invitationToken, this.invitedEmail});
+
+  final String? invitationToken;
+  final String? invitedEmail;
 
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
@@ -31,6 +34,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.invitedEmail != null) _email.text = widget.invitedEmail!;
     for (final c in [_firstName, _lastName, _email, _password]) {
       c.addListener(_onFieldChanged);
     }
@@ -56,15 +60,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
     setState(() => _isLoading = true);
     try {
-      await ref.read(authControllerProvider.notifier).register(
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(
             email: _email.text,
             password: _password.text,
             firstName: _firstName.text,
             lastName: _lastName.text,
+            invitationToken: widget.invitationToken,
           );
       if (mounted) context.push('/verify-email');
     } catch (_) {
-      setState(() => _error = "Impossible de créer le compte. L'email est peut-être déjà utilisé.");
+      setState(
+        () => _error = widget.invitationToken == null
+            ? "Une invitation d'entreprise valide est requise."
+            : "Impossible d'activer cette invitation. Vérifiez l'adresse email.",
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -76,7 +87,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _isLoading = true;
     });
     try {
-      await ref.read(authControllerProvider.notifier).oauthSignIn(idToken: idToken, provider: provider);
+      await ref
+          .read(authControllerProvider.notifier)
+          .oauthSignIn(idToken: idToken, provider: provider);
       if (mounted) context.go('/home');
     } catch (_) {
       setState(() => _error = 'Impossible de finaliser la connexion sociale.');
@@ -91,7 +104,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final ruleLength = PasswordValidation.hasLength(password);
     final ruleUpper = PasswordValidation.hasUpper(password);
     final ruleDigit = PasswordValidation.hasDigit(password);
-    final canSubmit = _email.text.isNotEmpty && _password.text.isNotEmpty && _firstName.text.isNotEmpty;
+    final canSubmit =
+        _email.text.isNotEmpty &&
+        _password.text.isNotEmpty &&
+        _firstName.text.isNotEmpty;
 
     return AuthScaffold(
       icon: Icons.bolt,
@@ -99,22 +115,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       formTitle: 'Créer un compte',
       footer: Column(
         children: [
-          PPSocialLoginButtons(onIdToken: _handleOAuth, onError: (m) => setState(() => _error = m)),
+          PPSocialLoginButtons(
+            onIdToken: _handleOAuth,
+            onError: (m) => setState(() => _error = m),
+          ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'Déjà un compte ? ',
-                style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)
-                    .copyWith(fontSize: 14),
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.body,
+                  color: KineticColors.onSurfaceVariant,
+                ).copyWith(fontSize: 14),
               ),
               GestureDetector(
                 onTap: () => context.push('/login'),
                 child: Text(
                   'Se connecter',
-                  style: AppTheme.textStyle(KineticTypographyVariant.title, color: KineticColors.primary)
-                      .copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: AppTheme.textStyle(
+                    KineticTypographyVariant.title,
+                    color: KineticColors.primary,
+                  ).copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -122,8 +145,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ],
       ),
       children: [
-        PPInput(controller: _firstName, label: 'Prénom', placeholder: 'Prénom', autofillHints: const [AutofillHints.givenName]),
-        PPInput(controller: _lastName, label: 'Nom', placeholder: 'Nom de famille', autofillHints: const [AutofillHints.familyName]),
+        PPInput(
+          controller: _firstName,
+          label: 'Prénom',
+          placeholder: 'Prénom',
+          autofillHints: const [AutofillHints.givenName],
+        ),
+        PPInput(
+          controller: _lastName,
+          label: 'Nom',
+          placeholder: 'Nom de famille',
+          autofillHints: const [AutofillHints.familyName],
+        ),
         PPInput(
           controller: _email,
           label: 'Email',
@@ -131,6 +164,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           keyboardType: TextInputType.emailAddress,
           textCapitalization: TextCapitalization.none,
           autofillHints: const [AutofillHints.email],
+          enabled: widget.invitedEmail == null,
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +178,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _handleRegister(),
               suffixIcon: IconButton(
-                icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, size: 18),
+                icon: Icon(
+                  _showPassword ? Icons.visibility_off : Icons.visibility,
+                  size: 18,
+                ),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
               ),
             ),
@@ -163,7 +200,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ],
         ),
         if (_error != null) AuthErrorBanner(_error!),
-        PPButton(title: "S'inscrire", onPressed: canSubmit ? _handleRegister : null, loading: _isLoading),
+        PPButton(
+          title: "S'inscrire",
+          onPressed: canSubmit ? _handleRegister : null,
+          loading: _isLoading,
+        ),
       ],
     );
   }

@@ -314,43 +314,105 @@ async function main() {
   await prisma.badge.createMany({ data: BADGES });
   console.log(`Seeded ${BADGES.length} badges.`);
 
-  const partnerPassword = await hashPassword('partner123');
-  const partner = await prisma.user.upsert({
-    where: { email: 'partner@pulsepass.app' },
+  const gymPassword = await hashPassword('Gym123');
+  const gymUser = await prisma.user.upsert({
+    where: { email: 'gym@pulsepass.app' },
     create: {
-      email: 'partner@pulsepass.app',
-      password: partnerPassword,
-      firstName: 'Partner',
-      lastName: 'Demo',
+      email: 'gym@pulsepass.app',
+      password: gymPassword,
+      firstName: 'Atlas',
+      lastName: 'Fitness',
       role: 'PARTNER',
       emailVerified: new Date(),
     },
-    update: { password: partnerPassword },
+    update: { password: gymPassword, role: 'PARTNER', isActive: true },
   });
 
-  const userPassword = await hashPassword('user123');
+  const employeePassword = await hashPassword('Employee123');
   const demoUser = await prisma.user.upsert({
-    where: { email: 'user@pulsepass.app' },
+    where: { email: 'employee@pulsepass.app' },
     create: {
-      email: 'user@pulsepass.app',
-      password: userPassword,
-      firstName: 'Demo',
-      lastName: 'User',
+      email: 'employee@pulsepass.app',
+      password: employeePassword,
+      firstName: 'Amine',
+      lastName: 'Employé',
       role: 'USER',
       emailVerified: new Date(),
       wallet: {
-        create: { balance: 100 },
+        create: { balance: 400, employerBalance: 250, employeeBalance: 150 },
       },
     },
     update: {
-      password: userPassword,
+      password: employeePassword,
+      role: 'USER',
+      isActive: true,
       wallet: {
         upsert: {
-          create: { balance: 100 },
-          update: { balance: 100 },
+          create: { balance: 400, employerBalance: 250, employeeBalance: 150 },
+          update: { balance: 400, employerBalance: 250, employeeBalance: 150 },
         },
       },
     },
+  });
+
+  const companyPassword = await hashPassword('Company123');
+  const companyUser = await prisma.user.upsert({
+    where: { email: 'company@pulsepass.app' },
+    create: {
+      email: 'company@pulsepass.app',
+      password: companyPassword,
+      firstName: 'Nadia',
+      lastName: 'RH Demo',
+      role: 'USER',
+      emailVerified: new Date(),
+    },
+    update: { password: companyPassword, role: 'USER', isActive: true },
+  });
+
+  const demoOrganization = await prisma.organization.upsert({
+    where: { slug: 'pulsepass-demo' },
+    create: {
+      name: 'Atlas Corporate Demo',
+      slug: 'pulsepass-demo',
+      status: 'PILOT',
+      allowedEmailDomains: ['pulsepass.app'],
+      employerContribution: 250,
+      employeeContribution: 150,
+      monthlyWalletCap: 400,
+    },
+    update: {
+      name: 'Atlas Corporate Demo',
+      status: 'PILOT',
+      allowedEmailDomains: ['pulsepass.app'],
+      employerContribution: 250,
+      employeeContribution: 150,
+      monthlyWalletCap: 400,
+    },
+  });
+
+  await prisma.organizationMember.upsert({
+    where: {
+      organizationId_userId: { organizationId: demoOrganization.id, userId: demoUser.id },
+    },
+    create: {
+      organizationId: demoOrganization.id,
+      userId: demoUser.id,
+      role: 'EMPLOYEE',
+      status: 'ACTIVE',
+    },
+    update: { role: 'EMPLOYEE', status: 'ACTIVE', eligibleUntil: null },
+  });
+  await prisma.organizationMember.upsert({
+    where: {
+      organizationId_userId: { organizationId: demoOrganization.id, userId: companyUser.id },
+    },
+    create: {
+      organizationId: demoOrganization.id,
+      userId: companyUser.id,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    },
+    update: { role: 'ADMIN', status: 'ACTIVE', eligibleUntil: null },
   });
 
   const today = new Date();
@@ -363,7 +425,7 @@ async function main() {
 
     const facility = await prisma.facility.create({
       data: {
-        partnerId: partner.id,
+        partnerId: gymUser.id,
         name: data.name,
         description: data.description,
         address: data.address,
@@ -449,7 +511,7 @@ async function main() {
     console.log('Seeded 1 demo booking.');
   }
 
-  await seedEvents(partner.id);
+  await seedEvents(gymUser.id);
 }
 
 const EVENTS: {

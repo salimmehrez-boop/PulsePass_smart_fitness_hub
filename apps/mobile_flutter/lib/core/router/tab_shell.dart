@@ -4,11 +4,25 @@ import 'package:go_router/go_router.dart';
 import '../../shared/widgets/pp_tab_bar.dart';
 
 const _tabItems = [
-  PPTabItem(label: 'Home', icon: Icons.home),
-  PPTabItem(label: 'Explorer', icon: Icons.explore),
+  PPTabItem(label: 'Accueil', icon: Icons.home),
+  PPTabItem(label: 'Salles', icon: Icons.explore),
   PPTabItem(label: 'Pass', icon: Icons.qr_code),
-  PPTabItem(label: 'Activités', icon: Icons.sports),
-  PPTabItem(label: 'Communauté', icon: Icons.group),
+  PPTabItem(label: 'Réservations', icon: Icons.event_available),
+  PPTabItem(label: 'Profil', icon: Icons.person),
+];
+
+const _companyTabItems = [
+  PPTabItem(label: 'Pilotage', icon: Icons.dashboard),
+  PPTabItem(label: 'Employés', icon: Icons.people),
+  PPTabItem(label: 'Inviter', icon: Icons.person_add_alt_1),
+  PPTabItem(label: 'Profil', icon: Icons.person),
+];
+
+const _gymTabItems = [
+  PPTabItem(label: 'Activité', icon: Icons.dashboard),
+  PPTabItem(label: 'Créneaux', icon: Icons.calendar_month),
+  PPTabItem(label: 'Check-in', icon: Icons.qr_code_scanner),
+  PPTabItem(label: 'Paiements', icon: Icons.payments),
   PPTabItem(label: 'Profil', icon: Icons.person),
 ];
 
@@ -34,4 +48,41 @@ class TabShell extends StatelessWidget {
       ),
     );
   }
+}
+
+class CompanyTabShell extends StatelessWidget {
+  const CompanyTabShell({super.key, required this.navigationShell});
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) =>
+      _RoleTabShell(navigationShell: navigationShell, items: _companyTabItems);
+}
+
+class GymTabShell extends StatelessWidget {
+  const GymTabShell({super.key, required this.navigationShell});
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) =>
+      _RoleTabShell(navigationShell: navigationShell, items: _gymTabItems);
+}
+
+class _RoleTabShell extends StatelessWidget {
+  const _RoleTabShell({required this.navigationShell, required this.items});
+  final StatefulNavigationShell navigationShell;
+  final List<PPTabItem> items;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: navigationShell,
+    bottomNavigationBar: PPTabBar(
+      items: items,
+      currentIndex: navigationShell.currentIndex,
+      onTap: (index) => navigationShell.goBranch(
+        index,
+        initialLocation: index == navigationShell.currentIndex,
+      ),
+    ),
+  );
 }

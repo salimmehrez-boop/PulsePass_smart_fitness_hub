@@ -84,6 +84,46 @@ describe('Corporate organizations and invitation-only access', () => {
     vi.stubEnv('ALLOW_PUBLIC_REGISTRATION', 'true');
   });
 
+  it('resolves an organization administrator to the company portal', async () => {
+    const email = uniqueEmail('company-admin');
+    const invited = await app.inject({
+      method: 'POST',
+      url: `/organizations/${organizationId}/invitations`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { email, role: 'ADMIN' },
+    });
+    const invitationToken = invited.json().invitationToken as string;
+
+    vi.stubEnv('ALLOW_PUBLIC_REGISTRATION', 'false');
+    const registered = await app.inject({
+      method: 'POST',
+      url: '/auth/register',
+      payload: { email, password: 'Password123', invitationToken },
+    });
+    expect(registered.statusCode).toBe(201);
+    const token = registered.json().accessToken as string;
+
+    const profile = await app.inject({
+      method: 'GET',
+      url: '/users/me',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(profile.statusCode).toBe(200);
+    expect(profile.json()).toMatchObject({
+      portalRole: 'COMPANY',
+      organization: { id: organizationId, memberRole: 'ADMIN' },
+    });
+
+    const dashboard = await app.inject({
+      method: 'GET',
+      url: `/organizations/${organizationId}/dashboard`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(dashboard.statusCode).toBe(200);
+    expect(dashboard.json()).toMatchObject({ organization: { id: organizationId } });
+    vi.stubEnv('ALLOW_PUBLIC_REGISTRATION', 'true');
+  });
+
   it('lists employers and funds the employer wallet share', async () => {
     const listed = await app.inject({
       method: 'GET',

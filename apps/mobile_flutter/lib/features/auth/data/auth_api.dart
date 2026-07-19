@@ -5,8 +5,8 @@ import '../domain/auth_user.dart';
 /// Mirrors `packages/api-client/src/auth.ts`.
 class AuthApi {
   AuthApi({required ApiClient apiClient, required TokenStorage tokenStorage})
-      : _api = apiClient,
-        _tokenStorage = tokenStorage;
+    : _api = apiClient,
+      _tokenStorage = tokenStorage;
 
   final ApiClient _api;
   final TokenStorage _tokenStorage;
@@ -16,13 +16,20 @@ class AuthApi {
     required String password,
     String? firstName,
     String? lastName,
+    String? invitationToken,
   }) async {
-    final data = await _api.post('/auth/register', body: {
-      'email': email,
-      'password': password,
-      'firstName': ?firstName,
-      'lastName': ?lastName,
-    }) as Map<String, dynamic>;
+    final data =
+        await _api.post(
+              '/auth/register',
+              body: {
+                'email': email,
+                'password': password,
+                'firstName': ?firstName,
+                'lastName': ?lastName,
+                'invitationToken': ?invitationToken,
+              },
+            )
+            as Map<String, dynamic>;
     await _tokenStorage.saveTokens(
       data['accessToken'] as String,
       data['refreshToken'] as String,
@@ -30,10 +37,12 @@ class AuthApi {
   }
 
   Future<void> login({required String email, required String password}) async {
-    final data = await _api.post('/auth/login', body: {
-      'email': email,
-      'password': password,
-    }) as Map<String, dynamic>;
+    final data =
+        await _api.post(
+              '/auth/login',
+              body: {'email': email, 'password': password},
+            )
+            as Map<String, dynamic>;
     await _tokenStorage.saveTokens(
       data['accessToken'] as String,
       data['refreshToken'] as String,
@@ -41,11 +50,16 @@ class AuthApi {
   }
 
   /// Google/Apple ID-token OAuth, mirrors `SocialLoginButtons.tsx` -> `/auth/oauth`.
-  Future<void> oauth({required String idToken, required String provider}) async {
-    final data = await _api.post('/auth/oauth', body: {
-      'idToken': idToken,
-      'provider': provider,
-    }) as Map<String, dynamic>;
+  Future<void> oauth({
+    required String idToken,
+    required String provider,
+  }) async {
+    final data =
+        await _api.post(
+              '/auth/oauth',
+              body: {'idToken': idToken, 'provider': provider},
+            )
+            as Map<String, dynamic>;
     await _tokenStorage.saveTokens(
       data['accessToken'] as String,
       data['refreshToken'] as String,
@@ -76,12 +90,17 @@ class AuthApi {
     String? phone,
     String? preferredLanguage,
   }) async {
-    final data = await _api.patch('/users/me', body: {
-      'firstName': ?firstName,
-      'lastName': ?lastName,
-      'phone': ?phone,
-      'preferredLanguage': ?preferredLanguage,
-    }) as Map<String, dynamic>;
+    final data =
+        await _api.patch(
+              '/users/me',
+              body: {
+                'firstName': ?firstName,
+                'lastName': ?lastName,
+                'phone': ?phone,
+                'preferredLanguage': ?preferredLanguage,
+              },
+            )
+            as Map<String, dynamic>;
     return AuthUser.fromJson(data);
   }
 
@@ -90,7 +109,9 @@ class AuthApi {
   }
 
   Future<Map<String, dynamic>> verifyEmailToken(String token) async {
-    return await _api.get('/auth/verify-email?token=${Uri.encodeComponent(token)}')
+    return await _api.get(
+          '/auth/verify-email?token=${Uri.encodeComponent(token)}',
+        )
         as Map<String, dynamic>;
   }
 
@@ -103,9 +124,10 @@ class AuthApi {
     required String token,
     required String password,
   }) async {
-    return await _api.post('/auth/reset-password', body: {
-      'token': token,
-      'password': password,
-    }) as Map<String, dynamic>;
+    return await _api.post(
+          '/auth/reset-password',
+          body: {'token': token, 'password': password},
+        )
+        as Map<String, dynamic>;
   }
 }

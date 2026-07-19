@@ -2,6 +2,45 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { getAuthUser } from '../lib/auth.js';
 
+async function getPortalContext(app: FastifyInstance, userId: string, role: string) {
+  if (role === 'PARTNER') {
+    return { portalRole: 'GYM' as const, organization: null };
+  }
+  if (role === 'ADMIN') {
+    return { portalRole: 'PLATFORM_ADMIN' as const, organization: null };
+  }
+
+  const now = new Date();
+  const memberships = await app.prisma.organizationMember.findMany({
+    where: {
+      userId,
+      status: 'ACTIVE',
+      eligibleFrom: { lte: now },
+      OR: [{ eligibleUntil: null }, { eligibleUntil: { gt: now } }],
+      organization: { status: { in: ['PILOT', 'ACTIVE'] } },
+    },
+    include: { organization: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  const membership = memberships.find(item => item.role === 'ADMIN') ?? memberships[0];
+
+  return {
+    portalRole: membership?.role === 'ADMIN' ? ('COMPANY' as const) : ('EMPLOYEE' as const),
+    organization: membership
+      ? {
+          id: membership.organization.id,
+          name: membership.organization.name,
+          logoUrl: membership.organization.logoUrl,
+          primaryColor: membership.organization.primaryColor,
+          employerContribution: membership.organization.employerContribution,
+          employeeContribution: membership.organization.employeeContribution,
+          monthlyWalletCap: membership.organization.monthlyWalletCap,
+          memberRole: membership.role,
+        }
+      : null,
+  };
+}
+
 const updateProfileSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
@@ -33,7 +72,7 @@ export async function userRoutes(app: FastifyInstance) {
       },
     });
 
-    return user;
+    return { ...user, ...(await getPortalContext(app, user.id, user.role)) };
   });
 
   app.patch('/me', { preHandler: [app.authenticate] }, async (request, reply) => {
@@ -58,7 +97,7 @@ export async function userRoutes(app: FastifyInstance) {
       },
     });
 
-    return user;
+    return { ...user, ...(await getPortalContext(app, user.id, user.role)) };
   });
 
   app.get('/search', { preHandler: [app.authenticate] }, async (request, reply) => {
@@ -93,7 +132,8 @@ export async function userRoutes(app: FastifyInstance) {
 
     const enriched = users.map(u => {
       const conn = connections.find(c => c.requesterId === u.id || c.addresseeId === u.id);
-      let connectionStatus: 'NONE' | 'PENDING_SENT' | 'PENDING_RECEIVED' | 'ACCEPTED' | 'BLOCKED' = 'NONE';
+      let connectionStatus: 'NONE' | 'PENDING_SENT' | 'PENDING_RECEIVED' | 'ACCEPTED' | 'BLOCKED' =
+        'NONE';
       if (conn) {
         if (conn.status === 'ACCEPTED') connectionStatus = 'ACCEPTED';
         else if (conn.status === 'BLOCKED') connectionStatus = 'BLOCKED';

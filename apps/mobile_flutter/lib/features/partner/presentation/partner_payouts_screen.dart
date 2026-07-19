@@ -15,10 +15,13 @@ import '../application/partner_providers.dart';
 /// raw text via the OS share sheet, matching the RN app (no file writing,
 /// no MIME type).
 class PartnerPayoutsScreen extends ConsumerStatefulWidget {
-  const PartnerPayoutsScreen({super.key});
+  const PartnerPayoutsScreen({super.key, this.showBack = true});
+
+  final bool showBack;
 
   @override
-  ConsumerState<PartnerPayoutsScreen> createState() => _PartnerPayoutsScreenState();
+  ConsumerState<PartnerPayoutsScreen> createState() =>
+      _PartnerPayoutsScreenState();
 }
 
 class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
@@ -31,7 +34,9 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
       await Share.share(csv, subject: 'Versements PulsePass');
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Erreur lors de l'export.")));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Erreur lors de l'export.")),
+        );
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -44,12 +49,26 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
 
     return Scaffold(
       backgroundColor: KineticColors.background,
-      appBar: PPAppHeader(title: 'VERSEMENTS', showBack: true, onBack: () => context.pop()),
+      appBar: PPAppHeader(
+        title: 'VERSEMENTS',
+        showBack: widget.showBack,
+        onBack: widget.showBack ? () => context.pop() : null,
+      ),
       body: payoutsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: KineticColors.primary)),
-        error: (e, st) => Center(child: Text('Impossible de charger les versements.', style: AppTheme.textStyle(KineticTypographyVariant.body))),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: KineticColors.primary),
+        ),
+        error: (e, st) => Center(
+          child: Text(
+            'Impossible de charger les versements.',
+            style: AppTheme.textStyle(KineticTypographyVariant.body),
+          ),
+        ),
         data: (payouts) {
-          final total = payouts.fold<num>(0, (s, p) => s + (p['totalCredits'] as num));
+          final total = payouts.fold<num>(
+            0,
+            (s, p) => s + (p['netMad'] as num),
+          );
 
           return ListView(
             padding: const EdgeInsets.all(KineticSpacing.lg),
@@ -57,8 +76,19 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
               PPCard(
                 child: Column(
                   children: [
-                    Text('$total CR', style: AppTheme.textStyle(KineticTypographyVariant.headline, color: KineticColors.primary)),
-                    Text('Total à verser', style: AppTheme.textStyle(KineticTypographyVariant.caption)),
+                    Text(
+                      '$total MAD',
+                      style: AppTheme.textStyle(
+                        KineticTypographyVariant.headline,
+                        color: KineticColors.primary,
+                      ),
+                    ),
+                    Text(
+                      'Total à verser',
+                      style: AppTheme.textStyle(
+                        KineticTypographyVariant.caption,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -71,7 +101,13 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
               ),
               const SizedBox(height: KineticSpacing.lg),
               if (payouts.isEmpty)
-                Text('Aucun versement.', style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)),
+                Text(
+                  'Aucun versement.',
+                  style: AppTheme.textStyle(
+                    KineticTypographyVariant.body,
+                    color: KineticColors.onSurfaceVariant,
+                  ),
+                ),
               for (final p in payouts) ...[
                 PPCard(
                   child: Row(
@@ -80,12 +116,29 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(p['facilityName'] as String, style: AppTheme.textStyle(KineticTypographyVariant.title)),
-                            Text('${p['checkedInBookings']} séances réalisées', style: AppTheme.textStyle(KineticTypographyVariant.caption, color: KineticColors.onSurfaceVariant)),
+                            Text(
+                              p['facilityName'] as String,
+                              style: AppTheme.textStyle(
+                                KineticTypographyVariant.title,
+                              ),
+                            ),
+                            Text(
+                              '${p['checkedInBookings']} séances réalisées',
+                              style: AppTheme.textStyle(
+                                KineticTypographyVariant.caption,
+                                color: KineticColors.onSurfaceVariant,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      Text('${p['totalCredits']} CR', style: AppTheme.textStyle(KineticTypographyVariant.title, color: KineticColors.primary)),
+                      Text(
+                        '${p['netMad']} MAD',
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.title,
+                          color: KineticColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -124,153 +124,162 @@ export interface BookingService {
 export function createBookingService(prisma: PrismaClient): BookingService {
   return {
     async createBooking(userId, input) {
-      const booking = await prisma.$transaction(async tx => {
-        const slot = await tx.timeSlot.findUnique({
-          where: { id: input.slotId },
-          include: { facility: true },
-        });
+      const booking = await prisma.$transaction(
+        async tx => {
+          const slot = await tx.timeSlot.findUnique({
+            where: { id: input.slotId },
+            include: { facility: true },
+          });
 
-        if (!slot) {
-          throw new BookingError('Créneau introuvable.');
-        }
+          if (!slot) {
+            throw new BookingError('Créneau introuvable.');
+          }
 
-        if (slot.status === 'CANCELLED') {
-          throw new BookingError('Ce créneau est annulé.');
-        }
+          if (slot.status === 'CANCELLED') {
+            throw new BookingError('Ce créneau est annulé.');
+          }
 
-        if (slot.currentBookings >= slot.capacity) {
-          throw new BookingError('Ce créneau est complet.');
-        }
+          if (slot.currentBookings >= slot.capacity) {
+            throw new BookingError('Ce créneau est complet.');
+          }
 
-        const wallet = await tx.wallet.findUnique({
-          where: { userId },
-        });
+          const wallet = await tx.wallet.findUnique({
+            where: { userId },
+          });
 
-        if (!wallet || wallet.balance < slot.creditCost) {
-          throw new BookingError('Crédits insuffisants.');
-        }
+          if (!wallet || wallet.balance < slot.creditCost) {
+            throw new BookingError('Crédits insuffisants.');
+          }
 
-        // Wallets created before source attribution are normalized as employee-funded.
-        const attributedBalance =
-          wallet.employerBalance + wallet.employeeBalance + wallet.promotionalBalance;
-        const legacyEmployeeCredits = Math.max(0, wallet.balance - attributedBalance);
-        const employeeAvailable = wallet.employeeBalance + legacyEmployeeCredits;
-        let remaining = slot.creditCost;
-        const promotionalCreditsDeducted = Math.min(wallet.promotionalBalance, remaining);
-        remaining -= promotionalCreditsDeducted;
-        const employerCreditsDeducted = Math.min(wallet.employerBalance, remaining);
-        remaining -= employerCreditsDeducted;
-        const employeeCreditsDeducted = Math.min(employeeAvailable, remaining);
-        remaining -= employeeCreditsDeducted;
-        if (remaining > 0) throw new BookingError('Crédits insuffisants.');
+          // Wallets created before source attribution are normalized as employee-funded.
+          const attributedBalance =
+            wallet.employerBalance + wallet.employeeBalance + wallet.promotionalBalance;
+          const legacyEmployeeCredits = Math.max(0, wallet.balance - attributedBalance);
+          const employeeAvailable = wallet.employeeBalance + legacyEmployeeCredits;
+          let remaining = slot.creditCost;
+          const promotionalCreditsDeducted = Math.min(wallet.promotionalBalance, remaining);
+          remaining -= promotionalCreditsDeducted;
+          const employerCreditsDeducted = Math.min(wallet.employerBalance, remaining);
+          remaining -= employerCreditsDeducted;
+          const employeeCreditsDeducted = Math.min(employeeAvailable, remaining);
+          remaining -= employeeCreditsDeducted;
+          if (remaining > 0) throw new BookingError('Crédits insuffisants.');
 
-        const membership = await tx.organizationMember.findFirst({
-          where: {
-            userId,
-            status: 'ACTIVE',
-            organization: { status: { in: ['PILOT', 'ACTIVE'] } },
-          },
-          orderBy: { createdAt: 'asc' },
-        });
-
-        const cancellationDeadline = new Date(
-          slot.startAt.getTime() - slot.cancellationWindowHours * 60 * 60 * 1000
-        );
-        const gymPayoutMad = slot.gymPayoutMad ?? slot.creditCost;
-        const commissionRateBps = slot.commissionRateBps || DEFAULT_COMMISSION_RATE_BPS;
-        const commissionMad = Math.round((gymPayoutMad * commissionRateBps) / 10_000);
-        const netGymPayableMad = gymPayoutMad - commissionMad;
-
-        const nextStatus: TimeSlotStatus =
-          slot.currentBookings + 1 >= slot.capacity ? 'FULL' : 'OPEN';
-
-        const updatedSlot = await tx.timeSlot.update({
-          where: { id: slot.id },
-          data: {
-            currentBookings: { increment: 1 },
-            status: nextStatus,
-          },
-        });
-
-        await tx.wallet.update({
-          where: { id: wallet.id },
-          data: {
-            balance: { decrement: slot.creditCost },
-            employeeBalance: {
-              increment: legacyEmployeeCredits - employeeCreditsDeducted,
+          const now = new Date();
+          const membership = await tx.organizationMember.findFirst({
+            where: {
+              userId,
+              status: 'ACTIVE',
+              eligibleFrom: { lte: now },
+              OR: [{ eligibleUntil: null }, { eligibleUntil: { gt: now } }],
+              organization: { status: { in: ['PILOT', 'ACTIVE'] } },
             },
-            employerBalance: { decrement: employerCreditsDeducted },
-            promotionalBalance: { decrement: promotionalCreditsDeducted },
-          },
-        });
+            orderBy: { createdAt: 'asc' },
+          });
+          if (!membership && process.env.ALLOW_PUBLIC_REGISTRATION !== 'true') {
+            throw new BookingError("Une éligibilité d'entreprise active est requise.");
+          }
 
-        const qrToken = crypto.randomBytes(32).toString('hex');
+          const cancellationDeadline = new Date(
+            slot.startAt.getTime() - slot.cancellationWindowHours * 60 * 60 * 1000
+          );
+          const gymPayoutMad = slot.gymPayoutMad ?? slot.creditCost;
+          const commissionRateBps = slot.commissionRateBps || DEFAULT_COMMISSION_RATE_BPS;
+          const commissionMad = Math.round((gymPayoutMad * commissionRateBps) / 10_000);
+          const netGymPayableMad = gymPayoutMad - commissionMad;
 
-        const newBooking = await tx.booking.create({
-          data: {
-            userId,
-            slotId: slot.id,
-            status: 'CONFIRMED',
-            creditsDeducted: slot.creditCost,
-            qrToken,
-            organizationId: membership?.organizationId,
-            cancellationDeadline,
-            gymPayoutMad,
-            commissionRateBps,
-            commissionMad,
-            netGymPayableMad,
-            employerCreditsDeducted,
-            employeeCreditsDeducted,
-            promotionalCreditsDeducted,
-          },
-          include: {
-            slot: {
-              include: {
-                facility: {
-                  select: {
-                    id: true,
-                    name: true,
-                    address: true,
-                    latitude: true,
-                    longitude: true,
-                    geofencingRadius: true,
+          const nextStatus: TimeSlotStatus =
+            slot.currentBookings + 1 >= slot.capacity ? 'FULL' : 'OPEN';
+
+          const updatedSlot = await tx.timeSlot.update({
+            where: { id: slot.id },
+            data: {
+              currentBookings: { increment: 1 },
+              status: nextStatus,
+            },
+          });
+
+          await tx.wallet.update({
+            where: { id: wallet.id },
+            data: {
+              balance: { decrement: slot.creditCost },
+              employeeBalance: {
+                increment: legacyEmployeeCredits - employeeCreditsDeducted,
+              },
+              employerBalance: { decrement: employerCreditsDeducted },
+              promotionalBalance: { decrement: promotionalCreditsDeducted },
+            },
+          });
+
+          const qrToken = crypto.randomBytes(32).toString('hex');
+
+          const newBooking = await tx.booking.create({
+            data: {
+              userId,
+              slotId: slot.id,
+              status: 'CONFIRMED',
+              creditsDeducted: slot.creditCost,
+              qrToken,
+              organizationId: membership?.organizationId,
+              cancellationDeadline,
+              gymPayoutMad,
+              commissionRateBps,
+              commissionMad,
+              netGymPayableMad,
+              employerCreditsDeducted,
+              employeeCreditsDeducted,
+              promotionalCreditsDeducted,
+            },
+            include: {
+              slot: {
+                include: {
+                  facility: {
+                    select: {
+                      id: true,
+                      name: true,
+                      address: true,
+                      latitude: true,
+                      longitude: true,
+                      geofencingRadius: true,
+                    },
                   },
                 },
               },
             },
-          },
-        });
+          });
 
-        const deductions = [
-          { source: 'PROMOTIONAL' as const, amount: promotionalCreditsDeducted },
-          { source: 'EMPLOYER' as const, amount: employerCreditsDeducted },
-          { source: 'EMPLOYEE' as const, amount: employeeCreditsDeducted },
-        ].filter(item => item.amount > 0);
-        await tx.transaction.createMany({
-          data: deductions.map(item => ({
-            walletId: wallet.id,
-            bookingId: newBooking.id,
-            organizationId: membership?.organizationId,
-            type: 'DEBIT' as const,
-            amount: item.amount,
-            currency: 'MAD',
-            fundingSource: item.source,
-          })),
-        });
-        await tx.gymPayable.create({
-          data: {
-            bookingId: newBooking.id,
-            partnerId: slot.facility.partnerId,
-            facilityId: slot.facilityId,
-            grossAmountMad: gymPayoutMad,
-            commissionMad,
-            netAmountMad: netGymPayableMad,
-            eligibleAt: slot.endAt,
-          },
-        });
+          const deductions = [
+            { source: 'PROMOTIONAL' as const, amount: promotionalCreditsDeducted },
+            { source: 'EMPLOYER' as const, amount: employerCreditsDeducted },
+            { source: 'EMPLOYEE' as const, amount: employeeCreditsDeducted },
+          ].filter(item => item.amount > 0);
+          await tx.transaction.createMany({
+            data: deductions.map(item => ({
+              walletId: wallet.id,
+              bookingId: newBooking.id,
+              organizationId: membership?.organizationId,
+              type: 'DEBIT' as const,
+              amount: item.amount,
+              currency: 'MAD',
+              fundingSource: item.source,
+            })),
+          });
+          await tx.gymPayable.create({
+            data: {
+              bookingId: newBooking.id,
+              partnerId: slot.facility.partnerId,
+              facilityId: slot.facilityId,
+              grossAmountMad: gymPayoutMad,
+              commissionMad,
+              netAmountMad: netGymPayableMad,
+              eligibleAt: slot.endAt,
+            },
+          });
 
-        return { booking: newBooking, updatedSlot };
-      }, { isolationLevel: 'Serializable' });
+          return { booking: newBooking, updatedSlot };
+        },
+        { isolationLevel: 'Serializable' }
+      );
 
       return {
         id: booking.booking.id,

@@ -98,6 +98,18 @@ export async function organizationRoutes(app: FastifyInstance) {
     }
   });
 
+  app.get('/:id/dashboard', { preHandler: auth }, async (request, reply) => {
+    try {
+      const user = getAuthUser(request);
+      const { id } = request.params as { id: string };
+      return reply.send(await app.organizationService.getDashboard(user.sub, id));
+    } catch (error) {
+      if (error instanceof OrganizationError)
+        return reply.status(403).send({ error: error.message });
+      throw error;
+    }
+  });
+
   app.patch('/:id/members/:memberId', { preHandler: auth }, async (request, reply) => {
     const parsed = memberSchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
@@ -121,12 +133,7 @@ export async function organizationRoutes(app: FastifyInstance) {
       const user = getAuthUser(request);
       const { id, memberId } = request.params as { id: string; memberId: string };
       return reply.send(
-        await app.organizationService.fundMemberWallet(
-          user.sub,
-          id,
-          memberId,
-          parsed.data.amount
-        )
+        await app.organizationService.fundMemberWallet(user.sub, id, memberId, parsed.data.amount)
       );
     } catch (error) {
       if (error instanceof OrganizationError)

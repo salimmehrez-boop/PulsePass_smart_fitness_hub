@@ -12,7 +12,9 @@ import '../application/partner_providers.dart';
 /// here (server returns a fixed window) and no refetch mechanism — matches
 /// the RN app exactly.
 class PartnerDashboardScreen extends ConsumerWidget {
-  const PartnerDashboardScreen({super.key});
+  const PartnerDashboardScreen({super.key, this.showBack = true});
+
+  final bool showBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,41 +22,70 @@ class PartnerDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: KineticColors.background,
-      appBar: PPAppHeader(title: 'ESPACE PARTENAIRE', showBack: true, onBack: () => context.pop()),
+      appBar: PPAppHeader(
+        title: 'ESPACE SALLE',
+        showBack: showBack,
+        onBack: showBack ? () => context.pop() : null,
+      ),
       body: dashboardAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: KineticColors.primary)),
-        error: (e, st) => Center(child: Text('Impossible de charger le tableau de bord.', style: AppTheme.textStyle(KineticTypographyVariant.body))),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: KineticColors.primary),
+        ),
+        error: (e, st) => Center(
+          child: Text(
+            'Impossible de charger le tableau de bord.',
+            style: AppTheme.textStyle(KineticTypographyVariant.body),
+          ),
+        ),
         data: (dashboard) {
-          final metrics = (dashboard['metrics'] as List).cast<Map<String, dynamic>>();
+          final metrics = (dashboard['metrics'] as List)
+              .cast<Map<String, dynamic>>();
 
           return ListView(
             padding: const EdgeInsets.all(KineticSpacing.lg),
             children: [
               Text(
                 '${dashboard['periodStart']} — ${dashboard['periodEnd']}',
-                style: AppTheme.textStyle(KineticTypographyVariant.caption, color: KineticColors.onSurfaceVariant),
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.caption,
+                  color: KineticColors.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: KineticSpacing.lg),
               if (metrics.isEmpty)
-                Text('Aucune salle rattachée à votre compte.', style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)),
+                Text(
+                  'Aucune salle rattachée à votre compte.',
+                  style: AppTheme.textStyle(
+                    KineticTypographyVariant.body,
+                    color: KineticColors.onSurfaceVariant,
+                  ),
+                ),
               for (final m in metrics) ...[
                 PPCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(m['facilityName'] as String, style: AppTheme.textStyle(KineticTypographyVariant.title)),
+                      Text(
+                        m['facilityName'] as String,
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.title,
+                        ),
+                      ),
                       const SizedBox(height: KineticSpacing.sm),
                       Wrap(
                         spacing: KineticSpacing.sm,
                         runSpacing: KineticSpacing.sm,
                         children: [
-                          _StatTile('Revenus', '${m['revenueCredits']} CR'),
+                          _StatTile('Revenu net', '${m['netRevenueMad']} MAD'),
                           _StatTile('Check-ins', '${m['checkedInBookings']}'),
                           _StatTile('Réservations', '${m['totalBookings']}'),
                           _StatTile('Remplissage', '${m['fillRate']}%'),
                           _StatTile('No-shows', '${m['noShows']}'),
                           _StatTile('Membres actifs', '${m['activeMembers']}'),
-                          _StatTile('Créneaux à venir', '${m['upcomingSlots']}'),
+                          _StatTile(
+                            'Créneaux à venir',
+                            '${m['upcomingSlots']}',
+                          ),
                         ],
                       ),
                     ],
@@ -63,12 +94,30 @@ class PartnerDashboardScreen extends ConsumerWidget {
                 const SizedBox(height: KineticSpacing.md),
               ],
               const SizedBox(height: KineticSpacing.md),
-              _NavButton(label: 'Analytics', onTap: () => context.push('/partner/analytics')),
-              _NavButton(label: 'Gérer les créneaux', onTap: () => context.push('/partner/slots')),
-              _NavButton(label: 'Check-ins du jour', onTap: () => context.push('/partner/check-ins')),
-              _NavButton(label: 'Versements', onTap: () => context.push('/partner/payouts')),
-              _NavButton(label: 'Paramètres des salles', onTap: () => context.push('/partner/facilities')),
-              _NavButton(label: 'Scanner un check-in', onTap: () => context.push('/partner/check-in')),
+              _NavButton(
+                label: 'Analytics',
+                onTap: () => context.push('/partner/analytics'),
+              ),
+              _NavButton(
+                label: 'Gérer les créneaux',
+                onTap: () => context.push('/partner/slots'),
+              ),
+              _NavButton(
+                label: 'Check-ins du jour',
+                onTap: () => context.push('/partner/check-ins'),
+              ),
+              _NavButton(
+                label: 'Versements',
+                onTap: () => context.push('/partner/payouts'),
+              ),
+              _NavButton(
+                label: 'Paramètres des salles',
+                onTap: () => context.push('/partner/facilities'),
+              ),
+              _NavButton(
+                label: 'Scanner un check-in',
+                onTap: () => context.push('/partner/check-in'),
+              ),
             ],
           );
         },
@@ -90,8 +139,17 @@ class _StatTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: AppTheme.textStyle(KineticTypographyVariant.title, color: KineticColors.primary)),
-          Text(label, style: AppTheme.textStyle(KineticTypographyVariant.caption)),
+          Text(
+            value,
+            style: AppTheme.textStyle(
+              KineticTypographyVariant.title,
+              color: KineticColors.primary,
+            ),
+          ),
+          Text(
+            label,
+            style: AppTheme.textStyle(KineticTypographyVariant.caption),
+          ),
         ],
       ),
     );
@@ -112,8 +170,16 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Expanded(child: Text(label, style: AppTheme.textStyle(KineticTypographyVariant.body))),
-            const Icon(Icons.chevron_right, color: KineticColors.onSurfaceVariant),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTheme.textStyle(KineticTypographyVariant.body),
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              color: KineticColors.onSurfaceVariant,
+            ),
           ],
         ),
       ),

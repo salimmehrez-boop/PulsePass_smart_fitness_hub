@@ -14,7 +14,6 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
-import '../../features/activities/presentation/activities_tab_screen.dart';
 import '../../features/activities/presentation/activity_detail_screen.dart';
 import '../../features/activities/presentation/activity_participants_screen.dart';
 import '../../features/activities/presentation/create_activity_screen.dart';
@@ -26,7 +25,9 @@ import '../../features/bookings/presentation/my_tickets_screen.dart';
 import '../../features/buddy/presentation/buddy_connections_screen.dart';
 import '../../features/buddy/presentation/buddy_search_screen.dart';
 import '../../features/buddy/presentation/buddy_sessions_screen.dart';
-import '../../features/community/presentation/community_screen.dart';
+import '../../features/company/presentation/company_dashboard_screen.dart';
+import '../../features/company/presentation/company_employees_screen.dart';
+import '../../features/company/presentation/company_invitation_screen.dart';
 import '../../features/events/presentation/event_carpool_screen.dart';
 import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/events/presentation/event_pass_screen.dart';
@@ -70,7 +71,19 @@ part 'app_router.g.dart';
 /// `verify-email` and `onboarding/*` additionally require a logged-in (but
 /// possibly unverified/incomplete-profile) user, matching the RN flow where
 /// `register.tsx` calls `loginSuccess` before navigating to `/verify-email`.
-const _unauthRoutes = {'/', '/login', '/register', '/forgot-password', '/reset-password'};
+const _unauthRoutes = {
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+};
+
+String _homeForPortal(String? portalRole) => switch (portalRole) {
+  'COMPANY' => '/company/dashboard',
+  'GYM' => '/gym/dashboard',
+  _ => '/home',
+};
 
 /// Auth-gated routing, mirroring `apps/mobile/src/app/_layout.tsx`'s
 /// `AuthGuard`: loading -> splash; unauthenticated on a protected route ->
@@ -90,25 +103,57 @@ GoRouter appRouter(Ref ref) {
       final auth = ref.read(authControllerProvider);
       final loggedIn = auth.isAuthenticated;
       final atUnauthRoute = _unauthRoutes.contains(state.matchedLocation);
+      final location = state.matchedLocation;
+      final portalRole = auth.user?.portalRole;
 
       if (auth.isLoading) return null;
       if (!loggedIn && !atUnauthRoute) return '/';
-      if (loggedIn && atUnauthRoute) return '/home';
+      if (loggedIn && atUnauthRoute) return _homeForPortal(portalRole);
+      if (loggedIn &&
+          portalRole == 'COMPANY' &&
+          !location.startsWith('/company') &&
+          location != '/edit-profile') {
+        return '/company/dashboard';
+      }
+      if (loggedIn &&
+          portalRole == 'GYM' &&
+          !location.startsWith('/gym') &&
+          !location.startsWith('/partner') &&
+          location != '/edit-profile') {
+        return '/gym/dashboard';
+      }
+      if (loggedIn &&
+          portalRole == 'EMPLOYEE' &&
+          (location.startsWith('/company') ||
+              location.startsWith('/gym') ||
+              location.startsWith('/partner'))) {
+        return '/home';
+      }
       return null;
     },
     routes: [
       GoRoute(path: '/', builder: (context, state) => const _RootRoute()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => RegisterScreen(
+          invitationToken: state.uri.queryParameters['invitationToken'],
+          invitedEmail: state.uri.queryParameters['email'],
+        ),
+      ),
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
         path: '/reset-password',
-        builder: (context, state) => ResetPasswordScreen(token: state.uri.queryParameters['token']),
+        builder: (context, state) =>
+            ResetPasswordScreen(token: state.uri.queryParameters['token']),
       ),
-      GoRoute(path: '/verify-email', builder: (context, state) => const VerifyEmailScreen()),
+      GoRoute(
+        path: '/verify-email',
+        builder: (context, state) => const VerifyEmailScreen(),
+      ),
       GoRoute(
         path: '/onboarding/goals',
         builder: (context, state) => const OnboardingGoalsScreen(),
@@ -125,72 +170,118 @@ GoRouter appRouter(Ref ref) {
         path: '/onboarding/frequency',
         builder: (context, state) => const OnboardingFrequencyScreen(),
       ),
-      GoRoute(path: '/activities/create', builder: (context, state) => const CreateActivityScreen()),
+      GoRoute(
+        path: '/activities/create',
+        builder: (context, state) => const CreateActivityScreen(),
+      ),
       GoRoute(
         path: '/activities/:id',
-        builder: (context, state) => ActivityDetailScreen(activityId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            ActivityDetailScreen(activityId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/activities/:id/participants',
-        builder: (context, state) => ActivityParticipantsScreen(activityId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            ActivityParticipantsScreen(activityId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/buddy-connections', builder: (context, state) => const BuddyConnectionsScreen()),
+      GoRoute(
+        path: '/buddy-connections',
+        builder: (context, state) => const BuddyConnectionsScreen(),
+      ),
       GoRoute(
         path: '/buddy-connections/search',
         builder: (context, state) => const BuddySearchScreen(),
       ),
-      GoRoute(path: '/buddy-sessions', builder: (context, state) => const BuddySessionsScreen()),
-      GoRoute(path: '/messages', builder: (context, state) => const MessagesListScreen()),
+      GoRoute(
+        path: '/buddy-sessions',
+        builder: (context, state) => const BuddySessionsScreen(),
+      ),
+      GoRoute(
+        path: '/messages',
+        builder: (context, state) => const MessagesListScreen(),
+      ),
       GoRoute(
         path: '/messages/:id',
-        builder: (context, state) => MessageThreadScreen(otherUserId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            MessageThreadScreen(otherUserId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id',
-        builder: (context, state) => EventDetailScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventDetailScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/register',
-        builder: (context, state) => EventRegisterScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventRegisterScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/pass',
-        builder: (context, state) => EventPassScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventPassScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/wall',
-        builder: (context, state) => EventWallScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventWallScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/carpool',
-        builder: (context, state) => EventCarpoolScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventCarpoolScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/training-pack',
-        builder: (context, state) => EventTrainingPackScreen(eventId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EventTrainingPackScreen(eventId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/tournaments', builder: (context, state) => const TournamentsListScreen()),
-      GoRoute(path: '/tournaments/create', builder: (context, state) => const TournamentCreateScreen()),
+      GoRoute(
+        path: '/tournaments',
+        builder: (context, state) => const TournamentsListScreen(),
+      ),
+      GoRoute(
+        path: '/tournaments/create',
+        builder: (context, state) => const TournamentCreateScreen(),
+      ),
       GoRoute(
         path: '/tournaments/:id',
-        builder: (context, state) => TournamentDetailScreen(tournamentId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            TournamentDetailScreen(tournamentId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/tournaments/:id/score',
-        builder: (context, state) => TournamentScoreScreen(tournamentId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            TournamentScoreScreen(tournamentId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/purchase-credits', builder: (context, state) => const PurchaseCreditsScreen()),
+      GoRoute(
+        path: '/purchase-credits',
+        builder: (context, state) => const PurchaseCreditsScreen(),
+      ),
       GoRoute(
         path: '/checkout',
-        builder: (context, state) => CheckoutScreen(packageId: state.uri.queryParameters['packageId']!),
+        builder: (context, state) =>
+            CheckoutScreen(packageId: state.uri.queryParameters['packageId']!),
       ),
-      GoRoute(path: '/purchase-success', builder: (context, state) => const PurchaseSuccessScreen()),
-      GoRoute(path: '/wallet-history', builder: (context, state) => const WalletHistoryScreen()),
-      GoRoute(path: '/my-tickets', builder: (context, state) => const MyTicketsScreen()),
-      GoRoute(path: '/my-bookings', builder: (context, state) => const MyBookingsScreen()),
+      GoRoute(
+        path: '/purchase-success',
+        builder: (context, state) => const PurchaseSuccessScreen(),
+      ),
+      GoRoute(
+        path: '/wallet-history',
+        builder: (context, state) => const WalletHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/my-tickets',
+        builder: (context, state) => const MyTicketsScreen(),
+      ),
+      GoRoute(
+        path: '/my-bookings',
+        builder: (context, state) => const MyBookingsScreen(),
+      ),
       GoRoute(
         path: '/facility/:id',
-        builder: (context, state) => FacilityDetailScreen(facilityId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            FacilityDetailScreen(facilityId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/booking/:id',
@@ -201,40 +292,186 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/access-pass/:id',
-        builder: (context, state) => AccessPassScreen(bookingId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            AccessPassScreen(bookingId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/edit-profile', builder: (context, state) => const EditProfileScreen()),
-      GoRoute(path: '/edit-fitness', builder: (context, state) => const EditFitnessScreen()),
-      GoRoute(path: '/wearables', builder: (context, state) => const WearablesScreen()),
-      GoRoute(path: '/strava', builder: (context, state) => const StravaScreen()),
-      GoRoute(path: '/partner/dashboard', builder: (context, state) => const PartnerDashboardScreen()),
-      GoRoute(path: '/partner/analytics', builder: (context, state) => const PartnerAnalyticsScreen()),
-      GoRoute(path: '/partner/check-in', builder: (context, state) => const PartnerCheckInScreen()),
-      GoRoute(path: '/partner/check-ins', builder: (context, state) => const PartnerCheckInsScreen()),
-      GoRoute(path: '/partner/facilities', builder: (context, state) => const PartnerFacilitiesScreen()),
-      GoRoute(path: '/partner/payouts', builder: (context, state) => const PartnerPayoutsScreen()),
-      GoRoute(path: '/partner/slots', builder: (context, state) => const PartnerSlotsScreen()),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/edit-fitness',
+        builder: (context, state) => const EditFitnessScreen(),
+      ),
+      GoRoute(
+        path: '/wearables',
+        builder: (context, state) => const WearablesScreen(),
+      ),
+      GoRoute(
+        path: '/strava',
+        builder: (context, state) => const StravaScreen(),
+      ),
+      GoRoute(
+        path: '/partner/dashboard',
+        builder: (context, state) => const PartnerDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/partner/analytics',
+        builder: (context, state) => const PartnerAnalyticsScreen(),
+      ),
+      GoRoute(
+        path: '/partner/check-in',
+        builder: (context, state) => const PartnerCheckInScreen(),
+      ),
+      GoRoute(
+        path: '/partner/check-ins',
+        builder: (context, state) => const PartnerCheckInsScreen(),
+      ),
+      GoRoute(
+        path: '/partner/facilities',
+        builder: (context, state) => const PartnerFacilitiesScreen(),
+      ),
+      GoRoute(
+        path: '/partner/payouts',
+        builder: (context, state) => const PartnerPayoutsScreen(),
+      ),
+      GoRoute(
+        path: '/partner/slots',
+        builder: (context, state) => const PartnerSlotsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => TabShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            TabShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/pass', builder: (context, state) => const PassScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/activities', builder: (context, state) => const ActivitiesTabScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/community', builder: (context, state) => const CommunityScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/explore',
+                builder: (context, state) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/pass',
+                builder: (context, state) => const PassScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/reservations',
+                builder: (context, state) =>
+                    const MyBookingsScreen(showBack: false),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            CompanyTabShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/company/dashboard',
+                builder: (context, state) => const CompanyDashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/company/employees',
+                builder: (context, state) => const CompanyEmployeesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/company/invite',
+                builder: (context, state) => const CompanyInvitationScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/company/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            GymTabShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/gym/dashboard',
+                builder: (context, state) =>
+                    const PartnerDashboardScreen(showBack: false),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/gym/slots',
+                builder: (context, state) =>
+                    const PartnerSlotsScreen(showBack: false),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/gym/check-in',
+                builder: (context, state) =>
+                    const PartnerCheckInScreen(showBack: false),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/gym/payouts',
+                builder: (context, state) =>
+                    const PartnerPayoutsScreen(showBack: false),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/gym/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],

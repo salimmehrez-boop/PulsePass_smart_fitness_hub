@@ -54,18 +54,25 @@ class AuthController extends _$AuthController {
     required String password,
     String? firstName,
     String? lastName,
+    String? invitationToken,
   }) async {
-    await ref.read(authApiProvider).register(
+    await ref
+        .read(authApiProvider)
+        .register(
           email: email,
           password: password,
           firstName: firstName,
           lastName: lastName,
+          invitationToken: invitationToken,
         );
     final user = await ref.read(authApiProvider).fetchCurrentUser();
     state = AuthState(isLoading: false, user: user);
   }
 
-  Future<void> oauthSignIn({required String idToken, required String provider}) async {
+  Future<void> oauthSignIn({
+    required String idToken,
+    required String provider,
+  }) async {
     await ref.read(authApiProvider).oauth(idToken: idToken, provider: provider);
     final user = await ref.read(authApiProvider).fetchCurrentUser();
     state = AuthState(isLoading: false, user: user);
@@ -82,7 +89,9 @@ class AuthController extends _$AuthController {
     String? phone,
     String? preferredLanguage,
   }) async {
-    final user = await ref.read(authApiProvider).updateUser(
+    final user = await ref
+        .read(authApiProvider)
+        .updateUser(
           firstName: firstName,
           lastName: lastName,
           phone: phone,

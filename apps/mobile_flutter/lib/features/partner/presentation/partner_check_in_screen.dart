@@ -21,10 +21,13 @@ enum _ScanMode { camera, nfc, manual }
 /// scanner. `parseScanPayload` splits on the LAST `|`, matching the RN
 /// `parseScan` behavior exactly.
 class PartnerCheckInScreen extends ConsumerStatefulWidget {
-  const PartnerCheckInScreen({super.key});
+  const PartnerCheckInScreen({super.key, this.showBack = true});
+
+  final bool showBack;
 
   @override
-  ConsumerState<PartnerCheckInScreen> createState() => _PartnerCheckInScreenState();
+  ConsumerState<PartnerCheckInScreen> createState() =>
+      _PartnerCheckInScreenState();
 }
 
 class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
@@ -62,7 +65,9 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
       _isSubmitting = true;
     });
     try {
-      final result = await ref.read(partnerApiProvider).checkIn(payload: payload, signature: signature);
+      final result = await ref
+          .read(partnerApiProvider)
+          .checkIn(payload: payload, signature: signature);
       if (mounted) setState(() => _result = result);
     } catch (_) {
       setState(() => _error = 'Le check-in a échoué.');
@@ -96,10 +101,14 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
             await NfcManager.instance.stopSession();
             if (text != null) {
               final parsed = parseScanPayload(text);
-              if (parsed != null) await _submitCheckIn(parsed.payload, parsed.signature);
+              if (parsed != null) {
+                await _submitCheckIn(parsed.payload, parsed.signature);
+              }
             }
           } catch (_) {
-            await NfcManager.instance.stopSession(errorMessage: 'Lecture NFC échouée.');
+            await NfcManager.instance.stopSession(
+              errorMessage: 'Lecture NFC échouée.',
+            );
           }
         },
       );
@@ -137,7 +146,11 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: KineticColors.background,
-      appBar: PPAppHeader(title: 'CHECK-IN', showBack: true, onBack: () => context.pop()),
+      appBar: PPAppHeader(
+        title: 'CHECK-IN',
+        showBack: widget.showBack,
+        onBack: widget.showBack ? () => context.pop() : null,
+      ),
       body: _result != null ? _buildResult(_result!) : _buildScanner(),
     );
   }
@@ -149,17 +162,35 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
           padding: const EdgeInsets.all(KineticSpacing.md),
           child: Row(
             children: [
-              _ModeTab(label: 'Caméra', selected: _mode == _ScanMode.camera, onTap: () => setState(() => _mode = _ScanMode.camera)),
+              _ModeTab(
+                label: 'Caméra',
+                selected: _mode == _ScanMode.camera,
+                onTap: () => setState(() => _mode = _ScanMode.camera),
+              ),
               if (_nfcSupported)
-                _ModeTab(label: 'NFC', selected: _mode == _ScanMode.nfc, onTap: () => setState(() => _mode = _ScanMode.nfc)),
-              _ModeTab(label: 'Manuel', selected: _mode == _ScanMode.manual, onTap: () => setState(() => _mode = _ScanMode.manual)),
+                _ModeTab(
+                  label: 'NFC',
+                  selected: _mode == _ScanMode.nfc,
+                  onTap: () => setState(() => _mode = _ScanMode.nfc),
+                ),
+              _ModeTab(
+                label: 'Manuel',
+                selected: _mode == _ScanMode.manual,
+                onTap: () => setState(() => _mode = _ScanMode.manual),
+              ),
             ],
           ),
         ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: KineticSpacing.lg),
-            child: Text(_error!, style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.error)),
+            child: Text(
+              _error!,
+              style: AppTheme.textStyle(
+                KineticTypographyVariant.body,
+                color: KineticColors.error,
+              ),
+            ),
           ),
         Expanded(
           child: switch (_mode) {
@@ -182,17 +213,32 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
                 children: [
                   const Icon(Icons.nfc, size: 48, color: KineticColors.primary),
                   const SizedBox(height: KineticSpacing.sm),
-                  Text('Approchez le tag NFC…', style: AppTheme.textStyle(KineticTypographyVariant.body)),
+                  Text(
+                    'Approchez le tag NFC…',
+                    style: AppTheme.textStyle(KineticTypographyVariant.body),
+                  ),
                   const SizedBox(height: KineticSpacing.sm),
-                  TextButton(onPressed: _cancelNfc, child: const Text('Annuler')),
+                  TextButton(
+                    onPressed: _cancelNfc,
+                    child: const Text('Annuler'),
+                  ),
                 ],
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Scanner le tag NFC du membre.', style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)),
+                  Text(
+                    'Scanner le tag NFC du membre.',
+                    style: AppTheme.textStyle(
+                      KineticTypographyVariant.body,
+                      color: KineticColors.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: KineticSpacing.md),
-                  PPButton(title: 'Scanner un tag NFC', onPressed: _handleNfcScan),
+                  PPButton(
+                    title: 'Scanner un tag NFC',
+                    onPressed: _handleNfcScan,
+                  ),
                 ],
               ),
       ),
@@ -211,8 +257,13 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
           PPButton(
             title: 'Valider',
             loading: _isSubmitting,
-            onPressed: _payloadController.text.isNotEmpty && _signatureController.text.isNotEmpty
-                ? () => _submitCheckIn(_payloadController.text, _signatureController.text)
+            onPressed:
+                _payloadController.text.isNotEmpty &&
+                    _signatureController.text.isNotEmpty
+                ? () => _submitCheckIn(
+                    _payloadController.text,
+                    _signatureController.text,
+                  )
                 : null,
           ),
         ],
@@ -221,17 +272,31 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
   }
 
   Widget _buildResult(Map<String, dynamic> result) {
-    final newBadges = (result['newBadges'] as List? ?? []).cast<Map<String, dynamic>>();
+    final newBadges = (result['newBadges'] as List? ?? [])
+        .cast<Map<String, dynamic>>();
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(KineticSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, size: 64, color: KineticColors.success),
+            const Icon(
+              Icons.check_circle,
+              size: 64,
+              color: KineticColors.success,
+            ),
             const SizedBox(height: KineticSpacing.md),
-            Text('Check-in validé ✓', style: AppTheme.textStyle(KineticTypographyVariant.title)),
-            Text('${result['checkedInAt']}', style: AppTheme.textStyle(KineticTypographyVariant.caption, color: KineticColors.onSurfaceVariant)),
+            Text(
+              'Check-in validé ✓',
+              style: AppTheme.textStyle(KineticTypographyVariant.title),
+            ),
+            Text(
+              '${result['checkedInAt']}',
+              style: AppTheme.textStyle(
+                KineticTypographyVariant.caption,
+                color: KineticColors.onSurfaceVariant,
+              ),
+            ),
             for (final badge in newBadges) ...[
               const SizedBox(height: KineticSpacing.md),
               PPCard(
@@ -251,7 +316,11 @@ class _PartnerCheckInScreenState extends ConsumerState<PartnerCheckInScreen> {
 }
 
 class _ModeTab extends StatelessWidget {
-  const _ModeTab({required this.label, required this.selected, required this.onTap});
+  const _ModeTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -266,7 +335,11 @@ class _ModeTab extends StatelessWidget {
         selected: selected,
         onSelected: (_) => onTap(),
         selectedColor: KineticColors.primary,
-        labelStyle: TextStyle(color: selected ? KineticColors.onPrimary : KineticColors.onSurfaceVariant),
+        labelStyle: TextStyle(
+          color: selected
+              ? KineticColors.onPrimary
+              : KineticColors.onSurfaceVariant,
+        ),
         backgroundColor: KineticColors.surfaceContainerLow,
       ),
     );

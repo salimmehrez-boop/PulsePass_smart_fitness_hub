@@ -16,7 +16,10 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
-    final name = [user?.firstName, user?.lastName].where((n) => n != null && n.isNotEmpty).join(' ');
+    final name = [
+      user?.firstName,
+      user?.lastName,
+    ].where((n) => n != null && n.isNotEmpty).join(' ');
 
     return Scaffold(
       backgroundColor: KineticColors.background,
@@ -31,8 +34,12 @@ class ProfileScreen extends ConsumerWidget {
                   radius: 28,
                   backgroundColor: KineticColors.primary,
                   child: Text(
-                    (name.isNotEmpty ? name : user?.email ?? '?')[0].toUpperCase(),
-                    style: AppTheme.textStyle(KineticTypographyVariant.headline, color: KineticColors.onPrimary),
+                    (name.isNotEmpty ? name : user?.email ?? '?')[0]
+                        .toUpperCase(),
+                    style: AppTheme.textStyle(
+                      KineticTypographyVariant.headline,
+                      color: KineticColors.onPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: KineticSpacing.md),
@@ -40,11 +47,27 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name.isNotEmpty ? name : 'Sportif', style: AppTheme.textStyle(KineticTypographyVariant.title)),
+                      Text(
+                        name.isNotEmpty ? name : 'Sportif',
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.title,
+                        ),
+                      ),
                       Text(
                         user?.email ?? '',
-                        style: AppTheme.textStyle(KineticTypographyVariant.caption, color: KineticColors.onSurfaceVariant),
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.caption,
+                          color: KineticColors.onSurfaceVariant,
+                        ),
                       ),
+                      if (user?.organization != null)
+                        Text(
+                          user!.organization!.name,
+                          style: AppTheme.textStyle(
+                            KineticTypographyVariant.label,
+                            color: KineticColors.primary,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -52,14 +75,41 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: KineticSpacing.lg),
-          _MenuItem(icon: Icons.edit, label: 'Modifier le profil', onTap: () => context.push('/edit-profile')),
-          _MenuItem(icon: Icons.fitness_center, label: 'Profil fitness', onTap: () => context.push('/edit-fitness')),
-          _MenuItem(icon: Icons.account_balance_wallet, label: 'Historique du wallet', onTap: () => context.push('/wallet-history')),
-          _MenuItem(icon: Icons.confirmation_num, label: 'Mes réservations', onTap: () => context.push('/my-bookings')),
-          _MenuItem(icon: Icons.local_activity, label: 'Mes tickets', onTap: () => context.push('/my-tickets')),
-          _MenuItem(icon: Icons.watch, label: 'Objets connectés', onTap: () => context.push('/wearables')),
-          if (user?.role == 'PARTNER' || user?.role == 'ADMIN')
-            _MenuItem(icon: Icons.store, label: 'Espace partenaire', onTap: () => context.push('/partner/dashboard')),
+          _MenuItem(
+            icon: Icons.edit,
+            label: 'Modifier le profil',
+            onTap: () => context.push('/edit-profile'),
+          ),
+          if (user?.isEmployee == true) ...[
+            _MenuItem(
+              icon: Icons.account_balance_wallet,
+              label: 'Historique du wallet',
+              onTap: () => context.push('/wallet-history'),
+            ),
+            _MenuItem(
+              icon: Icons.confirmation_num,
+              label: 'Mes réservations',
+              onTap: () => context.push('/my-bookings'),
+            ),
+          ],
+          if (user?.isCompany == true)
+            _MenuItem(
+              icon: Icons.privacy_tip,
+              label: 'Confidentialité des employés',
+              onTap: () => _showPrivacy(context),
+            ),
+          if (user?.isGym == true) ...[
+            _MenuItem(
+              icon: Icons.store,
+              label: 'Paramètres des salles',
+              onTap: () => context.push('/partner/facilities'),
+            ),
+            _MenuItem(
+              icon: Icons.analytics,
+              label: 'Analyses détaillées',
+              onTap: () => context.push('/partner/analytics'),
+            ),
+          ],
           const SizedBox(height: KineticSpacing.lg),
           _MenuItem(
             icon: Icons.logout,
@@ -73,10 +123,34 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  void _showPrivacy(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confidentialité'),
+        content: const Text(
+          'L’entreprise accède uniquement aux données agrégées de participation et de coût. '
+          'Les activités et données fitness individuelles restent privées.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MenuItem extends StatelessWidget {
-  const _MenuItem({required this.icon, required this.label, required this.onTap, this.danger = false});
+  const _MenuItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
 
   final IconData icon;
   final String label;
@@ -94,8 +168,20 @@ class _MenuItem extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 20),
             const SizedBox(width: KineticSpacing.md),
-            Expanded(child: Text(label, style: AppTheme.textStyle(KineticTypographyVariant.body, color: color))),
-            if (!danger) const Icon(Icons.chevron_right, color: KineticColors.onSurfaceVariant),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.body,
+                  color: color,
+                ),
+              ),
+            ),
+            if (!danger)
+              const Icon(
+                Icons.chevron_right,
+                color: KineticColors.onSurfaceVariant,
+              ),
           ],
         ),
       ),

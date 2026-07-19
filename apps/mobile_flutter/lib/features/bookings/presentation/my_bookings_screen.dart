@@ -21,7 +21,9 @@ const _statusMeta = {
 /// Port of `apps/mobile/src/app/my-bookings.tsx` (sectioned upcoming/past,
 /// cancel with wallet-refund optimistic update).
 class MyBookingsScreen extends ConsumerStatefulWidget {
-  const MyBookingsScreen({super.key});
+  const MyBookingsScreen({super.key, this.showBack = true});
+
+  final bool showBack;
 
   @override
   ConsumerState<MyBookingsScreen> createState() => _MyBookingsScreenState();
@@ -42,7 +44,9 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
 
     setState(() => _cancellingId = booking['id'] as String);
     try {
-      await ref.read(bookingsApiProvider).cancelBooking(booking['id'] as String);
+      await ref
+          .read(bookingsApiProvider)
+          .cancelBooking(booking['id'] as String);
       ref.invalidate(myBookingsProvider);
       ref.invalidate(walletBalanceProvider);
     } finally {
@@ -56,20 +60,43 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
 
     return Scaffold(
       backgroundColor: KineticColors.background,
-      appBar: PPAppHeader(title: 'MES RÉSERVATIONS', showBack: true, onBack: () => context.pop()),
+      appBar: PPAppHeader(
+        title: 'MES RÉSERVATIONS',
+        showBack: widget.showBack,
+        onBack: widget.showBack ? () => context.pop() : null,
+      ),
       body: bookingsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: KineticColors.primary)),
-        error: (e, st) => Center(child: Text('Impossible de charger tes réservations.', style: AppTheme.textStyle(KineticTypographyVariant.body))),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: KineticColors.primary),
+        ),
+        error: (e, st) => Center(
+          child: Text(
+            'Impossible de charger tes réservations.',
+            style: AppTheme.textStyle(KineticTypographyVariant.body),
+          ),
+        ),
         data: (bookings) {
           final now = DateTime.now();
           final upcoming = bookings.where((b) {
-            final startAt = DateTime.tryParse(b['slot']?['startAt'] as String? ?? '');
-            return b['status'] == 'CONFIRMED' && startAt != null && startAt.isAfter(now);
+            final startAt = DateTime.tryParse(
+              b['slot']?['startAt'] as String? ?? '',
+            );
+            return b['status'] == 'CONFIRMED' &&
+                startAt != null &&
+                startAt.isAfter(now);
           }).toList();
           final past = bookings.where((b) => !upcoming.contains(b)).toList();
 
           if (bookings.isEmpty) {
-            return Center(child: Text('Aucune réservation.', style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)));
+            return Center(
+              child: Text(
+                'Aucune réservation.',
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.body,
+                  color: KineticColors.onSurfaceVariant,
+                ),
+              ),
+            );
           }
 
           return RefreshIndicator(
@@ -78,15 +105,37 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
               padding: const EdgeInsets.all(KineticSpacing.lg),
               children: [
                 if (upcoming.isNotEmpty) ...[
-                  Text('À VENIR', style: AppTheme.textStyle(KineticTypographyVariant.label, color: KineticColors.onSurfaceVariant)),
+                  Text(
+                    'À VENIR',
+                    style: AppTheme.textStyle(
+                      KineticTypographyVariant.label,
+                      color: KineticColors.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: KineticSpacing.sm),
-                  for (final b in upcoming) ...[_BookingCard(booking: b, cancelling: _cancellingId == b['id'], onCancel: () => _cancel(b)), const SizedBox(height: KineticSpacing.sm)],
+                  for (final b in upcoming) ...[
+                    _BookingCard(
+                      booking: b,
+                      cancelling: _cancellingId == b['id'],
+                      onCancel: () => _cancel(b),
+                    ),
+                    const SizedBox(height: KineticSpacing.sm),
+                  ],
                   const SizedBox(height: KineticSpacing.lg),
                 ],
                 if (past.isNotEmpty) ...[
-                  Text('HISTORIQUE', style: AppTheme.textStyle(KineticTypographyVariant.label, color: KineticColors.onSurfaceVariant)),
+                  Text(
+                    'HISTORIQUE',
+                    style: AppTheme.textStyle(
+                      KineticTypographyVariant.label,
+                      color: KineticColors.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: KineticSpacing.sm),
-                  for (final b in past) ...[_BookingCard(booking: b, cancelling: false, onCancel: null), const SizedBox(height: KineticSpacing.sm)],
+                  for (final b in past) ...[
+                    _BookingCard(booking: b, cancelling: false, onCancel: null),
+                    const SizedBox(height: KineticSpacing.sm),
+                  ],
                 ],
               ],
             ),
@@ -98,7 +147,11 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking, required this.cancelling, required this.onCancel});
+  const _BookingCard({
+    required this.booking,
+    required this.cancelling,
+    required this.onCancel,
+  });
 
   final Map<String, dynamic> booking;
   final bool cancelling;
@@ -117,15 +170,41 @@ class _BookingCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text(facility['name'] as String, style: AppTheme.textStyle(KineticTypographyVariant.title))),
-              Text(meta?.label ?? booking['status'] as String, style: AppTheme.textStyle(KineticTypographyVariant.label, color: meta?.color ?? KineticColors.onSurfaceVariant)),
+              Expanded(
+                child: Text(
+                  facility['name'] as String,
+                  style: AppTheme.textStyle(KineticTypographyVariant.title),
+                ),
+              ),
+              Text(
+                meta?.label ?? booking['status'] as String,
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.label,
+                  color: meta?.color ?? KineticColors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
-          Text(slot['startAt'] as String, style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)),
-          Text('${slot['activityType']} · ${booking['creditsDeducted']} CR', style: AppTheme.textStyle(KineticTypographyVariant.caption, color: KineticColors.onSurfaceVariant)),
+          Text(
+            slot['startAt'] as String,
+            style: AppTheme.textStyle(
+              KineticTypographyVariant.body,
+              color: KineticColors.onSurfaceVariant,
+            ),
+          ),
+          Text(
+            '${slot['activityType']} · ${booking['creditsDeducted']} CR',
+            style: AppTheme.textStyle(
+              KineticTypographyVariant.caption,
+              color: KineticColors.onSurfaceVariant,
+            ),
+          ),
           if (onCancel != null) ...[
             const SizedBox(height: KineticSpacing.sm),
-            TextButton(onPressed: cancelling ? null : onCancel, child: Text(cancelling ? 'Annulation...' : 'Annuler')),
+            TextButton(
+              onPressed: cancelling ? null : onCancel,
+              child: Text(cancelling ? 'Annulation...' : 'Annuler'),
+            ),
           ],
         ],
       ),

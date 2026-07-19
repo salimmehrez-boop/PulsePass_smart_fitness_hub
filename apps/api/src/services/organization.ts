@@ -168,6 +168,47 @@ export function createOrganizationService(prisma: PrismaClient) {
       });
     },
 
+    async getDashboard(userId: string, organizationId: string) {
+      await assertOrganizationAdmin(userId, organizationId);
+      const organization = await prisma.organization.findUnique({ where: { id: organizationId } });
+      if (!organization) throw new OrganizationError('Entreprise introuvable.');
+
+      const monthStart = new Date();
+      monthStart.setUTCDate(1);
+      monthStart.setUTCHours(0, 0, 0, 0);
+      const [activeEmployees, pendingInvitations, bookings, employerFunding] = await Promise.all([
+        prisma.organizationMember.count({
+          where: { organizationId, role: 'EMPLOYEE', status: 'ACTIVE' },
+        }),
+        prisma.organizationInvitation.count({
+          where: { organizationId, status: 'PENDING', expiresAt: { gt: new Date() } },
+        }),
+        prisma.booking.findMany({
+          where: { organizationId, createdAt: { gte: monthStart }, status: { not: 'CANCELLED' } },
+          select: { creditsDeducted: true, status: true },
+        }),
+        prisma.transaction.aggregate({
+          where: {
+            organizationId,
+            fundingSource: 'EMPLOYER',
+            type: 'CREDIT',
+            createdAt: { gte: monthStart },
+          },
+          _sum: { amount: true },
+        }),
+      ]);
+
+      return {
+        organization,
+        activeEmployees,
+        pendingInvitations,
+        visitsThisMonth: bookings.filter(item => item.status === 'CHECKED_IN').length,
+        bookingsThisMonth: bookings.length,
+        creditsUsedThisMonth: bookings.reduce((sum, item) => sum + item.creditsDeducted, 0),
+        employerFundedThisMonth: employerFunding._sum.amount ?? 0,
+      };
+    },
+
     async updateMember(
       userId: string,
       organizationId: string,
