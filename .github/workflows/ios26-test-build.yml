@@ -69,18 +69,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Prepare iOS 26 developer disk images
+      - name: Package iOS 26 developer disk image source
         run: |
-          sudo xcrun devicectl manage ddis update
           sudo tar -czf "$RUNNER_TEMP/iOS-26-DDI.tar.gz" \
-            -C /Library/Developer/DeveloperDiskImages \
-            iOS_DDI
+            -C /Library/Developer/CoreDevice/CandidateDDIs \
+            iOS_DDI.dmg \
+            iOS
           sudo chown "$USER" "$RUNNER_TEMP/iOS-26-DDI.tar.gz"
 
-      - name: Upload iOS 26 developer disk images
+      - name: Upload iOS 26 developer disk image source
         uses: actions/upload-artifact@v4
         with:
-          name: iOS-26-DDI
+          name: iOS-26-DDI-source
           path: ${{ runner.temp }}/iOS-26-DDI.tar.gz
           if-no-files-found: error
           retention-days: 1
