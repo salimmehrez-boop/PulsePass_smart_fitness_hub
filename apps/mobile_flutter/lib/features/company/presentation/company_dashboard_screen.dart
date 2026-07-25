@@ -95,21 +95,24 @@ class CompanyDashboardScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Politique du pilote',
+                      'Seuil mensuel de contrôle',
                       style: AppTheme.textStyle(KineticTypographyVariant.title),
                     ),
                     const SizedBox(height: KineticSpacing.sm),
-                    _PolicyRow(
-                      'Contribution entreprise',
-                      '${organization.employerContribution} MAD',
+                    Text(
+                      '${organization.monthlyWalletCap} MAD par employé',
+                      style: AppTheme.textStyle(
+                        KineticTypographyVariant.title,
+                        color: KineticColors.primary,
+                      ),
                     ),
-                    _PolicyRow(
-                      'Contribution employé',
-                      '${organization.employeeContribution} MAD',
-                    ),
-                    _PolicyRow(
-                      'Plafond mensuel',
-                      '${organization.monthlyWalletCap} MAD',
+                    const SizedBox(height: KineticSpacing.xs),
+                    Text(
+                      "L'entreprise cofinance librement. Ce seuil sert uniquement à détecter et bloquer les usages anormaux.",
+                      style: AppTheme.textStyle(
+                        KineticTypographyVariant.caption,
+                        color: KineticColors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -154,30 +157,6 @@ class _Metric extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-class _PolicyRow extends StatelessWidget {
-  const _PolicyRow(this.label, this.value);
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: AppTheme.textStyle(KineticTypographyVariant.body)),
-        Text(
-          value,
-          style: AppTheme.textStyle(
-            KineticTypographyVariant.label,
-            color: KineticColors.primary,
-          ),
-        ),
-      ],
     ),
   );
 }

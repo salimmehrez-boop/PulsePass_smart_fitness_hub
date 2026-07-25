@@ -1,11 +1,11 @@
 {
-    "name": "mobile_flutter",
-    "short_name": "mobile_flutter",
+    "name": "PulsePass Beta",
+    "short_name": "PulsePass",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Le pass fitness exclusif pour les entreprises, leurs employés et les salles partenaires.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

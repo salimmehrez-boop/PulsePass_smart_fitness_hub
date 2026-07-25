@@ -240,15 +240,22 @@ export function createOrganizationService(prisma: PrismaClient) {
           include: { organization: true, user: { select: { id: true } } },
         });
         if (!member) throw new OrganizationError('Employé actif introuvable.');
-        if (amount > member.organization.employerContribution) {
+        const monthStart = new Date();
+        monthStart.setUTCDate(1);
+        monthStart.setUTCHours(0, 0, 0, 0);
+        const fundedThisMonth = await tx.transaction.aggregate({
+          where: {
+            wallet: { userId: member.userId },
+            organizationId,
+            type: 'CREDIT',
+            fundingSource: 'EMPLOYER',
+            createdAt: { gte: monthStart },
+          },
+          _sum: { amount: true },
+        });
+        if ((fundedThisMonth._sum.amount ?? 0) + amount > member.organization.monthlyWalletCap) {
           throw new OrganizationError(
-            `La contribution employeur ne peut pas dépasser ${member.organization.employerContribution} MAD.`
-          );
-        }
-        const currentWallet = await tx.wallet.findUnique({ where: { userId: member.userId } });
-        if ((currentWallet?.balance ?? 0) + amount > member.organization.monthlyWalletCap) {
-          throw new OrganizationError(
-            `Le portefeuille ne peut pas dépasser ${member.organization.monthlyWalletCap} MAD.`
+            `Le seuil mensuel de ${member.organization.monthlyWalletCap} MAD est dépassé.`
           );
         }
         const wallet = await creditWallet(tx, {

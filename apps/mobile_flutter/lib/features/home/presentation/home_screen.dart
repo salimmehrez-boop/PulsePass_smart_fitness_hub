@@ -8,6 +8,7 @@ import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_button.dart';
 import '../../../shared/widgets/pp_card.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../wearables/application/wearables_providers.dart';
 import '../application/home_providers.dart';
 
 const _activityLabels = {
@@ -62,6 +63,30 @@ String _formatSlotTime(String iso) {
   return '$dayLabel à $timeLabel';
 }
 
+({int sessions, int trend}) _monthlyActivity(
+  List<Map<String, dynamic>> bookings,
+) {
+  final now = DateTime.now();
+  final previousMonth = DateTime(now.year, now.month - 1);
+
+  int countFor(int year, int month) => bookings.where((booking) {
+    if (booking['status'] != 'CHECKED_IN') return false;
+    final date = DateTime.tryParse(
+      booking['checkedInAt'] as String? ??
+          booking['slot']?['startAt'] as String? ??
+          '',
+    )?.toLocal();
+    return date?.year == year && date?.month == month;
+  }).length;
+
+  final current = countFor(now.year, now.month);
+  final previous = countFor(previousMonth.year, previousMonth.month);
+  final trend = previous == 0
+      ? (current > 0 ? 100 : 0)
+      : (((current - previous) / previous) * 100).round();
+  return (sessions: current, trend: trend);
+}
+
 /// Port of `apps/mobile/src/app/(tabs)/index.tsx`.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -71,14 +96,20 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     final walletAsync = ref.watch(walletProvider);
     final bookingsAsync = ref.watch(homeBookingsProvider);
+    final wearablesAsync = ref.watch(connectedWearablesProvider);
 
     final firstName =
         user?.firstName ?? user?.email.split('@').first ?? 'Sportif';
     final balance = walletAsync.valueOrNull?['balance'] ?? 0;
-    final employerBalance = walletAsync.valueOrNull?['employerBalance'] ?? 0;
-    final employeeBalance = walletAsync.valueOrNull?['employeeBalance'] ?? 0;
     final bookings = bookingsAsync.valueOrNull ?? const [];
     final nextBooking = _nextBooking(bookings);
+    final activity = _monthlyActivity(bookings);
+    final appleWatchConnected =
+        wearablesAsync.valueOrNull?.any(
+          (item) =>
+              item['provider'] == 'APPLE_HEALTH' && item['connected'] == true,
+        ) ??
+        false;
     final loading = bookingsAsync.isLoading;
 
     return Scaffold(
@@ -105,32 +136,29 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: KineticSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.paid,
-                    value: '$balance',
-                    label: 'Total',
+            PPCard(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.account_balance_wallet,
+                    color: KineticColors.primary,
                   ),
-                ),
-                const SizedBox(width: KineticSpacing.sm),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.business,
-                    value: '$employerBalance',
-                    label: 'Entreprise',
+                  const SizedBox(width: KineticSpacing.md),
+                  Expanded(
+                    child: Text(
+                      'Crédits disponibles',
+                      style: AppTheme.textStyle(KineticTypographyVariant.body),
+                    ),
                   ),
-                ),
-                const SizedBox(width: KineticSpacing.sm),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.person,
-                    value: '$employeeBalance',
-                    label: 'Personnel',
+                  Text(
+                    '$balance CR',
+                    style: AppTheme.textStyle(
+                      KineticTypographyVariant.title,
+                      color: KineticColors.primary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: KineticSpacing.lg),
             Text(
@@ -232,6 +260,56 @@ class HomeScreen extends ConsumerWidget {
               variant: PPButtonVariant.secondary,
               onPressed: () => context.push('/purchase-credits'),
             ),
+            const SizedBox(height: KineticSpacing.lg),
+            PPCard(
+              onTap: () => context.push('/wearables'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.watch, color: KineticColors.primary),
+                      const SizedBox(width: KineticSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          'Activité',
+                          style: AppTheme.textStyle(
+                            KineticTypographyVariant.title,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        appleWatchConnected
+                            ? 'Apple Watch connectée'
+                            : 'Apple Watch disponible',
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.caption,
+                          color: KineticColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: KineticSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ActivityMetric(
+                          value: '${activity.sessions}',
+                          label: 'séances ce mois',
+                        ),
+                      ),
+                      Expanded(
+                        child: _ActivityMetric(
+                          value:
+                              '${activity.trend > 0 ? '+' : ''}${activity.trend}%',
+                          label: 'vs mois dernier',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -267,37 +345,28 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
+class _ActivityMetric extends StatelessWidget {
+  const _ActivityMetric({required this.value, required this.label});
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return PPCard(
-      child: Column(
-        children: [
-          Icon(icon, size: 18, color: KineticColors.primary),
-          const SizedBox(height: KineticSpacing.xs),
-          Text(
-            value,
-            style: AppTheme.textStyle(
-              KineticTypographyVariant.display,
-              color: KineticColors.primary,
-            ).copyWith(fontSize: 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: AppTheme.textStyle(
+            KineticTypographyVariant.title,
+            color: KineticColors.primary,
           ),
-          Text(
-            label,
-            style: AppTheme.textStyle(KineticTypographyVariant.caption),
-          ),
-        ],
-      ),
+        ),
+        Text(
+          label,
+          style: AppTheme.textStyle(KineticTypographyVariant.caption),
+        ),
+      ],
     );
   }
 }

@@ -331,13 +331,27 @@ describe('Partner routes', () => {
       },
     });
 
-    await app.prisma.booking.create({
+    const booking = await app.prisma.booking.create({
       data: {
         userId: user.id,
         slotId: slot.id,
         status: 'CHECKED_IN',
         creditsDeducted: 8,
         checkedInAt: new Date(),
+      },
+    });
+
+    await app.prisma.gymPayable.create({
+      data: {
+        bookingId: booking.id,
+        partnerId: partner.id,
+        facilityId: facility.id,
+        grossAmountMad: 8,
+        commissionMad: 0,
+        netAmountMad: 8,
+        status: 'PAID',
+        eligibleAt: new Date(),
+        paidAt: new Date(),
       },
     });
 
@@ -353,6 +367,8 @@ describe('Partner routes', () => {
     expect(payouts.length).toBe(1);
     expect(payouts[0].totalCredits).toBe(8);
     expect(payouts[0].checkedInBookings).toBe(1);
+    expect(payouts[0].paidMad).toBe(8);
+    expect(payouts[0].forecastMad).toBe(0);
   });
 
   it('lists and updates partner facilities', async () => {

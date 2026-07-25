@@ -49,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .login(email: _email.text, password: _password.text);
+          .login(email: _email.text.trim(), password: _password.text);
       if (mounted) context.go('/home');
     } catch (_) {
       setState(() => _error = 'Email ou mot de passe invalide.');
@@ -64,7 +64,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _isLoading = true;
     });
     try {
-      await ref.read(authControllerProvider.notifier).oauthSignIn(idToken: idToken, provider: provider);
+      await ref
+          .read(authControllerProvider.notifier)
+          .oauthSignIn(idToken: idToken, provider: provider);
       if (mounted) context.go('/home');
     } catch (_) {
       setState(() => _error = 'Impossible de finaliser la connexion sociale.');
@@ -83,22 +85,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       formTitle: 'Connexion',
       footer: Column(
         children: [
-          PPSocialLoginButtons(onIdToken: _handleOAuth, onError: (m) => setState(() => _error = m)),
+          PPSocialLoginButtons(
+            onIdToken: _handleOAuth,
+            onError: (m) => setState(() => _error = m),
+          ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'Pas encore de compte ? ',
-                style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.onSurfaceVariant)
-                    .copyWith(fontSize: 14),
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.body,
+                  color: KineticColors.onSurfaceVariant,
+                ).copyWith(fontSize: 14),
               ),
               GestureDetector(
                 onTap: () => context.push('/register'),
                 child: Text(
                   "S'inscrire",
-                  style: AppTheme.textStyle(KineticTypographyVariant.title, color: KineticColors.primary)
-                      .copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: AppTheme.textStyle(
+                    KineticTypographyVariant.title,
+                    color: KineticColors.primary,
+                  ).copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -124,7 +133,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _handleLogin(),
           suffixIcon: IconButton(
-            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, size: 18),
+            icon: Icon(
+              _showPassword ? Icons.visibility_off : Icons.visibility,
+              size: 18,
+            ),
             onPressed: () => setState(() => _showPassword = !_showPassword),
           ),
         ),
@@ -134,8 +146,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onTap: () => context.push('/forgot-password'),
             child: Text(
               'Mot de passe oublié ?',
-              style: AppTheme.textStyle(KineticTypographyVariant.body, color: KineticColors.primary)
-                  .copyWith(fontSize: 12, decoration: TextDecoration.underline),
+              style: AppTheme.textStyle(
+                KineticTypographyVariant.body,
+                color: KineticColors.primary,
+              ).copyWith(fontSize: 12, decoration: TextDecoration.underline),
             ),
           ),
         ),

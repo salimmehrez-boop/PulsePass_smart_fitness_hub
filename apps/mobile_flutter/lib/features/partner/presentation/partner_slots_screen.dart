@@ -8,7 +8,6 @@ import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_button.dart';
 import '../../../shared/widgets/pp_card.dart';
 import '../../../shared/widgets/pp_input.dart';
-import '../../../shared/widgets/pp_selectable_option.dart';
 import '../application/partner_providers.dart';
 import '../data/partner_api.dart';
 
@@ -60,7 +59,12 @@ class PartnerSlotsScreen extends ConsumerWidget {
           ),
         ),
         data: (slots) {
-          if (slots.isEmpty) {
+          final now = DateTime.now();
+          final visibleSlots = slots.where((slot) {
+            final startAt = DateTime.tryParse(slot['startAt'] as String? ?? '');
+            return startAt != null && startAt.isAfter(now);
+          }).toList();
+          if (visibleSlots.isEmpty) {
             return Center(
               child: Text(
                 'Aucun créneau.',
@@ -73,11 +77,11 @@ class PartnerSlotsScreen extends ConsumerWidget {
           }
           return ListView.separated(
             padding: const EdgeInsets.all(KineticSpacing.lg),
-            itemCount: slots.length,
+            itemCount: visibleSlots.length,
             separatorBuilder: (_, _) =>
                 const SizedBox(height: KineticSpacing.sm),
             itemBuilder: (context, i) {
-              final s = slots[i];
+              final s = visibleSlots[i];
               return PPCard(
                 child: Row(
                   children: [
@@ -105,12 +109,6 @@ class PartnerSlotsScreen extends ConsumerWidget {
                                 ),
                               ),
                             ],
-                          ),
-                          Text(
-                            s['facilityName'] as String,
-                            style: AppTheme.textStyle(
-                              KineticTypographyVariant.body,
-                            ),
                           ),
                           Text(
                             '${s['startAt']} — ${s['endAt']}',
@@ -188,22 +186,12 @@ class PartnerSlotsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: KineticSpacing.md),
                 Text(
-                  'Salle',
+                  facilities.first['name'] as String,
                   style: AppTheme.textStyle(
-                    KineticTypographyVariant.label,
+                    KineticTypographyVariant.body,
                     color: KineticColors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: KineticSpacing.sm),
-                for (final f in facilities) ...[
-                  PPSelectableOption(
-                    label: f['name'] as String,
-                    selected: facilityId == f['id'],
-                    onTap: () =>
-                        setSheetState(() => facilityId = f['id'] as String),
-                  ),
-                  const SizedBox(height: KineticSpacing.xs),
-                ],
                 const SizedBox(height: KineticSpacing.md),
                 Text(
                   'Activité',

@@ -81,6 +81,10 @@ export interface PartnerPayoutItem {
   grossMad: number;
   commissionMad: number;
   netMad: number;
+  paidMad: number;
+  forecastMad: number;
+  paidBookings: number;
+  forecastBookings: number;
 }
 
 export interface PartnerFacility {
@@ -649,7 +653,7 @@ export function createPartnerService(
 
     async listPayouts(partnerId) {
       const payables = await prisma.gymPayable.findMany({
-        where: { partnerId, status: { in: ['ELIGIBLE', 'IN_BATCH', 'PAID'] } },
+        where: { partnerId, status: { in: ['PENDING', 'ELIGIBLE', 'IN_BATCH', 'PAID'] } },
         include: { facility: { select: { id: true, name: true } } },
       });
 
@@ -664,12 +668,23 @@ export function createPartnerService(
           grossMad: 0,
           commissionMad: 0,
           netMad: 0,
+          paidMad: 0,
+          forecastMad: 0,
+          paidBookings: 0,
+          forecastBookings: 0,
         };
         entry.totalCredits += payable.netAmountMad;
         entry.checkedInBookings += 1;
         entry.grossMad += payable.grossAmountMad;
         entry.commissionMad += payable.commissionMad;
         entry.netMad += payable.netAmountMad;
+        if (payable.status === 'PAID') {
+          entry.paidMad += payable.netAmountMad;
+          entry.paidBookings += 1;
+        } else {
+          entry.forecastMad += payable.netAmountMad;
+          entry.forecastBookings += 1;
+        }
         map.set(facility.id, entry);
       }
 

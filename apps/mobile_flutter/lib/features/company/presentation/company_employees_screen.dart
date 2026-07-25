@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_button.dart';
 import '../../../shared/widgets/pp_card.dart';
+import '../../../shared/widgets/pp_input.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/company_providers.dart';
 
@@ -92,15 +93,15 @@ class CompanyEmployeesScreen extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: PPButton(
-                                title:
-                                    'Financer ${organization.employerContribution} MAD',
+                                title: 'Cofinancer',
                                 size: PPButtonSize.sm,
                                 onPressed: member['status'] == 'ACTIVE'
-                                    ? () => _fund(
+                                    ? () => _promptFunding(
+                                        context,
                                         ref,
                                         organization.id,
                                         member['id'] as String,
-                                        organization.employerContribution,
+                                        organization.monthlyWalletCap,
                                       )
                                     : null,
                               ),
@@ -152,11 +153,82 @@ class CompanyEmployeesScreen extends ConsumerWidget {
     String memberId,
     int amount,
   ) async {
-    await ref
-        .read(companyApiProvider)
-        .fundEmployee(organizationId, memberId, amount);
-    ref.invalidate(companyMembersProvider(organizationId));
-    ref.invalidate(companyDashboardProvider(organizationId));
+    try {
+      await ref
+          .read(companyApiProvider)
+          .fundEmployee(organizationId, memberId, amount);
+      ref.invalidate(companyMembersProvider(organizationId));
+      ref.invalidate(companyDashboardProvider(organizationId));
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<void> _promptFunding(
+    BuildContext context,
+    WidgetRef ref,
+    String organizationId,
+    String memberId,
+    int monthlyThreshold,
+  ) async {
+    final controller = TextEditingController();
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cofinancement libre'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PPInput(
+              controller: controller,
+              label: 'Montant (MAD)',
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: KineticSpacing.sm),
+            Text(
+              'Seuil de contrôle mensuel : $monthlyThreshold MAD.',
+              style: AppTheme.textStyle(
+                KineticTypographyVariant.caption,
+                color: KineticColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () {
+              final value = int.tryParse(controller.text);
+              if (value != null && value > 0) {
+                Navigator.pop(dialogContext, value);
+              }
+            },
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (amount == null || !context.mounted) return;
+    try {
+      await _fund(ref, organizationId, memberId, amount);
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$amount MAD ajoutés.')));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Seuil mensuel dépassé ou opération impossible.'),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _setStatus(

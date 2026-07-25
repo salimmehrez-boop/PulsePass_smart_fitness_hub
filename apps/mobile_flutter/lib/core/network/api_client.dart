@@ -8,14 +8,17 @@ import 'api_exception.dart';
 /// JSON/text response negotiation surfaced as [ApiException].
 class ApiClient {
   ApiClient({required String baseUrl, required TokenStorage tokenStorage})
-      : _tokenStorage = tokenStorage,
-        _dio = Dio(
-          BaseOptions(
-            baseUrl: baseUrl,
-            headers: const {'Content-Type': 'application/json'},
-            validateStatus: (_) => true,
-          ),
-        );
+    : _tokenStorage = tokenStorage,
+      _dio = Dio(
+        BaseOptions(
+          baseUrl: baseUrl,
+          connectTimeout: const Duration(seconds: 10),
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
+          headers: const {'Content-Type': 'application/json'},
+          validateStatus: (_) => true,
+        ),
+      );
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
@@ -29,7 +32,8 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) =>
       _request('PATCH', path, body: body);
 
-  Future<dynamic> delete(String path, {Object? body}) => _request('DELETE', path, body: body);
+  Future<dynamic> delete(String path, {Object? body}) =>
+      _request('DELETE', path, body: body);
 
   Future<dynamic> _request(
     String method,

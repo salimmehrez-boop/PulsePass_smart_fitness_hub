@@ -1,248 +1,200 @@
 import { PrismaClient } from '@prisma/client';
-import type { ActivityType } from '@prisma/client';
-import { hashPassword } from '../src/lib/passwords.js';
-import crypto from 'crypto';
-
-const prisma = new PrismaClient();
-
-const CASA_CENTER = { lat: 33.5731, lng: -7.5898 };
-
-function randomOffset(maxKm: number): { lat: number; lng: number } {
-  const kmPerDegreeLat = 111;
-  const kmPerDegreeLng = 111 * Math.cos((CASA_CENTER.lat * Math.PI) / 180);
-
-  const offsetLat = (Math.random() * 2 - 1) * (maxKm / kmPerDegreeLat);
-  const offsetLng = (Math.random() * 2 - 1) * (maxKm / kmPerDegreeLng);
-
-  return {
-    lat: CASA_CENTER.lat + offsetLat,
-    lng: CASA_CENTER.lng + offsetLng,
-  };
-}
-
 import type {
+  ActivityType,
   EquipmentType,
   AmenityType,
   EventCategory,
   EventLevel,
   ActivityType as PrismaActivityType,
 } from '@prisma/client';
+import { hashPassword } from '../src/lib/passwords.js';
+import crypto from 'crypto';
+import { readFile } from 'node:fs/promises';
 
-const FACILITIES: {
+const prisma = new PrismaClient();
+
+const GYM_MARKET_PATH = new URL('./data/gym-market-verified.json', import.meta.url);
+const DEMO_GYM_LOCATION_ID = 'PP-GYM-0005';
+const DEFAULT_DEMO_SLOT_PRICE_MAD = 35;
+const DEMO_GYM_VISIT_PRICE_MAD = 50;
+const DEMO_EVENT_CENTER = { latitude: 33.5731, longitude: -7.5898 };
+
+interface GymMarketRecord {
+  sourceRow: number;
+  locationId: string;
   name: string;
-  description: string;
+  brand: string | null;
+  city: string;
+  district: string | null;
+  venueType: string | null;
   address: string;
-  equipment: EquipmentType[];
-  amenities: AmenityType[];
-  superficie: number;
-  basePrice: number;
-}[] = [
-  {
-    name: 'Iron Pulse Casablanca',
-    description: 'Salle premium de musculation et CrossFit au cœur de Casablanca.',
-    address: '12 Rue Mohammed V, Casablanca',
-    equipment: ['FREE_WEIGHTS', 'MACHINES', 'CROSSFIT'],
-    amenities: ['SHOWERS', 'LOCKERS'],
-    superficie: 800,
-    basePrice: 300,
-  },
-  {
-    name: 'Zen Studio Montmartre',
-    description: 'Studio dédié au yoga, pilates et au bien-être.',
-    address: '45 Rue Allal Ben Abdellah, Casablanca',
-    equipment: ['MAT_AREA', 'PILATES'],
-    amenities: ['SAUNA', 'SHOWERS', 'TOWEL_SERVICE'],
-    superficie: 350,
-    basePrice: 250,
-  },
-  {
-    name: 'Aqua Dome Bastille',
-    description: 'Centre aquatique avec piscine olympique et cours de natation.',
-    address: '8 Boulevard Zerktouni, Casablanca',
-    equipment: ['SWIMMING_LANE', 'CARDIO'],
-    amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING'],
-    superficie: 2500,
-    basePrice: 350,
-  },
-  {
-    name: 'Padel Club XV',
-    description: '4 terrains de padel couverts dans le 15ème arrondissement.',
-    address: "102 Boulevard d'Anfa, Casablanca",
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOP', 'BAR', 'PARKING', 'SHOWERS'],
-    superficie: 1200,
-    basePrice: 400,
-  },
-  {
-    name: 'Run Base Nation',
-    description: 'Espace running et boxe pour les sportifs exigeants.',
-    address: '2 Place Mohammed V, Casablanca',
-    equipment: ['BOXING', 'CARDIO'],
-    amenities: ['SHOWERS', 'LOCKERS'],
-    superficie: 600,
-    basePrice: 280,
-  },
-  {
-    name: 'Dance Factory République',
-    description: 'Studio de danse moderne, hip-hop et contemporain.',
-    address: '15 Boulevard Voltaire, 75011 Casablanca',
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOWERS'],
-    superficie: 400,
-    basePrice: 260,
-  },
-  {
-    name: 'CrossFit Le Marais',
-    description: 'Box CrossFit avec coaching personnalisé et communauté active.',
-    address: '28 Rue de Bretagne, 75003 Casablanca',
-    equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
-    amenities: ['SHOWERS', 'LOCKERS'],
-    superficie: 700,
-    basePrice: 320,
-  },
-  {
-    name: 'Oasis Piscine Saint-Germain',
-    description: 'Piscine chauffée et cours aquagym dans le 6ème.',
-    address: '6 Rue de Seine, 75006 Casablanca',
-    equipment: ['SWIMMING_LANE'],
-    amenities: ['POOL', 'JACUZZI', 'SAUNA', 'SHOWERS'],
-    superficie: 1800,
-    basePrice: 380,
-  },
-  {
-    name: 'Sunset Yoga Buttes-Chaumont',
-    description: 'Cours de yoga en plein air et en studio près du parc.',
-    address: '1 Rue Botzaris, 75019 Casablanca',
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOWERS', 'BAR'],
-    superficie: 300,
-    basePrice: 220,
-  },
-  {
-    name: 'Elite Boxing Defense',
-    description: 'Salle de boxe française et anglaise avec coachs diplômés.',
-    address: '33 Avenue de Clichy, 75017 Casablanca',
-    equipment: ['BOXING', 'MAT_AREA'],
-    amenities: ['SHOWERS', 'LOCKERS'],
-    superficie: 550,
-    basePrice: 290,
-  },
-  {
-    name: 'Muscle District Bercy',
-    description: 'Grande salle de musculation ouverte 24/7.',
-    address: '51 Rue de Bercy, 75012 Casablanca',
-    equipment: ['MACHINES', 'FREE_WEIGHTS', 'CARDIO'],
-    amenities: ['SAUNA', 'LOCKERS', 'PARKING'],
-    superficie: 1500,
-    basePrice: 270,
-  },
-  {
-    name: 'Nirvana Pilates Etoile',
-    description: 'Studio haut de gamme de Pilates reformer.',
-    address: '10 Avenue de Wagram, 75008 Casablanca',
-    equipment: ['PILATES', 'MAT_AREA'],
-    amenities: ['SHOWERS', 'LOCKERS', 'TOWEL_SERVICE'],
-    superficie: 280,
-    basePrice: 340,
-  },
-  {
-    name: 'Terre de Padel Neuilly',
-    description: 'Terrains de padel en extérieur et en intérieur.',
-    address: '25 Avenue Charles de Gaulle, 92200 Neuilly-sur-Seine',
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOP', 'BAR', 'PARKING', 'SHOWERS'],
-    superficie: 1600,
-    basePrice: 420,
-  },
-  {
-    name: 'Vitalité Aquatique Passy',
-    description: 'Centre aquatique familial avec cours pour tous niveaux.',
-    address: '78 Rue de Passy, 75016 Casablanca',
-    equipment: ['SWIMMING_LANE'],
-    amenities: ['POOL', 'SHOWERS', 'LOCKERS', 'PARKING', 'CHILDCARE'],
-    superficie: 3000,
-    basePrice: 360,
-  },
-  {
-    name: 'Momentum Fitness Belleville',
-    description: 'Salle de fitness et cours collectifs dans une ambiance urbaine.',
-    address: '5 Rue de Belleville, 75020 Casablanca',
-    equipment: ['MACHINES', 'CARDIO', 'MAT_AREA'],
-    amenities: ['SHOWERS', 'LOCKERS', 'WIFI'],
-    superficie: 900,
-    basePrice: 240,
-  },
-  {
-    name: 'Harmonie Yoga Luxembourg',
-    description: 'Cours de yoga et méditation près du jardin du Luxembourg.',
-    address: '21 Rue Vavin, 75006 Casablanca',
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOWERS', 'BAR', 'TOWEL_SERVICE'],
-    superficie: 250,
-    basePrice: 300,
-  },
-  {
-    name: 'Strike CrossFit Gobelins',
-    description: 'Box CrossFit avec séances en petits groupes.',
-    address: '60 Avenue des Gobelins, 75013 Casablanca',
-    equipment: ['CROSSFIT', 'FREE_WEIGHTS'],
-    amenities: ['SHOWERS'],
-    superficie: 650,
-    basePrice: 310,
-  },
-  {
-    name: 'Pulse Dance Canal',
-    description: 'Studio de danse au bord du canal Saint-Martin.',
-    address: '40 Quai de Jemmapes, 75010 Casablanca',
-    equipment: ['MAT_AREA'],
-    amenities: ['SHOWERS', 'BAR'],
-    superficie: 320,
-    basePrice: 250,
-  },
-  {
-    name: 'Iron Will Boxing Oberkampf',
-    description: 'Boxe, kickboxing et MMA dans une ambiance underground.',
-    address: '12 Rue Saint-Maur, 75011 Casablanca',
-    equipment: ['BOXING', 'MAT_AREA', 'FREE_WEIGHTS'],
-    amenities: ['SHOWERS', 'LOCKERS'],
-    superficie: 480,
-    basePrice: 300,
-  },
-  {
-    name: 'Respire Padel La Défense',
-    description: 'Complexe de padel moderne aux pieds des tours.',
-    address: '5 Le Parvis, 92000 La Défense',
-    equipment: ['MAT_AREA', 'CARDIO'],
-    amenities: ['PARKING', 'RESTAURANT', 'SHOP', 'SHOWERS', 'HAMMAM'],
-    superficie: 2200,
-    basePrice: 450,
-  },
-];
+  latitude: number;
+  longitude: number;
+  googleRating: number | null;
+  reviewCount: number | null;
+  mapsOpenStatusSnapshot: string | null;
+  activities: string[];
+  amenities: string[];
+  phone: string | null;
+  website: string | null;
+  legacyPricingNotes: string | null;
+  partnerEntryPriceMad: number | null;
+  openSlotModel: string | null;
+  partnershipPriority: string | null;
+  commercialStatus: string | null;
+  googleMapsUrl: string | null;
+  sourceUrl: string | null;
+  sourceType: string | null;
+  lastVerified: string | null;
+  verificationStatus: string;
+  notes: string | null;
+}
 
-function activityForFacility(index: number): ActivityType {
-  const activities: ActivityType[] = [
-    'MUSCULATION',
-    'YOGA',
-    'SWIMMING',
-    'PADEL',
-    'RUNNING',
-    'DANCE',
-    'CROSSFIT',
-    'SWIMMING',
-    'YOGA',
-    'BOXING',
-    'MUSCULATION',
-    'PILATES',
-    'PADEL',
-    'SWIMMING',
-    'MUSCULATION',
-    'YOGA',
-    'CROSSFIT',
-    'DANCE',
-    'BOXING',
-    'PADEL',
+interface GymMarketSnapshot {
+  source: {
+    workbook: string;
+    sheet: string;
+    workbookSha256: string;
+    selectionRule: string;
+    sourceRecordCount: number;
+    selectedRecordCount: number;
+    commercialDisclaimer: string;
+  };
+  records: GymMarketRecord[];
+}
+
+async function loadGymMarketSnapshot(): Promise<GymMarketSnapshot> {
+  const snapshot = JSON.parse(await readFile(GYM_MARKET_PATH, 'utf8')) as GymMarketSnapshot;
+
+  if (snapshot.records.length !== snapshot.source.selectedRecordCount) {
+    throw new Error('Gym market snapshot record count does not match its metadata.');
+  }
+
+  const locationIds = new Set(snapshot.records.map(item => item.locationId));
+  if (locationIds.size !== snapshot.records.length) {
+    throw new Error('Gym market snapshot contains duplicate location IDs.');
+  }
+
+  const demoGym = snapshot.records.find(item => item.locationId === DEMO_GYM_LOCATION_ID);
+  if (!demoGym) {
+    throw new Error(`Demo gym ${DEMO_GYM_LOCATION_ID} is missing from the market snapshot.`);
+  }
+
+  return snapshot;
+}
+
+function normalizedMarketText(record: GymMarketRecord): string {
+  return [record.name, record.brand, record.venueType, ...record.activities, ...record.amenities]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
+function activitiesForMarketFacility(record: GymMarketRecord): ActivityType[] {
+  const text = normalizedMarketText(record);
+  const activities: ActivityType[] = [];
+  const add = (activity: ActivityType) => {
+    if (!activities.includes(activity)) activities.push(activity);
+  };
+
+  if (/gym|fitness|musculation|barbell|body/.test(text)) add('MUSCULATION');
+  if (/pool|piscine|swim|aqua/.test(text)) add('SWIMMING');
+  if (/boxing|boxe|fight|mma|kickbox|muay|bjj/.test(text)) add('BOXING');
+  if (/crossfit|hyrox/.test(text)) add('CROSSFIT');
+  if (/yoga/.test(text)) add('YOGA');
+  if (/pilates/.test(text)) add('PILATES');
+  if (/padel/.test(text)) add('PADEL');
+  if (/running|course/.test(text)) add('RUNNING');
+  if (/dance|danse/.test(text)) add('DANCE');
+  if (/cycling|spinning|vélo|velo/.test(text)) add('CYCLING');
+  if (/tennis/.test(text)) add('TENNIS');
+  if (/football|soccer/.test(text)) add('FOOTBALL');
+  if (/basket/.test(text)) add('BASKETBALL');
+  if (/volley/.test(text)) add('VOLLEYBALL');
+  if (activities.length === 0) add('MUSCULATION');
+
+  return activities;
+}
+
+function equipmentForMarketFacility(activities: ActivityType[]): EquipmentType[] {
+  const equipment = new Set<EquipmentType>();
+  for (const activity of activities) {
+    if (activity === 'MUSCULATION') {
+      equipment.add('CARDIO');
+      equipment.add('FREE_WEIGHTS');
+      equipment.add('MACHINES');
+    }
+    if (activity === 'SWIMMING') equipment.add('SWIMMING_LANE');
+    if (activity === 'BOXING') {
+      equipment.add('BOXING');
+      equipment.add('MAT_AREA');
+    }
+    if (activity === 'CROSSFIT') {
+      equipment.add('CROSSFIT');
+      equipment.add('FREE_WEIGHTS');
+    }
+    if (['YOGA', 'DANCE'].includes(activity)) equipment.add('MAT_AREA');
+    if (activity === 'PILATES') {
+      equipment.add('PILATES');
+      equipment.add('MAT_AREA');
+    }
+    if (activity === 'CYCLING') {
+      equipment.add('CYCLING');
+      equipment.add('CARDIO');
+    }
+  }
+  return Array.from(equipment);
+}
+
+function amenitiesForMarketFacility(record: GymMarketRecord): AmenityType[] {
+  const text = normalizedMarketText(record);
+  const amenities = new Set<AmenityType>();
+  const mappings: Array<[RegExp, AmenityType]> = [
+    [/pool|piscine/, 'POOL'],
+    [/sauna/, 'SAUNA'],
+    [/hammam/, 'HAMMAM'],
+    [/jacuzzi/, 'JACUZZI'],
+    [/spa/, 'SPA'],
+    [/shower|douche|vestiaire/, 'SHOWERS'],
+    [/locker|casier/, 'LOCKERS'],
+    [/parking/, 'PARKING'],
+    [/wifi|wi-fi/, 'WIFI'],
+    [/bar|juice|café|cafe|snack/, 'BAR'],
+    [/restaurant/, 'RESTAURANT'],
+    [/shop|boutique/, 'SHOP'],
+    [/childcare|garderie/, 'CHILDCARE'],
+    [/towel|serviette/, 'TOWEL_SERVICE'],
+    [/physio|kiné|kine/, 'PHYSIO'],
   ];
-  return activities[index % activities.length];
+  for (const [pattern, amenity] of mappings) {
+    if (pattern.test(text)) amenities.add(amenity);
+  }
+  return Array.from(amenities);
+}
+
+function marketFacilityDescription(record: GymMarketRecord): string {
+  const type = record.venueType ?? 'Salle de sport';
+  const rating =
+    record.googleRating == null
+      ? ''
+      : ` Note Google Maps : ${record.googleRating.toFixed(1)}/5${record.reviewCount ? ` (${record.reviewCount} avis)` : ''}.`;
+  return (
+    `${type} à ${record.city} — référence ${record.locationId} issue de la base de marché PulsePass.` +
+    rating +
+    ' Données de démonstration : partenariat et créneaux à confirmer avant mise en production.'
+  );
+}
+
+function marketFacilityAddress(record: GymMarketRecord): string {
+  return record.address.toLowerCase().includes(record.city.toLowerCase())
+    ? record.address
+    : `${record.address}, ${record.city}`;
+}
+
+function demoSlotPrice(record: GymMarketRecord): number {
+  if (record.partnerEntryPriceMad != null) return record.partnerEntryPriceMad;
+  if (record.locationId === DEMO_GYM_LOCATION_ID) return 50;
+  return DEFAULT_DEMO_SLOT_PRICE_MAD;
 }
 
 function addDays(date: Date, days: number): Date {
@@ -305,6 +257,7 @@ const BADGES = [
 async function main() {
   console.log('Start seeding...');
 
+  await prisma.gymPayable.deleteMany();
   await prisma.booking.deleteMany();
   await prisma.timeSlot.deleteMany();
   await prisma.facility.deleteMany();
@@ -326,6 +279,20 @@ async function main() {
       emailVerified: new Date(),
     },
     update: { password: gymPassword, role: 'PARTNER', isActive: true },
+  });
+
+  const catalogPassword = await hashPassword('Catalog123');
+  const catalogPartner = await prisma.user.upsert({
+    where: { email: 'catalog@pulsepass.internal' },
+    create: {
+      email: 'catalog@pulsepass.internal',
+      password: catalogPassword,
+      firstName: 'PulsePass',
+      lastName: 'Catalog',
+      role: 'PARTNER',
+      emailVerified: new Date(),
+    },
+    update: { password: catalogPassword, role: 'PARTNER', isActive: true },
   });
 
   const employeePassword = await hashPassword('Employee123');
@@ -418,23 +385,26 @@ async function main() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  for (let i = 0; i < FACILITIES.length; i++) {
-    const data = FACILITIES[i];
-    const coords = randomOffset(8);
-    const activity = activityForFacility(i);
+  const gymMarketSnapshot = await loadGymMarketSnapshot();
+  let gymFacilityId: string | null = null;
+  for (const data of gymMarketSnapshot.records) {
+    const isDemoGym = data.locationId === DEMO_GYM_LOCATION_ID;
+    const activities = activitiesForMarketFacility(data);
+    const equipment = equipmentForMarketFacility(activities);
+    const amenities = amenitiesForMarketFacility(data);
+    const slotPrice = demoSlotPrice(data);
 
     const facility = await prisma.facility.create({
       data: {
-        partnerId: gymUser.id,
+        partnerId: isDemoGym ? gymUser.id : catalogPartner.id,
         name: data.name,
-        description: data.description,
-        address: data.address,
-        latitude: coords.lat,
-        longitude: coords.lng,
-        photos: [`https://picsum.photos/seed/${encodeURIComponent(data.name)}/400/300`],
-        equipment: data.equipment,
-        amenities: data.amenities,
-        superficie: data.superficie,
+        description: marketFacilityDescription(data),
+        address: marketFacilityAddress(data),
+        latitude: data.latitude,
+        longitude: data.longitude,
+        photos: [],
+        equipment,
+        amenities,
         openingHours: {
           monday: '06:00-23:00',
           tuesday: '06:00-23:00',
@@ -447,21 +417,23 @@ async function main() {
       },
     });
 
+    if (isDemoGym) gymFacilityId = facility.id;
+
     const slots = [];
     for (let day = 0; day < 7; day++) {
-      for (let hour = 7; hour < 22; hour += 2) {
+      for (const [slotIndex, hour] of [7, 12, 17, 20].entries()) {
         const startAt = setTime(addDays(today, day), hour, 0);
         const endAt = setTime(addDays(today, day), hour + 1, 30);
-        const capacity = 6 + Math.floor(Math.random() * 14);
-        const creditCost = Math.round(data.basePrice / 100 + Math.floor(Math.random() * 3));
 
         slots.push({
           facilityId: facility.id,
-          activityType: activity,
+          activityType: activities[(day + slotIndex) % activities.length],
           startAt,
           endAt,
-          capacity,
-          creditCost,
+          capacity: 12,
+          creditCost: slotPrice,
+          gymPayoutMad: slotPrice,
+          cancellationWindowHours: 24,
         });
       }
     }
@@ -469,7 +441,62 @@ async function main() {
     await prisma.timeSlot.createMany({ data: slots });
   }
 
-  console.log(`Seeded ${FACILITIES.length} facilities with slots.`);
+  console.log(
+    `Seeded ${gymMarketSnapshot.records.length} Excel-backed facilities with demo slots ` +
+      `from ${gymMarketSnapshot.source.workbook} / ${gymMarketSnapshot.source.sheet}.`
+  );
+
+  if (gymFacilityId) {
+    const visitSpecs = [
+      { daysAgo: 8, status: 'PAID' as const, paid: true },
+      { daysAgo: 2, status: 'ELIGIBLE' as const, paid: false },
+    ];
+
+    for (const visit of visitSpecs) {
+      const startAt = setTime(addDays(today, -visit.daysAgo), 18, 0);
+      const endAt = setTime(addDays(today, -visit.daysAgo), 19, 0);
+      const slot = await prisma.timeSlot.create({
+        data: {
+          facilityId: gymFacilityId,
+          activityType: 'MUSCULATION',
+          startAt,
+          endAt,
+          capacity: 12,
+          currentBookings: 1,
+          creditCost: DEMO_GYM_VISIT_PRICE_MAD,
+          gymPayoutMad: DEMO_GYM_VISIT_PRICE_MAD,
+        },
+      });
+      const booking = await prisma.booking.create({
+        data: {
+          userId: demoUser.id,
+          slotId: slot.id,
+          status: 'CHECKED_IN',
+          qrToken: crypto.randomUUID(),
+          creditsDeducted: DEMO_GYM_VISIT_PRICE_MAD,
+          organizationId: demoOrganization.id,
+          employerCreditsDeducted: 30,
+          employeeCreditsDeducted: 20,
+          gymPayoutMad: DEMO_GYM_VISIT_PRICE_MAD,
+          netGymPayableMad: DEMO_GYM_VISIT_PRICE_MAD,
+          checkedInAt: new Date(startAt.getTime() + 10 * 60 * 1000),
+        },
+      });
+      await prisma.gymPayable.create({
+        data: {
+          bookingId: booking.id,
+          partnerId: gymUser.id,
+          facilityId: gymFacilityId,
+          grossAmountMad: DEMO_GYM_VISIT_PRICE_MAD,
+          commissionMad: 0,
+          netAmountMad: DEMO_GYM_VISIT_PRICE_MAD,
+          status: visit.status,
+          eligibleAt: endAt,
+          paidAt: visit.paid ? new Date(endAt.getTime() + 24 * 60 * 60 * 1000) : null,
+        },
+      });
+    }
+  }
 
   // Create a demo booking for the demo user
   const futureSlot = await prisma.timeSlot.findFirst({
@@ -623,8 +650,8 @@ async function seedEvents(organizerId: string) {
         startAt,
         endAt,
         address: data.address,
-        latitude: CASA_CENTER.lat + (Math.random() - 0.5) * 0.1,
-        longitude: CASA_CENTER.lng + (Math.random() - 0.5) * 0.1,
+        latitude: DEMO_EVENT_CENTER.latitude + (Math.random() - 0.5) * 0.1,
+        longitude: DEMO_EVENT_CENTER.longitude + (Math.random() - 0.5) * 0.1,
         capacity: data.capacity,
         price: data.price,
         requiresMedical: data.requiresMedical,

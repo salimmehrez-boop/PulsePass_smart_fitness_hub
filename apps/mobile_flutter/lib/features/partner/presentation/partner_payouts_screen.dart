@@ -65,32 +65,64 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
           ),
         ),
         data: (payouts) {
-          final total = payouts.fold<num>(
+          final paid = payouts.fold<num>(
             0,
-            (s, p) => s + (p['netMad'] as num),
+            (s, p) => s + ((p['paidMad'] as num?) ?? 0),
+          );
+          final forecast = payouts.fold<num>(
+            0,
+            (s, p) => s + ((p['forecastMad'] as num?) ?? 0),
           );
 
           return ListView(
             padding: const EdgeInsets.all(KineticSpacing.lg),
             children: [
-              PPCard(
-                child: Column(
-                  children: [
-                    Text(
-                      '$total MAD',
-                      style: AppTheme.textStyle(
-                        KineticTypographyVariant.headline,
-                        color: KineticColors.primary,
+              Row(
+                children: [
+                  Expanded(
+                    child: PPCard(
+                      child: Column(
+                        children: [
+                          Text(
+                            '$paid MAD',
+                            style: AppTheme.textStyle(
+                              KineticTypographyVariant.title,
+                              color: KineticColors.success,
+                            ),
+                          ),
+                          Text(
+                            'Déjà reçu',
+                            style: AppTheme.textStyle(
+                              KineticTypographyVariant.caption,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      'Total à verser',
-                      style: AppTheme.textStyle(
-                        KineticTypographyVariant.caption,
+                  ),
+                  const SizedBox(width: KineticSpacing.sm),
+                  Expanded(
+                    child: PPCard(
+                      child: Column(
+                        children: [
+                          Text(
+                            '$forecast MAD',
+                            style: AppTheme.textStyle(
+                              KineticTypographyVariant.title,
+                              color: KineticColors.primary,
+                            ),
+                          ),
+                          Text(
+                            'À recevoir',
+                            style: AppTheme.textStyle(
+                              KineticTypographyVariant.caption,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: KineticSpacing.md),
               PPButton(
@@ -123,7 +155,7 @@ class _PartnerPayoutsScreenState extends ConsumerState<PartnerPayoutsScreen> {
                               ),
                             ),
                             Text(
-                              '${p['checkedInBookings']} séances réalisées',
+                              '${p['paidBookings'] ?? 0} payée(s) · ${p['forecastBookings'] ?? 0} à prévoir',
                               style: AppTheme.textStyle(
                                 KineticTypographyVariant.caption,
                                 color: KineticColors.onSurfaceVariant,

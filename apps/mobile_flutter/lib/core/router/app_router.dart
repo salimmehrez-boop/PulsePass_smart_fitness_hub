@@ -451,7 +451,7 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: '/gym/check-in',
                 builder: (context, state) =>
-                    const PartnerCheckInScreen(showBack: false),
+                    const PartnerCheckInsScreen(showBack: false),
               ),
             ],
           ),

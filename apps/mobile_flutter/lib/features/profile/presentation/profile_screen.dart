@@ -101,13 +101,8 @@ class ProfileScreen extends ConsumerWidget {
           if (user?.isGym == true) ...[
             _MenuItem(
               icon: Icons.store,
-              label: 'Paramètres des salles',
+              label: 'Informations de ma salle',
               onTap: () => context.push('/partner/facilities'),
-            ),
-            _MenuItem(
-              icon: Icons.analytics,
-              label: 'Analyses détaillées',
-              onTap: () => context.push('/partner/analytics'),
             ),
           ],
           const SizedBox(height: KineticSpacing.lg),

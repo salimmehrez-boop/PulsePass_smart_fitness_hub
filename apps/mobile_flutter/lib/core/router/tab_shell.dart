@@ -21,7 +21,7 @@ const _companyTabItems = [
 const _gymTabItems = [
   PPTabItem(label: 'Activité', icon: Icons.dashboard),
   PPTabItem(label: 'Créneaux', icon: Icons.calendar_month),
-  PPTabItem(label: 'Check-in', icon: Icons.qr_code_scanner),
+  PPTabItem(label: 'Visites', icon: Icons.how_to_reg),
   PPTabItem(label: 'Paiements', icon: Icons.payments),
   PPTabItem(label: 'Profil', icon: Icons.person),
 ];

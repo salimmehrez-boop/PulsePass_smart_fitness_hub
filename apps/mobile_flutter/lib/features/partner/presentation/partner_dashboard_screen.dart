@@ -19,6 +19,7 @@ class PartnerDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(partnerDashboardProvider);
+    final facilitiesAsync = ref.watch(partnerFacilitiesProvider);
 
     return Scaffold(
       backgroundColor: KineticColors.background,
@@ -40,19 +41,14 @@ class PartnerDashboardScreen extends ConsumerWidget {
         data: (dashboard) {
           final metrics = (dashboard['metrics'] as List)
               .cast<Map<String, dynamic>>();
+          final metric = metrics.isEmpty ? null : metrics.first;
+          final facilities = facilitiesAsync.valueOrNull ?? const [];
+          final facility = facilities.isEmpty ? null : facilities.first;
 
           return ListView(
             padding: const EdgeInsets.all(KineticSpacing.lg),
             children: [
-              Text(
-                '${dashboard['periodStart']} — ${dashboard['periodEnd']}',
-                style: AppTheme.textStyle(
-                  KineticTypographyVariant.caption,
-                  color: KineticColors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: KineticSpacing.lg),
-              if (metrics.isEmpty)
+              if (metric == null)
                 Text(
                   'Aucune salle rattachée à votre compte.',
                   style: AppTheme.textStyle(
@@ -60,31 +56,45 @@ class PartnerDashboardScreen extends ConsumerWidget {
                     color: KineticColors.onSurfaceVariant,
                   ),
                 ),
-              for (final m in metrics) ...[
+              if (metric != null) ...[
                 PPCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        m['facilityName'] as String,
+                        metric['facilityName'] as String,
                         style: AppTheme.textStyle(
-                          KineticTypographyVariant.title,
+                          KineticTypographyVariant.headline,
                         ),
                       ),
+                      if (facility?['address'] != null)
+                        Text(
+                          facility!['address'] as String,
+                          style: AppTheme.textStyle(
+                            KineticTypographyVariant.caption,
+                            color: KineticColors.onSurfaceVariant,
+                          ),
+                        ),
                       const SizedBox(height: KineticSpacing.sm),
                       Wrap(
                         spacing: KineticSpacing.sm,
                         runSpacing: KineticSpacing.sm,
                         children: [
-                          _StatTile('Revenu net', '${m['netRevenueMad']} MAD'),
-                          _StatTile('Check-ins', '${m['checkedInBookings']}'),
-                          _StatTile('Réservations', '${m['totalBookings']}'),
-                          _StatTile('Remplissage', '${m['fillRate']}%'),
-                          _StatTile('No-shows', '${m['noShows']}'),
-                          _StatTile('Membres actifs', '${m['activeMembers']}'),
                           _StatTile(
-                            'Créneaux à venir',
-                            '${m['upcomingSlots']}',
+                            'Créneaux ouverts',
+                            '${metric['upcomingSlots']}',
+                          ),
+                          _StatTile(
+                            'Visites récentes',
+                            '${metric['checkedInBookings']}',
+                          ),
+                          _StatTile(
+                            'Réservations',
+                            '${metric['totalBookings']}',
+                          ),
+                          _StatTile(
+                            'Revenu net',
+                            '${metric['netRevenueMad']} MAD',
                           ),
                         ],
                       ),
@@ -93,31 +103,6 @@ class PartnerDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: KineticSpacing.md),
               ],
-              const SizedBox(height: KineticSpacing.md),
-              _NavButton(
-                label: 'Analytics',
-                onTap: () => context.push('/partner/analytics'),
-              ),
-              _NavButton(
-                label: 'Gérer les créneaux',
-                onTap: () => context.push('/partner/slots'),
-              ),
-              _NavButton(
-                label: 'Check-ins du jour',
-                onTap: () => context.push('/partner/check-ins'),
-              ),
-              _NavButton(
-                label: 'Versements',
-                onTap: () => context.push('/partner/payouts'),
-              ),
-              _NavButton(
-                label: 'Paramètres des salles',
-                onTap: () => context.push('/partner/facilities'),
-              ),
-              _NavButton(
-                label: 'Scanner un check-in',
-                onTap: () => context.push('/partner/check-in'),
-              ),
             ],
           );
         },
@@ -151,37 +136,6 @@ class _StatTile extends StatelessWidget {
             style: AppTheme.textStyle(KineticTypographyVariant.caption),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NavButton extends StatelessWidget {
-  const _NavButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: KineticSpacing.sm),
-      child: PPCard(
-        onTap: onTap,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTheme.textStyle(KineticTypographyVariant.body),
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: KineticColors.onSurfaceVariant,
-            ),
-          ],
-        ),
       ),
     );
   }
