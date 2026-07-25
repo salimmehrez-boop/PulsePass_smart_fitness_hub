@@ -68,3 +68,19 @@ jobs:
           path: apps/mobile_flutter/PulsePassBeta-ios26-unsigned.tar.gz
           if-no-files-found: error
           retention-days: 7
+
+      - name: Prepare iOS 26 developer disk images
+        run: |
+          sudo xcrun devicectl manage ddis update
+          sudo tar -czf "$RUNNER_TEMP/iOS-26-DDI.tar.gz" \
+            -C /Library/Developer/DeveloperDiskImages \
+            iOS_DDI
+          sudo chown "$USER" "$RUNNER_TEMP/iOS-26-DDI.tar.gz"
+
+      - name: Upload iOS 26 developer disk images
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-26-DDI
+          path: ${{ runner.temp }}/iOS-26-DDI.tar.gz
+          if-no-files-found: error
+          retention-days: 1
