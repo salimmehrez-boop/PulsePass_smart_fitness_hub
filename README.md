@@ -154,6 +154,19 @@ Sans clé Google, l'application utilise automatiquement la carte prototype
 OpenStreetMap. Ce mode ne nécessite ni compte cloud ni facturation. Il est prévu
 pour les tests interactifs du pilote : ne pas ajouter de préchargement ou de
 téléchargement hors ligne des tuiles communautaires.
+
+### Renouveler gratuitement l'application iPhone
+
+Le profil Apple Personal Team expire après sept jours. Connecter et déverrouiller
+l'iPhone, puis lancer :
+
+```bash
+./scripts/renew-ios-free.sh
+```
+
+Le script conserve le bundle `app.pulsepass.beta`, demande automatiquement un
+nouveau profil gratuit à Xcode, réinstalle l'application sans la supprimer et
+l'ouvre sur l'iPhone.
 | `GOOGLE_CLIENT_ID`        | Client OAuth Google           | —                                                           |
 | `APPLE_CLIENT_ID`         | Client OAuth Apple            | —                                                           |
 | `QR_SECRET`               | Secret HMAC pour le QR        | — (requis pour le check-in)                                 |

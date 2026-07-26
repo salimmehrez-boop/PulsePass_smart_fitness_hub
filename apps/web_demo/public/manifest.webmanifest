@@ -1,0 +1,22 @@
+{
+  "name": "PulsePass Corporate Fitness",
+  "short_name": "PulsePass",
+  "description": "Démonstration du bénéfice fitness corporate PulsePass.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#181c1f",
+  "theme_color": "#181c1f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
