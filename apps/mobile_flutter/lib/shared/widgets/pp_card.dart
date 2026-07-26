@@ -23,14 +23,15 @@ class PPCard extends StatelessWidget {
         color: KineticColors.surfaceContainer,
         borderRadius: BorderRadius.circular(KineticRadius.lg),
         border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: (glow ? KineticColors.primary : Colors.black)
-                .withValues(alpha: glow ? 0.15 : 0.12),
-            blurRadius: glow ? 12 : 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: KineticColors.primary.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: child,
     );

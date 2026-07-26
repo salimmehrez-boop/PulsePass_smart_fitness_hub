@@ -74,7 +74,7 @@ class PPAppHeader extends StatelessWidget implements PreferredSizeWidget {
                 ],
               ),
             ),
-            Container(height: 1, color: KineticColors.primary.withValues(alpha: 0.25)),
+            Container(height: 1, color: KineticColors.surfaceContainerHigh),
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_card.dart';
+import '../../../shared/widgets/pp_photo_hero.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/company_providers.dart';
 
@@ -40,17 +41,14 @@ class CompanyDashboardScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(KineticSpacing.lg),
             children: [
-              Text(
-                'Avantage fitness corporate',
-                style: AppTheme.textStyle(KineticTypographyVariant.headline),
-              ),
-              const SizedBox(height: KineticSpacing.xs),
-              Text(
-                'Pilotage agrégé — aucune donnée fitness individuelle.',
-                style: AppTheme.textStyle(
-                  KineticTypographyVariant.caption,
-                  color: KineticColors.onSurfaceVariant,
-                ),
+              const PPPhotoHero(
+                assetPath:
+                    'assets/images/hero-corporate-wellbeing-v1.jpg',
+                eyebrow: 'AVANTAGE COLLABORATEUR',
+                title: 'Bouger crée de la valeur',
+                subtitle:
+                    'Un bénéfice simple à piloter, sans donnée fitness '
+                    'individuelle.',
               ),
               const SizedBox(height: KineticSpacing.lg),
               Wrap(

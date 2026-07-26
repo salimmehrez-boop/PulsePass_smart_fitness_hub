@@ -46,8 +46,8 @@ class AppTheme {
       fontFamily: KineticFonts.body,
       splashFactory: InkRipple.splashFactory,
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: KineticColors.surfaceContainer.withValues(alpha: 0.92),
-        indicatorColor: KineticColors.primary,
+        backgroundColor: KineticColors.surfaceContainer.withValues(alpha: 0.96),
+        indicatorColor: KineticColors.surfaceContainerHighest,
         surfaceTintColor: Colors.transparent,
       ),
       appBarTheme: const AppBarTheme(
@@ -58,10 +58,18 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: KineticColors.surfaceContainer,
+        fillColor: KineticColors.surfaceContainerLow,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(KineticRadius.md),
           borderSide: const BorderSide(color: KineticColors.surfaceContainerHigh),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(KineticRadius.md),
+          borderSide: const BorderSide(color: KineticColors.surfaceContainerHigh),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(KineticRadius.md),
+          borderSide: const BorderSide(color: KineticColors.primary),
         ),
       ),
     );

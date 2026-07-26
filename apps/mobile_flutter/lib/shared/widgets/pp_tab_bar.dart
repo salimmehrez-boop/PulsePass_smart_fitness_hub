@@ -57,7 +57,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = focused ? KineticColors.onPrimary : KineticColors.onSurfaceVariant;
+    final color = focused ? KineticColors.primary : KineticColors.onSurfaceVariant;
 
     return InkWell(
       onTap: onTap,
@@ -65,7 +65,9 @@ class _TabButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: focused ? KineticColors.primary : Colors.transparent,
+            color: focused
+                ? KineticColors.surfaceContainerHigh
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
