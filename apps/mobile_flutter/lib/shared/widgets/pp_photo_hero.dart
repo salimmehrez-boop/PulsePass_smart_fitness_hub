@@ -29,11 +29,19 @@ class PPPhotoHero extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              assetPath,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const ColoredBox(color: KineticColors.surfaceContainer),
+            ColorFiltered(
+              colorFilter: const ColorFilter.matrix([
+                1.10, -0.03, -0.03, 0, 5,
+                -0.03, 1.10, -0.03, 0, 5,
+                -0.03, -0.03, 1.10, 0, 5,
+                0, 0, 0, 1, 0,
+              ]),
+              child: Image.asset(
+                assetPath,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) =>
+                    const ColoredBox(color: KineticColors.surfaceContainer),
+              ),
             ),
             const DecoratedBox(
               decoration: BoxDecoration(
@@ -41,11 +49,11 @@ class PPPhotoHero extends StatelessWidget {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Color(0xE6111315),
-                    Color(0x8F111315),
-                    Color(0x14111315),
+                    Color(0xCC111315),
+                    Color(0x5C111315),
+                    Color(0x08111315),
                   ],
-                  stops: [0, 0.48, 1],
+                  stops: [0, 0.44, 1],
                 ),
               ),
             ),
@@ -54,7 +62,7 @@ class PPPhotoHero extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Color(0x99111315), Colors.transparent],
+                  colors: [Color(0x6B111315), Colors.transparent],
                 ),
               ),
             ),
