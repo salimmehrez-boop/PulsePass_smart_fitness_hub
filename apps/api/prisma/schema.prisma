@@ -152,6 +152,13 @@ enum TimeSlotStatus {
   CANCELLED
 }
 
+enum FacilityPartnershipStatus {
+  MARKET_LEAD
+  PILOT
+  ACTIVE
+  SUSPENDED
+}
+
 enum TransactionType {
   PURCHASE
   CREDIT
@@ -563,22 +570,23 @@ model BrandMember {
 }
 
 model Facility {
-  id               String          @id @default(uuid())
-  partnerId        String
-  brandId          String?
-  name             String
-  description      String?
-  address          String
-  latitude         Float
-  longitude        Float
-  photos           String[]
-  equipment        EquipmentType[]
-  amenities        AmenityType[]
-  superficie       Int?
-  openingHours     Json            @default("{}")
-  geofencingRadius Int             @default(30)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  id                String                    @id @default(uuid())
+  partnerId         String
+  brandId           String?
+  name              String
+  description       String?
+  address           String
+  latitude          Float
+  longitude         Float
+  photos            String[]
+  equipment         EquipmentType[]
+  amenities         AmenityType[]
+  superficie        Int?
+  openingHours      Json                      @default("{}")
+  geofencingRadius  Int                       @default(30)
+  partnershipStatus FacilityPartnershipStatus @default(MARKET_LEAD)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
 
   partner     User         @relation(fields: [partnerId], references: [id], onDelete: Cascade)
   brand       Brand?       @relation(fields: [brandId], references: [id], onDelete: SetNull)
@@ -587,6 +595,7 @@ model Facility {
 
   @@index([partnerId])
   @@index([brandId])
+  @@index([partnershipStatus])
   @@map("facilities")
 }
 

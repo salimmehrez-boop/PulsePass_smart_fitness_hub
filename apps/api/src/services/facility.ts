@@ -4,6 +4,8 @@ import type {
   TimeSlotStatus,
   EquipmentType,
   AmenityType,
+  FacilityPartnershipStatus,
+  Prisma,
 } from '@prisma/client';
 
 export interface FacilityFilters {
@@ -35,6 +37,8 @@ export interface FacilityListItem {
   minCredits: number | null;
   rating: number;
   reviewCount: number;
+  partnershipStatus: FacilityPartnershipStatus;
+  isDemoCatalogueEntry: boolean;
 }
 
 export interface FacilityDetail extends FacilityListItem {
@@ -61,6 +65,17 @@ export interface TimeSlotListItem {
 }
 
 const EARTH_RADIUS_KM = 6371;
+const publiclyBookableStatuses: FacilityPartnershipStatus[] = ['PILOT', 'ACTIVE'];
+
+function demoCatalogueEnabled(): boolean {
+  return process.env.ENABLE_DEMO_CATALOG === 'true' || process.env.NODE_ENV !== 'production';
+}
+
+function publicFacilityWhere(): Prisma.FacilityWhereInput {
+  return demoCatalogueEnabled()
+    ? {}
+    : { partnershipStatus: { in: publiclyBookableStatuses } };
+}
 
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -82,13 +97,7 @@ export function createFacilityService(prisma: PrismaClient) {
   return {
     async list(filters: FacilityFilters): Promise<FacilityListItem[]> {
       // Push categorical filters and geo bounding box to DB
-      const where: {
-        slots?: { some: { activityType: ActivityType } };
-        equipment?: { has: EquipmentType };
-        amenities?: { has: AmenityType };
-        latitude?: { gte: number; lte: number };
-        longitude?: { gte: number; lte: number };
-      } = {};
+      const where: Prisma.FacilityWhereInput = publicFacilityWhere();
 
       if (filters.activity) {
         where.slots = { some: { activityType: filters.activity } };
@@ -145,6 +154,8 @@ export function createFacilityService(prisma: PrismaClient) {
           minCredits,
           rating: 0,
           reviewCount: 0,
+          partnershipStatus: facility.partnershipStatus,
+          isDemoCatalogueEntry: facility.partnershipStatus === 'MARKET_LEAD',
         };
       });
 
@@ -183,8 +194,8 @@ export function createFacilityService(prisma: PrismaClient) {
     },
 
     async getById(id: string): Promise<FacilityDetail | null> {
-      const facility = await prisma.facility.findUnique({
-        where: { id },
+      const facility = await prisma.facility.findFirst({
+        where: { id, ...publicFacilityWhere() },
         include: {
           slots: {
             select: {
@@ -218,11 +229,19 @@ export function createFacilityService(prisma: PrismaClient) {
         minCredits,
         rating: 0,
         reviewCount: 0,
+        partnershipStatus: facility.partnershipStatus,
+        isDemoCatalogueEntry: facility.partnershipStatus === 'MARKET_LEAD',
         openingHours: (facility.openingHours as Record<string, unknown>) ?? {},
       };
     },
 
     async listSlots(facilityId: string, filters: TimeSlotFilter): Promise<TimeSlotListItem[]> {
+      const visibleFacility = await prisma.facility.findFirst({
+        where: { id: facilityId, ...publicFacilityWhere() },
+        select: { id: true },
+      });
+      if (!visibleFacility) return [];
+
       const where: {
         facilityId: string;
         activityType?: ActivityType;
@@ -264,7 +283,11 @@ export function createFacilityService(prisma: PrismaClient) {
 
     async getSlotById(facilityId: string, slotId: string): Promise<TimeSlotListItem | null> {
       const slot = await prisma.timeSlot.findFirst({
-        where: { id: slotId, facilityId },
+        where: {
+          id: slotId,
+          facilityId,
+          facility: publicFacilityWhere(),
+        },
       });
 
       if (!slot) return null;

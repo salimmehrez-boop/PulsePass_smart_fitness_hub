@@ -21,16 +21,25 @@ class ExploreScreen extends ConsumerStatefulWidget {
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   final _search = TextEditingController();
+  final _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _search.addListener(() => setState(() {}));
+    _scrollController.addListener(_loadMoreIfNeeded);
+  }
+
+  void _loadMoreIfNeeded() {
+    if (_scrollController.position.extentAfter < 400) {
+      ref.read(facilitiesProvider.notifier).loadMore();
+    }
   }
 
   @override
   void dispose() {
     _search.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -67,11 +76,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               error: (e, st) => Center(
                 child: Text('Impossible de charger les salles.', style: AppTheme.textStyle(KineticTypographyVariant.body)),
               ),
-              data: (facilities) {
+              data: (catalogue) {
                 final query = _search.text.trim().toLowerCase();
                 final filtered = query.isEmpty
-                    ? facilities
-                    : facilities.where((f) => (f['name'] as String).toLowerCase().contains(query)).toList();
+                    ? catalogue.items
+                    : catalogue.items.where((f) => (f['name'] as String).toLowerCase().contains(query)).toList();
 
                 if (filtered.isEmpty) {
                   return Center(
@@ -80,14 +89,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 }
 
                 return RefreshIndicator(
-                  onRefresh: () async => ref.invalidate(facilitiesProvider),
+                  onRefresh: () => ref.refresh(facilitiesProvider.future),
                   child: ListView.separated(
+                    controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(
                       KineticSpacing.lg, 0, KineticSpacing.lg, KineticSpacing.lg,
                     ),
-                    itemCount: filtered.length,
+                    itemCount: filtered.length + (catalogue.isLoadingMore ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: KineticSpacing.sm),
                     itemBuilder: (context, i) {
+                      if (i == filtered.length) {
+                        return const Padding(
+                          padding: EdgeInsets.all(KineticSpacing.md),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: KineticColors.primary,
+                            ),
+                          ),
+                        );
+                      }
                       final f = filtered[i];
                       return PPCard(
                         onTap: () => context.push('/facility/${f['id']}'),
@@ -98,6 +118,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(f['name'] as String, style: AppTheme.textStyle(KineticTypographyVariant.title)),
+                                  if (f['isDemoCatalogueEntry'] == true) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'CATALOGUE TEST · PARTENARIAT À CONFIRMER',
+                                      style: AppTheme.textStyle(
+                                        KineticTypographyVariant.caption,
+                                        color: KineticColors.onSurfaceVariant,
+                                      ).copyWith(fontSize: 9),
+                                    ),
+                                  ],
                                   const SizedBox(height: 2),
                                   Text(
                                     f['address'] as String,

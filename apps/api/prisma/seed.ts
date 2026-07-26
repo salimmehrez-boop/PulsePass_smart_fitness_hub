@@ -405,6 +405,7 @@ async function main() {
         photos: [],
         equipment,
         amenities,
+        partnershipStatus: isDemoGym ? 'PILOT' : 'MARKET_LEAD',
         openingHours: {
           monday: '06:00-23:00',
           tuesday: '06:00-23:00',
