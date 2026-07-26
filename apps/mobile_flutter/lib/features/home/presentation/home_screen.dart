@@ -126,7 +126,6 @@ class HomeScreen extends ConsumerWidget {
           children: [
             PPPhotoHero(
               assetPath: 'assets/images/hero-hassan-ii-corniche-v2.jpg',
-              eyebrow: 'CASABLANCA · HASSAN II',
               title: '${_greeting()}, $firstName',
               subtitle:
                   '${_todayLabel()} · Choisis ton rythme, au bon endroit.',
