@@ -125,12 +125,11 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(KineticSpacing.lg),
           children: [
             PPPhotoHero(
-              assetPath: 'assets/images/hero-rpm-hassan-ii-v1.jpg',
-              eyebrow: 'CASABLANCA · ${_todayLabel()}',
+              assetPath: 'assets/images/hero-hassan-ii-corniche-v2.jpg',
+              eyebrow: 'CASABLANCA · HASSAN II',
               title: '${_greeting()}, $firstName',
               subtitle:
-                  'Choisis ton rythme. PulsePass ouvre les bonnes salles, '
-                  'au bon moment.',
+                  '${_todayLabel()} · Choisis ton rythme, au bon endroit.',
             ),
             const SizedBox(height: KineticSpacing.lg),
             PPCard(

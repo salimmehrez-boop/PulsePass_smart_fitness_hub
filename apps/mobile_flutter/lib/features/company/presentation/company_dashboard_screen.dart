@@ -42,9 +42,8 @@ class CompanyDashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(KineticSpacing.lg),
             children: [
               const PPPhotoHero(
-                assetPath:
-                    'assets/images/hero-corporate-wellbeing-v1.jpg',
-                eyebrow: 'AVANTAGE COLLABORATEUR',
+                assetPath: 'assets/images/hero-anfa-corporate-v2.jpg',
+                eyebrow: 'CASABLANCA · ANFA',
                 title: 'Bouger crée de la valeur',
                 subtitle:
                     'Un bénéfice simple à piloter, sans donnée fitness '

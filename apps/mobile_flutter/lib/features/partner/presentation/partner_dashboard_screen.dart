@@ -59,8 +59,8 @@ class PartnerDashboardScreen extends ConsumerWidget {
                 ),
               if (metric != null) ...[
                 const PPPhotoHero(
-                  assetPath: 'assets/images/hero-gym-partner-v1.jpg',
-                  eyebrow: 'CAPACITÉ DISPONIBLE',
+                  assetPath: 'assets/images/hero-ain-diab-gym-v2.jpg',
+                  eyebrow: 'CASABLANCA · AÏN DIAB',
                   title: 'Vos créneaux deviennent une opportunité',
                   subtitle:
                       'Ouvrez les bons horaires. PulsePass apporte un usage '
