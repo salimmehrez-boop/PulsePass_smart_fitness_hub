@@ -31,10 +31,26 @@ class PPPhotoHero extends StatelessWidget {
           children: [
             ColorFiltered(
               colorFilter: const ColorFilter.matrix([
-                1.10, -0.03, -0.03, 0, 5,
-                -0.03, 1.10, -0.03, 0, 5,
-                -0.03, -0.03, 1.10, 0, 5,
-                0, 0, 0, 1, 0,
+                1.10,
+                -0.03,
+                -0.03,
+                0,
+                5,
+                -0.03,
+                1.10,
+                -0.03,
+                0,
+                5,
+                -0.03,
+                -0.03,
+                1.10,
+                0,
+                5,
+                0,
+                0,
+                0,
+                1,
+                0,
               ]),
               child: Image.asset(
                 assetPath,
@@ -49,9 +65,9 @@ class PPPhotoHero extends StatelessWidget {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Color(0xCC111315),
-                    Color(0x5C111315),
-                    Color(0x08111315),
+                    Color(0xA8181C1F),
+                    Color(0x35181C1F),
+                    Color(0x00181C1F),
                   ],
                   stops: [0, 0.44, 1],
                 ),
@@ -62,7 +78,7 @@ class PPPhotoHero extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Color(0x6B111315), Colors.transparent],
+                  colors: [Color(0x42181C1F), Colors.transparent],
                 ),
               ),
             ),
@@ -88,15 +104,16 @@ class PPPhotoHero extends StatelessWidget {
                       ],
                       Text(
                         title,
-                        style: AppTheme.textStyle(
-                          KineticTypographyVariant.headline,
-                        ).copyWith(
-                          color: Colors.white,
-                          height: 1.12,
-                          shadows: const [
-                            Shadow(color: Colors.black54, blurRadius: 12),
-                          ],
-                        ),
+                        style:
+                            AppTheme.textStyle(
+                              KineticTypographyVariant.headline,
+                            ).copyWith(
+                              color: Colors.white,
+                              height: 1.12,
+                              shadows: const [
+                                Shadow(color: Colors.black54, blurRadius: 12),
+                              ],
+                            ),
                       ),
                       const SizedBox(height: KineticSpacing.xs),
                       Text(

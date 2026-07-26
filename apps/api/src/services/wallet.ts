@@ -26,6 +26,7 @@ export interface PurchaseInput {
 export interface PurchaseResponse {
   paymentUrl: string;
   packageId: string;
+  orderId: string;
 }
 
 export interface CreditPackage {
@@ -46,7 +47,6 @@ export interface WalletService {
   getWallet(userId: string): Promise<WalletResponse>;
   getTransactions(userId: string): Promise<TransactionResponse[]>;
   createPurchaseIntent(userId: string, input: PurchaseInput): Promise<PurchaseResponse>;
-  fulfillPurchase(userId: string, packageId: string, cmiOrderId: string): Promise<void>;
 }
 
 export async function creditWallet(
@@ -58,6 +58,7 @@ export async function creditWallet(
     type?: TransactionType;
     organizationId?: string;
     cmiOrderId?: string;
+    paymentOrderId?: string;
   }
 ) {
   const wallet = await tx.wallet.upsert({
@@ -84,6 +85,7 @@ export async function creditWallet(
       fundingSource: input.source,
       organizationId: input.organizationId,
       cmiOrderId: input.cmiOrderId,
+      paymentOrderId: input.paymentOrderId,
     },
   });
   return updated;
@@ -154,70 +156,20 @@ export function createWalletService(prisma: PrismaClient, cmi: CmiService): Wall
 
       const orderId = crypto.randomUUID();
 
-      // Pre-create the transaction record so /cmi/pay/:orderId can find it
-      const wallet = await prisma.wallet.upsert({
-        where: { userId },
-        create: { userId, balance: 0 },
-        update: {},
-      });
-
-      await prisma.transaction.create({
+      await prisma.paymentOrder.create({
         data: {
-          walletId: wallet.id,
-          type: 'PURCHASE',
-          amount: pkg.price,
-          currency: pkg.currency.toUpperCase(),
-          cmiOrderId: orderId,
+          orderId,
+          userId,
+          type: 'WALLET_TOP_UP',
+          amountCentimes: pkg.price,
+          currencyCode: '504',
+          packageId: pkg.id,
         },
       });
 
       const paymentUrl = cmi.getPaymentUrl(orderId);
 
-      return { paymentUrl, packageId: pkg.id };
-    },
-
-    async fulfillPurchase(userId, packageId, cmiOrderId) {
-      const pkg = CREDIT_PACKAGES.find(p => p.id === packageId);
-      if (!pkg) {
-        throw new WalletError('Forfait inconnu.');
-      }
-
-      await prisma.$transaction(async tx => {
-        const wallet = await tx.wallet.upsert({
-          where: { userId },
-          create: { userId, balance: 0 },
-          update: {},
-        });
-
-        const existingTx = await tx.transaction.findFirst({
-          where: { cmiOrderId, walletId: wallet.id },
-        });
-
-        if (!existingTx) return;
-
-        // Check if already fulfilled (balance was already incremented)
-        // We mark fulfillment by checking if a CREDIT transaction exists for this order
-        const alreadyFulfilled = await tx.transaction.findFirst({
-          where: { cmiOrderId, type: 'CREDIT' },
-        });
-        if (alreadyFulfilled) return;
-
-        await creditWallet(tx, {
-          userId,
-          amount: pkg.credits,
-          source: 'EMPLOYEE',
-          cmiOrderId,
-        });
-        if (pkg.bonusCredits > 0) {
-          await creditWallet(tx, {
-            userId,
-            amount: pkg.bonusCredits,
-            source: 'PROMOTIONAL',
-            type: 'BONUS',
-            cmiOrderId,
-          });
-        }
-      });
+      return { paymentUrl, packageId: pkg.id, orderId };
     },
   };
 }

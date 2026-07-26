@@ -167,6 +167,21 @@ enum TransactionType {
   BONUS
 }
 
+enum PaymentOrderType {
+  WALLET_TOP_UP
+  EVENT_REGISTRATION
+}
+
+enum PaymentOrderStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
 enum FundingSource {
   EMPLOYER
   EMPLOYEE
@@ -354,6 +369,7 @@ model User {
   organizationMemberships        OrganizationMember[]
   organizationInvitationsCreated OrganizationInvitation[]    @relation("InvitationCreator")
   gymPayables                    GymPayable[]                @relation("GymPayablePartner")
+  paymentOrders                  PaymentOrder[]
 
   @@index([email])
   @@index([role])
@@ -516,6 +532,41 @@ model Wallet {
   @@map("wallets")
 }
 
+model PaymentOrder {
+  id                      String             @id @default(uuid())
+  orderId                 String             @unique
+  userId                  String
+  type                    PaymentOrderType
+  status                  PaymentOrderStatus @default(PENDING)
+  amountCentimes          Int
+  currencyCode            String             @default("504")
+  provider                String             @default("CMI")
+  packageId               String?
+  eventRegistrationId     String?            @unique
+  providerTransactionId   String?
+  providerResponseCode    String?
+  lastCallbackFingerprint String?
+  cancellationReason      String?
+  refundReason            String?
+  refundProviderReference String?
+  refundedAmountCentimes  Int                @default(0)
+  paidAt                  DateTime?
+  cancelledAt             DateTime?
+  refundRequestedAt       DateTime?
+  refundedAt              DateTime?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventRegistration EventRegistration? @relation(fields: [eventRegistrationId], references: [id], onDelete: SetNull)
+  transactions      Transaction[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([providerTransactionId])
+  @@map("payment_orders")
+}
+
 model Transaction {
   id             String          @id @default(uuid())
   walletId       String
@@ -526,15 +577,18 @@ model Transaction {
   bookingId      String?
   organizationId String?
   fundingSource  FundingSource?
+  paymentOrderId String?
   createdAt      DateTime        @default(now())
 
   wallet       Wallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  paymentOrder PaymentOrder? @relation(fields: [paymentOrderId], references: [id], onDelete: SetNull)
 
   @@index([walletId])
   @@index([cmiOrderId])
   @@index([bookingId])
   @@index([organizationId])
+  @@index([paymentOrderId])
   @@map("transactions")
 }
 
@@ -888,6 +942,7 @@ model EventRegistration {
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id])
+  paymentOrder PaymentOrder?
 
   @@unique([eventId, userId])
   @@index([eventId])

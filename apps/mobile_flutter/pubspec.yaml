@@ -85,6 +85,14 @@ dependencies:
   # Geofencing location updates, mirrors expo-location
   geolocator: ^13.0.2
 
+  # Native Google Maps catalogue (API keys are injected at build time).
+  google_maps_flutter: ^2.18.0
+
+  # Keyless prototype fallback using OpenStreetMap tiles.
+  flutter_map: ^8.3.1
+  flutter_map_marker_cluster: ^8.2.2
+  latlong2: ^0.9.1
+
   # Local notifications (booking reminders, badges, geofence alerts), mirrors expo-notifications
   flutter_local_notifications: ^18.0.1
   timezone: ^0.9.4

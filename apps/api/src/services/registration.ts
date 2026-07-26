@@ -155,6 +155,19 @@ export function createRegistrationService(
         },
       });
 
+      if (cmiOrderId) {
+        await tx.paymentOrder.create({
+          data: {
+            orderId: cmiOrderId,
+            userId,
+            type: 'EVENT_REGISTRATION',
+            amountCentimes: event.price,
+            currencyCode: '504',
+            eventRegistrationId: created.id,
+          },
+        });
+      }
+
       if (initialStatus === 'CONFIRMED') {
         await tx.event.update({
           where: { id: eventId },
@@ -236,6 +249,28 @@ export function createRegistrationService(
         where: { id: registrationId },
         data: { status: 'CANCELLED' },
       });
+      const paymentOrder = await tx.paymentOrder.findUnique({
+        where: { eventRegistrationId: registrationId },
+      });
+      if (paymentOrder?.status === 'PAID') {
+        await tx.paymentOrder.update({
+          where: { id: paymentOrder.id },
+          data: {
+            status: 'REFUND_PENDING',
+            refundReason: "Annulation de l'inscription",
+            refundRequestedAt: new Date(),
+          },
+        });
+      } else if (paymentOrder && ['PENDING', 'FAILED'].includes(paymentOrder.status)) {
+        await tx.paymentOrder.update({
+          where: { id: paymentOrder.id },
+          data: {
+            status: 'CANCELLED',
+            cancellationReason: "Annulation de l'inscription",
+            cancelledAt: new Date(),
+          },
+        });
+      }
 
       if (!wasConfirmed) return null;
 
@@ -269,6 +304,18 @@ export function createRegistrationService(
             where: { id: waitlisted.id },
             data: { status: promotedStatus, cmiOrderId: newCmiOrderId },
           });
+          if (newCmiOrderId) {
+            await tx.paymentOrder.create({
+              data: {
+                orderId: newCmiOrderId,
+                userId: waitlisted.userId,
+                type: 'EVENT_REGISTRATION',
+                amountCentimes: event.price,
+                currencyCode: '504',
+                eventRegistrationId: waitlisted.id,
+              },
+            });
+          }
 
           // A CONFIRMED promotion keeps the count steady; pending ones don't increment
           const countAfterPromotion = promotedStatus === 'CONFIRMED' ? newCount + 1 : newCount;
@@ -341,42 +388,23 @@ export function createRegistrationService(
   }
 
   async function confirmPayment(userId: string, registrationId: string, cmiOrderId: string) {
-    const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
+    const reg = await prisma.eventRegistration.findUnique({
+      where: { id: registrationId },
+      include: { paymentOrder: true },
+    });
     if (!reg) throw new RegistrationError('Inscription introuvable.', 'NOT_FOUND');
     if (reg.userId !== userId) throw new RegistrationError('Accès refusé.', 'FORBIDDEN');
-    if (reg.status !== 'PENDING_PAYMENT') {
-      throw new RegistrationError('Paiement non attendu pour cette inscription.', 'INVALID');
+    if (
+      reg.cmiOrderId !== cmiOrderId ||
+      reg.paymentOrder?.orderId !== cmiOrderId ||
+      reg.paymentOrder.status !== 'PAID' ||
+      reg.status !== 'CONFIRMED'
+    ) {
+      throw new RegistrationError(
+        "Le paiement n'a pas encore été confirmé par CMI.",
+        'INVALID'
+      );
     }
-
-    const event = await prisma.event.findUnique({ where: { id: reg.eventId } });
-    if (!event) throw new RegistrationError('Événement introuvable.', 'NOT_FOUND');
-
-    const willBeFull = event.registeredCount + 1 >= event.capacity;
-
-    await prisma.$transaction(async tx => {
-      await tx.eventRegistration.update({
-        where: { id: registrationId },
-        data: { status: 'CONFIRMED', cmiOrderId },
-      });
-
-      await tx.event.update({
-        where: { id: reg.eventId },
-        data: {
-          registeredCount: { increment: 1 },
-          ...(willBeFull && { status: 'FULL' }),
-        },
-      });
-    });
-
-    if (io) {
-      emitPlacesUpdate(io, {
-        id: reg.eventId,
-        capacity: event.capacity,
-        registeredCount: event.registeredCount + 1,
-        status: willBeFull ? 'FULL' : event.status,
-      });
-    }
-
     return getMyRegistration(userId, reg.eventId);
   }
 

@@ -46,6 +46,8 @@ jobs:
 
       - name: Build unsigned application
         working-directory: apps/mobile_flutter
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_IOS_API_KEY }}
         run: >
           flutter build ios
           --release
@@ -53,6 +55,7 @@ jobs:
           --build-name 1.0.0
           --build-number ${{ github.run_number }}
           --dart-define=API_URL=http://192.168.11.107:3000
+          --dart-define=GOOGLE_MAPS_ENABLED=${{ secrets.GOOGLE_MAPS_IOS_API_KEY != '' }}
 
       - name: Package application bundle
         working-directory: apps/mobile_flutter
