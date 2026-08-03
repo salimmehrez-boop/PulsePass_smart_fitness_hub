@@ -159,6 +159,50 @@ describe('Partner routes', () => {
     expect(slot.activityType).toBe('CROSSFIT');
     expect(slot.capacity).toBe(12);
     expect(slot.creditCost).toBe(6);
+
+    const employeeView = await app.inject({
+      method: 'GET',
+      url: `/facilities/${facility.id}/slots?status=OPEN&dateFrom=${encodeURIComponent(
+        new Date().toISOString()
+      )}`,
+    });
+
+    expect(employeeView.statusCode).toBe(200);
+    expect(employeeView.json()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: slot.id, status: 'OPEN' })])
+    );
+
+    const employeeEmail = uniqueEmail('employee-book-partner-slot');
+    const employee = await createUserWithRole(app, employeeEmail, 'USER');
+    await app.prisma.wallet.create({
+      data: {
+        userId: employee.id,
+        balance: 20,
+        employeeBalance: 20,
+      },
+    });
+    const { accessToken: employeeToken } = await loginUser(app, employeeEmail);
+    const bookingResponse = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      headers: { authorization: `Bearer ${employeeToken}` },
+      payload: { slotId: slot.id },
+    });
+
+    expect(bookingResponse.statusCode).toBe(201);
+    expect(bookingResponse.json()).toEqual(
+      expect.objectContaining({ status: 'CONFIRMED', creditsDeducted: 6 })
+    );
+
+    const partnerView = await app.inject({
+      method: 'GET',
+      url: '/partner/slots',
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(partnerView.statusCode).toBe(200);
+    expect(partnerView.json()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: slot.id, currentBookings: 1 })])
+    );
   });
 
   it('rejects creating a slot for a facility owned by another partner', async () => {

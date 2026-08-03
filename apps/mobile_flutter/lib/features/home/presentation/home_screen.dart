@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_button.dart';
 import '../../../shared/widgets/pp_card.dart';
+import '../../../shared/widgets/pp_photo_hero.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../wearables/application/wearables_providers.dart';
 import '../application/home_providers.dart';
@@ -123,17 +124,11 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(KineticSpacing.lg),
           children: [
-            Text(
-              '${_greeting()}, $firstName',
-              style: AppTheme.textStyle(KineticTypographyVariant.headline),
-            ),
-            const SizedBox(height: KineticSpacing.xs),
-            Text(
-              _todayLabel(),
-              style: AppTheme.textStyle(
-                KineticTypographyVariant.caption,
-                color: KineticColors.onSurfaceVariant,
-              ),
+            PPPhotoHero(
+              assetPath: 'assets/images/hero-hassan-ii-corniche-couple-v3.png',
+              title: '${_greeting()}, $firstName',
+              subtitle:
+                  '${_todayLabel()} · Choisis ton rythme, au bon endroit.',
             ),
             const SizedBox(height: KineticSpacing.lg),
             PPCard(

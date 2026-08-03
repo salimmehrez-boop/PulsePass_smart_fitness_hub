@@ -4,6 +4,8 @@ import type {
   TimeSlotStatus,
   EquipmentType,
   AmenityType,
+  FacilityPartnershipStatus,
+  Prisma,
 } from '@prisma/client';
 
 export interface FacilityFilters {
@@ -35,6 +37,8 @@ export interface FacilityListItem {
   minCredits: number | null;
   rating: number;
   reviewCount: number;
+  partnershipStatus: FacilityPartnershipStatus;
+  isDemoCatalogueEntry: boolean;
 }
 
 export interface FacilityDetail extends FacilityListItem {
@@ -61,6 +65,15 @@ export interface TimeSlotListItem {
 }
 
 const EARTH_RADIUS_KM = 6371;
+const publiclyBookableStatuses: FacilityPartnershipStatus[] = ['PILOT', 'ACTIVE'];
+
+function demoCatalogueEnabled(): boolean {
+  return process.env.ENABLE_DEMO_CATALOG === 'true' || process.env.NODE_ENV !== 'production';
+}
+
+function publicFacilityWhere(): Prisma.FacilityWhereInput {
+  return demoCatalogueEnabled() ? {} : { partnershipStatus: { in: publiclyBookableStatuses } };
+}
 
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -77,21 +90,17 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
   return EARTH_RADIUS_KM * c;
 }
 
-
 export function createFacilityService(prisma: PrismaClient) {
   return {
     async list(filters: FacilityFilters): Promise<FacilityListItem[]> {
+      const now = new Date();
       // Push categorical filters and geo bounding box to DB
-      const where: {
-        slots?: { some: { activityType: ActivityType } };
-        equipment?: { has: EquipmentType };
-        amenities?: { has: AmenityType };
-        latitude?: { gte: number; lte: number };
-        longitude?: { gte: number; lte: number };
-      } = {};
+      const where: Prisma.FacilityWhereInput = publicFacilityWhere();
 
       if (filters.activity) {
-        where.slots = { some: { activityType: filters.activity } };
+        where.slots = {
+          some: { activityType: filters.activity, status: 'OPEN', startAt: { gt: now } },
+        };
       }
       if (filters.equipment) {
         where.equipment = { has: filters.equipment };
@@ -99,7 +108,11 @@ export function createFacilityService(prisma: PrismaClient) {
       if (filters.amenity) {
         where.amenities = { has: filters.amenity };
       }
-      if (filters.lat !== undefined && filters.lng !== undefined && filters.maxDistanceKm !== undefined) {
+      if (
+        filters.lat !== undefined &&
+        filters.lng !== undefined &&
+        filters.maxDistanceKm !== undefined
+      ) {
         const latDelta = filters.maxDistanceKm / 111;
         const lngDelta = filters.maxDistanceKm / (111 * Math.cos((filters.lat * Math.PI) / 180));
         where.latitude = { gte: filters.lat - latDelta, lte: filters.lat + latDelta };
@@ -110,6 +123,7 @@ export function createFacilityService(prisma: PrismaClient) {
         where,
         include: {
           slots: {
+            where: { status: 'OPEN', startAt: { gt: now } },
             select: {
               activityType: true,
               creditCost: true,
@@ -145,6 +159,8 @@ export function createFacilityService(prisma: PrismaClient) {
           minCredits,
           rating: 0,
           reviewCount: 0,
+          partnershipStatus: facility.partnershipStatus,
+          isDemoCatalogueEntry: facility.partnershipStatus === 'MARKET_LEAD',
         };
       });
 
@@ -175,6 +191,11 @@ export function createFacilityService(prisma: PrismaClient) {
           if (b.distanceKm === null) return -1;
           return a.distanceKm - b.distanceKm;
         });
+      } else {
+        result.sort((a, b) => {
+          const byName = a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+          return byName !== 0 ? byName : a.id.localeCompare(b.id);
+        });
       }
 
       const offset = filters.offset ?? 0;
@@ -183,10 +204,12 @@ export function createFacilityService(prisma: PrismaClient) {
     },
 
     async getById(id: string): Promise<FacilityDetail | null> {
-      const facility = await prisma.facility.findUnique({
-        where: { id },
+      const now = new Date();
+      const facility = await prisma.facility.findFirst({
+        where: { id, ...publicFacilityWhere() },
         include: {
           slots: {
+            where: { status: 'OPEN', startAt: { gt: now } },
             select: {
               activityType: true,
               creditCost: true,
@@ -218,11 +241,19 @@ export function createFacilityService(prisma: PrismaClient) {
         minCredits,
         rating: 0,
         reviewCount: 0,
+        partnershipStatus: facility.partnershipStatus,
+        isDemoCatalogueEntry: facility.partnershipStatus === 'MARKET_LEAD',
         openingHours: (facility.openingHours as Record<string, unknown>) ?? {},
       };
     },
 
     async listSlots(facilityId: string, filters: TimeSlotFilter): Promise<TimeSlotListItem[]> {
+      const visibleFacility = await prisma.facility.findFirst({
+        where: { id: facilityId, ...publicFacilityWhere() },
+        select: { id: true },
+      });
+      if (!visibleFacility) return [];
+
       const where: {
         facilityId: string;
         activityType?: ActivityType;
@@ -264,7 +295,11 @@ export function createFacilityService(prisma: PrismaClient) {
 
     async getSlotById(facilityId: string, slotId: string): Promise<TimeSlotListItem | null> {
       const slot = await prisma.timeSlot.findFirst({
-        where: { id: slotId, facilityId },
+        where: {
+          id: slotId,
+          facilityId,
+          facility: publicFacilityWhere(),
+        },
       });
 
       if (!slot) return null;

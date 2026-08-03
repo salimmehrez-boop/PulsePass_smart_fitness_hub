@@ -57,15 +57,19 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = focused ? KineticColors.onPrimary : KineticColors.onSurfaceVariant;
+    final color = focused ? KineticColors.primary : KineticColors.onSurfaceVariant;
 
     return InkWell(
       onTap: onTap,
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
           decoration: BoxDecoration(
-            color: focused ? KineticColors.primary : Colors.transparent,
+            color: focused
+                ? KineticColors.surfaceContainerHigh
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -73,9 +77,19 @@ class _TabButton extends StatelessWidget {
             children: [
               Icon(item.icon, size: 22, color: color),
               const SizedBox(height: 2),
-              Text(
-                item.label,
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.3, color: color),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.15,
+                    color: color,
+                  ),
+                ),
               ),
             ],
           ),

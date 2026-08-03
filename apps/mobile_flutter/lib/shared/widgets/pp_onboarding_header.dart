@@ -19,7 +19,7 @@ class PPOnboardingHeader extends StatelessWidget {
   final String? subtitle;
   final IconData icon;
 
-  static const _onVariant = Color(0xFF8A95A8);
+  static const _onVariant = KineticColors.onSurfaceVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +69,8 @@ class PPOnboardingHeader extends StatelessWidget {
                       color: i < step
                           ? KineticColors.primary
                           : i == step
-                              ? KineticColors.primary.withValues(alpha: 0.5)
-                              : KineticColors.surfaceContainerHigh,
+                          ? KineticColors.primary.withValues(alpha: 0.5)
+                          : KineticColors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

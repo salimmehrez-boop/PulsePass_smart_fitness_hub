@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/widgets/adaptive_confirm_dialog.dart';
 import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_button.dart';
 import '../../../shared/widgets/pp_card.dart';
@@ -22,13 +23,18 @@ const _statusLabels = {
   'CANCELLED': 'Annulé',
 };
 
-/// Port of `apps/mobile/src/app/partner/slots.tsx`. Only create + cancel are
-/// wired (no edit UI, though `updatePartnerSlot` exists server-side) — matches
-/// the RN app.
 class PartnerSlotsScreen extends ConsumerWidget {
   const PartnerSlotsScreen({super.key, this.showBack = true});
 
   final bool showBack;
+
+  String _twoDigits(int value) => value.toString().padLeft(2, '0');
+
+  String _formatDateTime(DateTime value) {
+    final local = value.toLocal();
+    return '${_twoDigits(local.day)}/${_twoDigits(local.month)}/${local.year} '
+        'à ${_twoDigits(local.hour)}:${_twoDigits(local.minute)}';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,11 +48,15 @@ class PartnerSlotsScreen extends ConsumerWidget {
         showBack: showBack,
         onBack: showBack ? () => context.pop() : null,
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         backgroundColor: KineticColors.primary,
         onPressed: () =>
-            _openCreateSheet(context, ref, facilitiesAsync.valueOrNull ?? []),
-        child: const Icon(Icons.add, color: KineticColors.onPrimary),
+            _openSlotSheet(context, ref, facilitiesAsync.valueOrNull ?? []),
+        icon: const Icon(Icons.add, color: KineticColors.onPrimary),
+        label: const Text(
+          'OUVRIR UN CRÉNEAU',
+          style: TextStyle(color: KineticColors.onPrimary),
+        ),
       ),
       body: slotsAsync.when(
         loading: () => const Center(
@@ -66,114 +76,280 @@ class PartnerSlotsScreen extends ConsumerWidget {
           }).toList();
           if (visibleSlots.isEmpty) {
             return Center(
-              child: Text(
-                'Aucun créneau.',
-                style: AppTheme.textStyle(
-                  KineticTypographyVariant.body,
-                  color: KineticColors.onSurfaceVariant,
+              child: Padding(
+                padding: const EdgeInsets.all(KineticSpacing.lg),
+                child: Text(
+                  'Aucun créneau à venir. Utilisez le bouton ci-dessous pour '
+                  'ouvrir vos disponibilités PulsePass.',
+                  textAlign: TextAlign.center,
+                  style: AppTheme.textStyle(
+                    KineticTypographyVariant.body,
+                    color: KineticColors.onSurfaceVariant,
+                  ),
                 ),
               ),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(KineticSpacing.lg),
-            itemCount: visibleSlots.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: KineticSpacing.sm),
-            itemBuilder: (context, i) {
-              final s = visibleSlots[i];
-              return PPCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+          return RefreshIndicator(
+            onRefresh: () => ref.refresh(partnerSlotsProvider.future),
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                KineticSpacing.lg,
+                KineticSpacing.lg,
+                KineticSpacing.lg,
+                96,
+              ),
+              itemCount: visibleSlots.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: KineticSpacing.sm),
+              itemBuilder: (context, i) {
+                final slot = visibleSlots[i];
+                final isCancelled = slot['status'] == 'CANCELLED';
+                final start = DateTime.parse(slot['startAt'] as String);
+                final end = DateTime.parse(slot['endAt'] as String);
+                return PPCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Text(
-                                partnerActivityLabels[s['activityType']] ??
-                                    s['activityType'] as String,
-                                style: AppTheme.textStyle(
-                                  KineticTypographyVariant.label,
-                                  color: KineticColors.primary,
-                                ),
+                          Expanded(
+                            child: Text(
+                              partnerActivityLabels[slot['activityType']] ??
+                                  slot['activityType'] as String,
+                              style: AppTheme.textStyle(
+                                KineticTypographyVariant.label,
+                                color: KineticColors.primary,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _statusLabels[s['status']] ??
-                                    s['status'] as String,
-                                style: AppTheme.textStyle(
-                                  KineticTypographyVariant.caption,
-                                  color: _statusColors[s['status']],
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '${s['startAt']} — ${s['endAt']}',
-                            style: AppTheme.textStyle(
-                              KineticTypographyVariant.caption,
-                              color: KineticColors.onSurfaceVariant,
                             ),
                           ),
                           Text(
-                            '${s['currentBookings']}/${s['capacity']} places · Employé ${s['creditCost']} CR · Net salle ${s['gymPayoutMad'] ?? s['creditCost']} MAD',
+                            _statusLabels[slot['status']] ??
+                                slot['status'] as String,
                             style: AppTheme.textStyle(
                               KineticTypographyVariant.caption,
-                              color: KineticColors.onSurfaceVariant,
+                              color: _statusColors[slot['status']],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    if (s['status'] != 'CANCELLED')
-                      TextButton(
-                        onPressed: () async {
-                          await ref
-                              .read(partnerApiProvider)
-                              .cancelSlot(s['id'] as String);
-                          ref.invalidate(partnerSlotsProvider);
-                        },
-                        child: const Text('Annuler'),
+                      const SizedBox(height: KineticSpacing.xs),
+                      Text(
+                        '${_formatDateTime(start)} — '
+                        '${_twoDigits(end.toLocal().hour)}:'
+                        '${_twoDigits(end.toLocal().minute)}',
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.body,
+                        ),
                       ),
-                  ],
-                ),
-              );
-            },
+                      const SizedBox(height: KineticSpacing.xs),
+                      Text(
+                        '${slot['currentBookings']}/${slot['capacity']} places'
+                        ' · Employé ${slot['creditCost']} CR'
+                        ' · Net salle ${slot['gymPayoutMad'] ?? slot['creditCost']} MAD',
+                        style: AppTheme.textStyle(
+                          KineticTypographyVariant.caption,
+                          color: KineticColors.onSurfaceVariant,
+                        ),
+                      ),
+                      if (!isCancelled) ...[
+                        const SizedBox(height: KineticSpacing.sm),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton.icon(
+                              onPressed: () => _openSlotSheet(
+                                context,
+                                ref,
+                                facilitiesAsync.valueOrNull ?? [],
+                                slot: slot,
+                              ),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              label: const Text('Modifier'),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => _cancelSlot(context, ref, slot),
+                              icon: const Icon(
+                                Icons.event_busy_outlined,
+                                size: 18,
+                                color: KineticColors.error,
+                              ),
+                              label: const Text(
+                                'Annuler',
+                                style: TextStyle(color: KineticColors.error),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
           );
         },
       ),
     );
   }
 
-  Future<void> _openCreateSheet(
+  Future<void> _cancelSlot(
     BuildContext context,
     WidgetRef ref,
-    List<Map<String, dynamic>> facilities,
+    Map<String, dynamic> slot,
   ) async {
-    if (facilities.isEmpty) return;
-    String facilityId = facilities.first['id'] as String;
-    String activityType = partnerActivityTypes.first;
-    final startAt = TextEditingController();
-    final endAt = TextEditingController();
-    final capacity = TextEditingController(text: '10');
-    final creditCost = TextEditingController(text: '30');
-    final gymPayoutMad = TextEditingController(text: '30');
-    String? error;
+    final confirmed = await showAdaptiveConfirmDialog(
+      context,
+      title: 'Annuler ce créneau ?',
+      message:
+          '${partnerActivityLabels[slot['activityType']] ?? slot['activityType']} '
+          'du ${_formatDateTime(DateTime.parse(slot['startAt'] as String))}.',
+      confirmLabel: 'Annuler le créneau',
+    );
+    if (!confirmed || !context.mounted) return;
 
-    await showModalBottomSheet(
+    try {
+      await ref.read(partnerApiProvider).cancelSlot(slot['id'] as String);
+      ref.invalidate(partnerSlotsProvider);
+      ref.invalidate(partnerDashboardProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Créneau annulé.')));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Impossible d’annuler ce créneau.'),
+            backgroundColor: KineticColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<DateTime?> _pickDateTime(
+    BuildContext context,
+    DateTime initial,
+  ) async {
+    final date = await showDatePicker(
       context: context,
+      initialDate: initial,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date == null || !context.mounted) return null;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null) return null;
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  }
+
+  Widget _dateTimeField({
+    required String label,
+    required DateTime value,
+    required VoidCallback onTap,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTheme.textStyle(
+            KineticTypographyVariant.label,
+            color: KineticColors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: KineticSpacing.xs),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(KineticRadius.md),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(KineticSpacing.md),
+            decoration: BoxDecoration(
+              color: KineticColors.surfaceContainerLow,
+              border: Border.all(color: KineticColors.surfaceContainerHigh),
+              borderRadius: BorderRadius.circular(KineticRadius.md),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.calendar_month_outlined,
+                  color: KineticColors.primary,
+                ),
+                const SizedBox(width: KineticSpacing.sm),
+                Text(
+                  _formatDateTime(value),
+                  style: AppTheme.textStyle(KineticTypographyVariant.body),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openSlotSheet(
+    BuildContext parentContext,
+    WidgetRef ref,
+    List<Map<String, dynamic>> facilities, {
+    Map<String, dynamic>? slot,
+  }) async {
+    if (facilities.isEmpty) {
+      ScaffoldMessenger.of(parentContext).showSnackBar(
+        const SnackBar(content: Text('Aucune salle associée à ce compte.')),
+      );
+      return;
+    }
+
+    final isEditing = slot != null;
+    final now = DateTime.now();
+    final defaultStart = DateTime(
+      now.year,
+      now.month,
+      now.day + 1,
+      now.hour + 1,
+    );
+    var startAt = isEditing
+        ? DateTime.parse(slot['startAt'] as String).toLocal()
+        : defaultStart;
+    var endAt = isEditing
+        ? DateTime.parse(slot['endAt'] as String).toLocal()
+        : defaultStart.add(const Duration(minutes: 90));
+    var activityType = isEditing
+        ? slot['activityType'] as String
+        : partnerActivityTypes.first;
+    final capacity = TextEditingController(
+      text: isEditing ? '${slot['capacity']}' : '10',
+    );
+    final creditCost = TextEditingController(
+      text: isEditing ? '${slot['creditCost']}' : '30',
+    );
+    final gymPayoutMad = TextEditingController(
+      text: isEditing ? '${slot['gymPayoutMad'] ?? slot['creditCost']}' : '30',
+    );
+    String? error;
+    var saving = false;
+
+    final saved = await showModalBottomSheet<bool>(
+      context: parentContext,
       isScrollControlled: true,
       backgroundColor: KineticColors.surfaceContainer,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
           padding: EdgeInsets.only(
             left: KineticSpacing.lg,
             right: KineticSpacing.lg,
             top: KineticSpacing.lg,
             bottom:
-                MediaQuery.of(context).viewInsets.bottom + KineticSpacing.lg,
+                MediaQuery.of(sheetContext).viewInsets.bottom +
+                KineticSpacing.lg,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -181,10 +357,10 @@ class PartnerSlotsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nouveau créneau',
+                  isEditing ? 'Modifier le créneau' : 'Ouvrir un créneau',
                   style: AppTheme.textStyle(KineticTypographyVariant.title),
                 ),
-                const SizedBox(height: KineticSpacing.md),
+                const SizedBox(height: KineticSpacing.xs),
                 Text(
                   facilities.first['name'] as String,
                   style: AppTheme.textStyle(
@@ -205,15 +381,15 @@ class PartnerSlotsScreen extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final a in partnerActivityTypes)
+                    for (final activity in partnerActivityTypes)
                       ChoiceChip(
-                        label: Text(partnerActivityLabels[a]!),
-                        selected: activityType == a,
+                        label: Text(partnerActivityLabels[activity]!),
+                        selected: activityType == activity,
                         onSelected: (_) =>
-                            setSheetState(() => activityType = a),
+                            setSheetState(() => activityType = activity),
                         selectedColor: KineticColors.primary,
                         labelStyle: TextStyle(
-                          color: activityType == a
+                          color: activityType == activity
                               ? KineticColors.onPrimary
                               : KineticColors.onSurfaceVariant,
                         ),
@@ -222,16 +398,30 @@ class PartnerSlotsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: KineticSpacing.md),
-                PPInput(
-                  controller: startAt,
+                _dateTimeField(
                   label: 'Début',
-                  placeholder: 'AAAA-MM-JJTHH:MM',
+                  value: startAt,
+                  onTap: () async {
+                    final value = await _pickDateTime(sheetContext, startAt);
+                    if (value != null) {
+                      setSheetState(() {
+                        final duration = endAt.difference(startAt);
+                        startAt = value;
+                        endAt = value.add(duration);
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: KineticSpacing.md),
-                PPInput(
-                  controller: endAt,
+                _dateTimeField(
                   label: 'Fin',
-                  placeholder: 'AAAA-MM-JJTHH:MM',
+                  value: endAt,
+                  onTap: () async {
+                    final value = await _pickDateTime(sheetContext, endAt);
+                    if (value != null) {
+                      setSheetState(() => endAt = value);
+                    }
+                  },
                 ),
                 const SizedBox(height: KineticSpacing.md),
                 PPInput(
@@ -271,32 +461,75 @@ class PartnerSlotsScreen extends ConsumerWidget {
                 ],
                 const SizedBox(height: KineticSpacing.lg),
                 PPButton(
-                  title: 'Créer',
-                  onPressed: () async {
-                    final start = DateTime.tryParse(startAt.text);
-                    final end = DateTime.tryParse(endAt.text);
-                    if (start == null || end == null) {
-                      setSheetState(() => error = 'Dates invalides.');
-                      return;
-                    }
-                    try {
-                      await ref.read(partnerApiProvider).createSlot({
-                        'facilityId': facilityId,
-                        'activityType': activityType,
-                        'startAt': start.toUtc().toIso8601String(),
-                        'endAt': end.toUtc().toIso8601String(),
-                        'capacity': int.tryParse(capacity.text) ?? 10,
-                        'creditCost': int.tryParse(creditCost.text) ?? 1,
-                        'gymPayoutMad': int.tryParse(gymPayoutMad.text) ?? 30,
-                      });
-                      ref.invalidate(partnerSlotsProvider);
-                      if (context.mounted) Navigator.pop(context);
-                    } catch (_) {
-                      setSheetState(
-                        () => error = 'Impossible de créer le créneau.',
-                      );
-                    }
-                  },
+                  title: isEditing
+                      ? 'Enregistrer les modifications'
+                      : 'Ouvrir le créneau',
+                  loading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final parsedCapacity = int.tryParse(capacity.text);
+                          final parsedCredits = int.tryParse(creditCost.text);
+                          final parsedPayout = int.tryParse(gymPayoutMad.text);
+                          final bookings =
+                              slot?['currentBookings'] as int? ?? 0;
+                          if (!endAt.isAfter(startAt)) {
+                            setSheetState(
+                              () => error =
+                                  'La fin doit être postérieure au début.',
+                            );
+                            return;
+                          }
+                          if (parsedCapacity == null ||
+                              parsedCapacity <= 0 ||
+                              parsedCapacity < bookings ||
+                              parsedCredits == null ||
+                              parsedCredits <= 0 ||
+                              parsedPayout == null ||
+                              parsedPayout <= 0) {
+                            setSheetState(
+                              () => error =
+                                  'Vérifiez la capacité et les montants saisis.',
+                            );
+                            return;
+                          }
+                          setSheetState(() {
+                            saving = true;
+                            error = null;
+                          });
+                          final input = <String, dynamic>{
+                            'activityType': activityType,
+                            'startAt': startAt.toUtc().toIso8601String(),
+                            'endAt': endAt.toUtc().toIso8601String(),
+                            'capacity': parsedCapacity,
+                            'creditCost': parsedCredits,
+                            'gymPayoutMad': parsedPayout,
+                          };
+                          try {
+                            if (isEditing) {
+                              await ref
+                                  .read(partnerApiProvider)
+                                  .updateSlot(slot['id'] as String, input);
+                            } else {
+                              await ref.read(partnerApiProvider).createSlot({
+                                'facilityId': facilities.first['id'] as String,
+                                ...input,
+                              });
+                            }
+                            ref.invalidate(partnerSlotsProvider);
+                            ref.invalidate(partnerDashboardProvider);
+                            if (sheetContext.mounted) {
+                              Navigator.pop(sheetContext, true);
+                            }
+                          } catch (_) {
+                            setSheetState(() {
+                              saving = false;
+                              error = isEditing
+                                  ? 'Impossible de modifier le créneau.'
+                                  : 'Impossible d’ouvrir le créneau.';
+                            });
+                          }
+                        },
                 ),
               ],
             ),
@@ -304,5 +537,16 @@ class PartnerSlotsScreen extends ConsumerWidget {
         ),
       ),
     );
+
+    capacity.dispose();
+    creditCost.dispose();
+    gymPayoutMad.dispose();
+    if (saved == true && parentContext.mounted) {
+      ScaffoldMessenger.of(parentContext).showSnackBar(
+        SnackBar(
+          content: Text(isEditing ? 'Créneau mis à jour.' : 'Créneau ouvert.'),
+        ),
+      );
+    }
   }
 }

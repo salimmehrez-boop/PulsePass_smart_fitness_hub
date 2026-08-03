@@ -8,41 +8,43 @@ import 'package:flutter/widgets.dart';
 class KineticColors {
   const KineticColors._();
 
-  static const background = Color(0xFF031427);
-  static const surface = Color(0xFF001428);
-  static const surfaceDim = Color(0xFF031427);
-  static const surfaceBright = Color(0xFF2A3A4F);
-  static const surfaceContainerLowest = Color(0xFF000F21);
-  static const surfaceContainerLow = Color(0xFF0B1C30);
-  static const surfaceContainer = Color(0xFF102034);
-  static const surfaceContainerHigh = Color(0xFF1B2B3F);
-  static const surfaceContainerHighest = Color(0xFF26364A);
+  static const background = Color(0xFF181C1F);
+  static const surface = Color(0xFF1D2225);
+  static const surfaceDim = Color(0xFF14181A);
+  static const surfaceBright = Color(0xFF465257);
+  static const surfaceContainerLowest = Color(0xFF111517);
+  static const surfaceContainerLow = Color(0xFF202629);
+  static const surfaceContainer = Color(0xFF273034);
+  static const surfaceContainerHigh = Color(0xFF354045);
+  static const surfaceContainerHighest = Color(0xFF465257);
 
-  static const onSurface = Color(0xFFD3E4FE);
-  static const onSurfaceVariant = Color(0xFFC4C9AC);
+  static const onSurface = Color(0xFFFFFEF8);
+  static const onSurfaceVariant = Color(0xFFC8CFCA);
 
-  static const primary = Color(0xFFC3F400);
-  static const onPrimary = Color(0xFF283500);
-  static const primaryContainer = Color(0xFFC3F400);
-  static const onPrimaryContainer = Color(0xFF556D00);
+  // A quiet sage accent replaces the former neon green. It remains distinctive
+  // for actions and selection without dominating every screen.
+  static const primary = Color(0xFFCBEA91);
+  static const onPrimary = Color(0xFF19210E);
+  static const primaryContainer = Color(0xFF40542A);
+  static const onPrimaryContainer = Color(0xFFF0FFD2);
 
-  static const secondary = Color(0xFFBEC6E0);
-  static const onSecondary = Color(0xFF283044);
-  static const secondaryContainer = Color(0xFF3F465C);
-  static const onSecondaryContainer = Color(0xFFADB4CE);
+  static const secondary = Color(0xFFE1E7E2);
+  static const onSecondary = Color(0xFF24292B);
+  static const secondaryContainer = Color(0xFF3D474B);
+  static const onSecondaryContainer = Color(0xFFF1F6F2);
 
-  static const tertiary = Color(0xFFA2EEFF);
-  static const onTertiary = Color(0xFF00363E);
-  static const tertiaryContainer = Color(0xFFA2EEFF);
-  static const onTertiaryContainer = Color(0xFF006F7E);
+  static const tertiary = Color(0xFF91D8E8);
+  static const onTertiary = Color(0xFF102A31);
+  static const tertiaryContainer = Color(0xFF28505A);
+  static const onTertiaryContainer = Color(0xFFDDF8FF);
 
-  static const error = Color(0xFFFFB4AB);
+  static const error = Color(0xFFFFB4AC);
   static const onError = Color(0xFF690005);
-  static const success = Color(0xFF00FF88);
-  static const warning = Color(0xFFFFBB00);
+  static const success = Color(0xFF83D69B);
+  static const warning = Color(0xFFF4C86A);
 
-  static const dataBlue = Color(0xFF2D7FF9);
-  static const dataPurple = Color(0xFFBF5AF2);
+  static const dataBlue = Color(0xFF6CBED5);
+  static const dataPurple = Color(0xFFC0A1DC);
 }
 
 class KineticSpacing {
@@ -60,7 +62,7 @@ class KineticRadius {
 
   static const sm = 4.0;
   static const md = 8.0;
-  static const lg = 16.0;
+  static const lg = 14.0;
   static const full = 9999.0;
 }
 

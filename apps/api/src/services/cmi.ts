@@ -78,8 +78,14 @@ export function createCmiService(config: {
     const paramNames = hashparamsval.split(':');
     const values = paramNames.map(name => body[name] ?? '');
     const message = [...values, config.storeKey].join('|');
-    const expected = crypto.createHmac('sha512', config.storeKey).update(message).digest('base64');
-    return expected === receivedHash;
+    const expected = crypto.createHmac('sha512', config.storeKey).update(message).digest();
+    let received: Buffer;
+    try {
+      received = Buffer.from(receivedHash, 'base64');
+    } catch {
+      return false;
+    }
+    return expected.length === received.length && crypto.timingSafeEqual(expected, received);
   }
 
   function getPaymentUrl(orderId: string): string {

@@ -26,7 +26,7 @@ PulsePass est une super-app mobile fitness qui donne accès à un réseau de sal
 - [pnpm](https://pnpm.io/) 11.8.0 (défini dans `package.json`)
 - [Docker](https://www.docker.com/) + Docker Compose
 - (Optionnel) Compte Stripe + clés API pour tester les vrais paiements
-- (Optionnel) `GOOGLE_MAPS_API_KEY` pour les tuiles Google Maps sur Android
+- (Optionnel) une clé Google Maps SDK restreinte à chaque application native
 
 ---
 
@@ -141,7 +141,32 @@ Les variables sont définies dans `.env` à la racine et `apps/api/.env`.
 | `SMTP_HOST` / `SMTP_PORT` | Pour Mailpit                  | —                                                           |
 | `STRIPE_SECRET_KEY`       | Clé secrète Stripe            | —                                                           |
 | `STRIPE_WEBHOOK_SECRET`   | Secret webhook Stripe         | —                                                           |
-| `GOOGLE_MAPS_API_KEY`     | Clé Google Maps (Android)     | —                                                           |
+| `GOOGLE_MAPS_API_KEY`     | Clé Google Maps iOS injectée au build | —                                                   |
+| `MAPS_API_KEY`            | Propriété Gradle locale pour Google Maps Android | —                                      |
+
+La carte du catalogue Flutter est activée avec
+`--dart-define=GOOGLE_MAPS_ENABLED=true`. La clé iOS est fournie dans
+l'environnement `GOOGLE_MAPS_API_KEY`; la clé Android via la propriété Gradle
+locale `MAPS_API_KEY`. Ne jamais committer ces clés : utiliser des clés
+distinctes, restreintes au bundle/application PulsePass et au Maps SDK concerné.
+
+Sans clé Google, l'application utilise automatiquement la carte prototype
+OpenStreetMap. Ce mode ne nécessite ni compte cloud ni facturation. Il est prévu
+pour les tests interactifs du pilote : ne pas ajouter de préchargement ou de
+téléchargement hors ligne des tuiles communautaires.
+
+### Renouveler gratuitement l'application iPhone
+
+Le profil Apple Personal Team expire après sept jours. Connecter et déverrouiller
+l'iPhone, puis lancer :
+
+```bash
+./scripts/renew-ios-free.sh
+```
+
+Le script conserve le bundle `app.pulsepass.beta`, demande automatiquement un
+nouveau profil gratuit à Xcode, réinstalle l'application sans la supprimer et
+l'ouvre sur l'iPhone.
 | `GOOGLE_CLIENT_ID`        | Client OAuth Google           | —                                                           |
 | `APPLE_CLIENT_ID`         | Client OAuth Apple            | —                                                           |
 | `QR_SECRET`               | Secret HMAC pour le QR        | — (requis pour le check-in)                                 |
@@ -169,10 +194,19 @@ pnpm typecheck
 
 Après le seed (`pnpm --filter @pulsepass/api db:seed`), les données suivantes sont disponibles :
 
-| Rôle        | Email                   | Mot de passe | Notes                                                                                       |
-| ----------- | ----------------------- | ------------ | ------------------------------------------------------------------------------------------- |
-| Partenaire  | `partner@pulsepass.app` | `partner123` | Propriétaire des 20 salles seedées. Permet de tester le scan/check-in partenaire.           |
-| Utilisateur | `user@pulsepass.app`    | `user123`    | Wallet crédité de 100 crédits + 1 réservation confirmée sur le prochain créneau disponible. |
+| Portail    | Email                    | Mot de passe  | État initial                                 |
+| ---------- | ------------------------ | ------------- | -------------------------------------------- |
+| Employé    | `employee@pulsepass.app` | `Employee123` | Wallet de 400 crédits, sans réservation      |
+| Entreprise | `company@pulsepass.app`  | `Company123`  | Organisation pilote et adhésions conservées  |
+| Salle      | `gym@pulsepass.app`      | `Gym123`      | PLAY FITNESS, sans créneau ni visite fictive |
+
+Le seed conserve le catalogue de salles issu de l'étude de marché, mais ne crée plus de
+créneaux ou de réservations fictifs. Pour retrouver ce point de départ sans reconstruire le
+catalogue :
+
+```bash
+pnpm --filter @pulsepass/api db:reset-demo
+```
 
 ---
 

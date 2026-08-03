@@ -20,6 +20,14 @@ class PartnerApi {
     return await _api.post('/partner/slots', body: input) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> updateSlot(
+    String slotId,
+    Map<String, dynamic> input,
+  ) async {
+    return await _api.patch('/partner/slots/$slotId', body: input)
+        as Map<String, dynamic>;
+  }
+
   Future<void> cancelSlot(String slotId) async {
     await _api.delete('/partner/slots/$slotId');
   }

@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_card.dart';
+import '../../../shared/widgets/pp_photo_hero.dart';
 import '../application/partner_providers.dart';
 
 /// Port of `apps/mobile/src/app/partner/dashboard.tsx`. No period picker
@@ -57,6 +58,15 @@ class PartnerDashboardScreen extends ConsumerWidget {
                   ),
                 ),
               if (metric != null) ...[
+                const PPPhotoHero(
+                  assetPath: 'assets/images/hero-ain-diab-gym-v2.jpg',
+                  eyebrow: 'CAPACITÉ DISPONIBLE',
+                  title: 'Vos créneaux deviennent une opportunité',
+                  subtitle:
+                      'Ouvrez les bons horaires. PulsePass apporte un usage '
+                      'additionnel.',
+                ),
+                const SizedBox(height: KineticSpacing.lg),
                 PPCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

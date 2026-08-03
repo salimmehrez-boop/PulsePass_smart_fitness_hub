@@ -32,7 +32,7 @@ const updateSchema = z.object({
 
 const confirmPaymentSchema = z.object({
   cmiOrderId: z.string().min(1),
-});
+}).strict();
 
 export async function registrationRoutes(app: FastifyInstance) {
   const auth = { preHandler: [app.authenticate] };

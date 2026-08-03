@@ -1,4 +1,18 @@
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { getAuthUser } from '../lib/auth.js';
+import {
+  cancelPaymentOrder,
+  confirmPaymentRefund,
+  PaymentOrderError,
+  processCmiCallback,
+  requestPaymentRefund,
+} from '../services/paymentOrder.js';
+
+const reasonSchema = z.object({ reason: z.string().trim().min(3).max(500) }).strict();
+const refundConfirmationSchema = z.object({
+  providerReference: z.string().trim().min(3).max(200),
+}).strict();
 
 function escapeHtml(str: string): string {
   return str
@@ -35,37 +49,15 @@ export async function cmiRoutes(app: FastifyInstance) {
   app.get('/pay/:orderId', async (request, reply) => {
     const { orderId } = request.params as { orderId: string };
 
-    // Look up amount from DB — search both EventRegistration and Transaction
-    let amountCentimes = 0;
-    const reg = await app.prisma.eventRegistration.findFirst({
-      where: { cmiOrderId: orderId },
-      include: { event: { select: { price: true } } },
-    });
-
-    if (reg) {
-      amountCentimes = reg.event.price;
-    } else {
-      const tx = await app.prisma.transaction.findFirst({
-        where: { cmiOrderId: orderId },
-      });
-      if (tx) {
-        amountCentimes = tx.amount;
-      }
-    }
-
-    if (!reg && amountCentimes === 0) {
-      // Check if it's a transaction-based order with 0 amount — still build form
-      // If truly not found, return 404
-      const txCheck = await app.prisma.transaction.findFirst({ where: { cmiOrderId: orderId } });
-      if (!txCheck) {
-        return reply.status(404).send({ error: 'Commande introuvable.' });
-      }
+    const order = await app.prisma.paymentOrder.findUnique({ where: { orderId } });
+    if (!order || order.status !== 'PENDING') {
+      return reply.status(404).send({ error: 'Commande active introuvable.' });
     }
 
     const baseUrl = process.env.CMI_BASE_URL ?? 'http://localhost:3000';
     const fields = app.cmiService.buildFormFields({
       orderId,
-      amountCentimes,
+      amountCentimes: order.amountCentimes,
       okUrl: `${baseUrl}/cmi/ok`,
       failUrl: `${baseUrl}/cmi/fail`,
       callbackUrl: `${baseUrl}/cmi/callback`,
@@ -80,59 +72,127 @@ export async function cmiRoutes(app: FastifyInstance) {
     const body = request.body as Record<string, string>;
 
     if (!app.cmiService.verifyCallback(body)) {
-      app.log.warn({ body }, 'CMI callback HMAC verification failed');
-      return reply.status(400).send('APPROVED'); // CMI expects text response
+      app.log.warn({ oid: body.oid }, 'CMI callback HMAC verification failed');
+      return reply.status(400).send('INVALID');
     }
 
-    const oid = body['oid'];
-    const procReturnCode = body['ProcReturnCode'];
-
-    if (procReturnCode === '00' && oid) {
-      // Try EventRegistration first
-      const reg = await app.prisma.eventRegistration.findFirst({
-        where: { cmiOrderId: oid, status: 'PENDING_PAYMENT' },
-        include: { event: true },
-      });
-
-      if (reg) {
-        const willBeFull = reg.event.registeredCount + 1 >= reg.event.capacity;
-        await app.prisma.$transaction([
-          app.prisma.eventRegistration.update({
-            where: { id: reg.id },
-            data: { status: 'CONFIRMED' },
-          }),
-          app.prisma.event.update({
-            where: { id: reg.eventId },
-            data: {
-              registeredCount: { increment: 1 },
-              ...(willBeFull && { status: 'FULL' }),
-            },
-          }),
-        ]);
-      } else {
-        // Try wallet Transaction — find it with its wallet to get userId
-        const tx = await app.prisma.transaction.findFirst({
-          where: { cmiOrderId: oid, type: 'PURCHASE' },
-          include: { wallet: { select: { userId: true } } },
-        });
-
-        if (tx) {
-          const { CREDIT_PACKAGES } = await import('../services/wallet.js');
-          const pkg = CREDIT_PACKAGES.find(p => p.price === tx.amount);
-          if (pkg) {
-            await app.walletService.fulfillPurchase(tx.wallet.userId, pkg.id, oid);
-            app.log.info({ oid, userId: tx.wallet.userId, pkg: pkg.id }, 'CMI wallet fulfilled');
-          } else {
-            app.log.warn({ oid, amount: tx.amount }, 'CMI wallet callback: no matching package');
-          }
-        }
+    try {
+      const result = await processCmiCallback(app.prisma, body);
+      app.log.info({ oid: body.oid, result }, 'CMI callback processed');
+    } catch (error) {
+      if (error instanceof PaymentOrderError) {
+        app.log.warn({ oid: body.oid, code: error.code }, 'CMI callback rejected');
+        return reply.status(400).send('INVALID');
       }
+      throw error;
     }
 
     // CMI requires this exact response to mark the transaction as POST-AUTH
     reply.header('Content-Type', 'text/plain');
     return reply.send('ACTION=POSTAUTH');
   });
+
+  app.post(
+    '/orders/:orderId/cancel',
+    { preHandler: [app.authenticate] },
+    async (request, reply) => {
+      const auth = getAuthUser(request);
+      const parsed = reasonSchema.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+      try {
+        return reply.send(
+          await cancelPaymentOrder(
+            app.prisma,
+            (request.params as { orderId: string }).orderId,
+            { userId: auth.sub, isAdmin: auth.role === 'ADMIN' },
+            parsed.data.reason
+          )
+        );
+      } catch (error) {
+        if (error instanceof PaymentOrderError) {
+          const status = error.code === 'NOT_FOUND' ? 404 : error.code === 'FORBIDDEN' ? 403 : 409;
+          return reply.status(status).send({ error: error.message });
+        }
+        throw error;
+      }
+    }
+  );
+
+  app.get(
+    '/orders/:orderId',
+    { preHandler: [app.authenticate] },
+    async (request, reply) => {
+      const auth = getAuthUser(request);
+      const order = await app.prisma.paymentOrder.findUnique({
+        where: { orderId: (request.params as { orderId: string }).orderId },
+        select: {
+          orderId: true,
+          userId: true,
+          type: true,
+          status: true,
+          amountCentimes: true,
+          currencyCode: true,
+          paidAt: true,
+          cancelledAt: true,
+          refundRequestedAt: true,
+          refundedAt: true,
+        },
+      });
+      if (!order) return reply.status(404).send({ error: 'Commande introuvable.' });
+      if (auth.role !== 'ADMIN' && order.userId !== auth.sub) {
+        return reply.status(403).send({ error: 'Accès refusé.' });
+      }
+      const { userId: _, ...safeOrder } = order;
+      return reply.send(safeOrder);
+    }
+  );
+
+  app.post(
+    '/orders/:orderId/refund-request',
+    { preHandler: [app.authenticate, app.authorize(['ADMIN'])] },
+    async (request, reply) => {
+      const parsed = reasonSchema.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+      try {
+        return reply.send(
+          await requestPaymentRefund(
+            app.prisma,
+            (request.params as { orderId: string }).orderId,
+            parsed.data.reason
+          )
+        );
+      } catch (error) {
+        if (error instanceof PaymentOrderError) {
+          return reply.status(409).send({ error: error.message });
+        }
+        throw error;
+      }
+    }
+  );
+
+  // Confirmation manuelle après remboursement réellement exécuté dans le back-office CMI.
+  app.post(
+    '/orders/:orderId/refund-confirm',
+    { preHandler: [app.authenticate, app.authorize(['ADMIN'])] },
+    async (request, reply) => {
+      const parsed = refundConfirmationSchema.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+      try {
+        return reply.send(
+          await confirmPaymentRefund(
+            app.prisma,
+            (request.params as { orderId: string }).orderId,
+            parsed.data.providerReference
+          )
+        );
+      } catch (error) {
+        if (error instanceof PaymentOrderError) {
+          return reply.status(409).send({ error: error.message });
+        }
+        throw error;
+      }
+    }
+  );
 
   // GET /cmi/ok — success redirect (user-facing)
   app.get('/ok', async (_request, reply) => {

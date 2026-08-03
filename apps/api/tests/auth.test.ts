@@ -560,6 +560,8 @@ describe('Auth routes', () => {
     expect(facilities[0]).toHaveProperty('distanceKm');
     expect(facilities[0]).toHaveProperty('rating');
     expect(facilities[0]).toHaveProperty('activities');
+    expect(facilities[0]).toHaveProperty('partnershipStatus');
+    expect(facilities[0]).toHaveProperty('isDemoCatalogueEntry');
   });
 
   it('filters facilities by activity', async () => {
@@ -599,5 +601,39 @@ describe('Auth routes', () => {
     expect(slots.length).toBeGreaterThan(0);
     expect(slots[0]).toHaveProperty('startAt');
     expect(slots[0]).toHaveProperty('creditCost');
+  });
+
+  it('only exposes pilot and active facilities in production', async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousDemoCatalogue = process.env.ENABLE_DEMO_CATALOG;
+    process.env.NODE_ENV = 'production';
+    delete process.env.ENABLE_DEMO_CATALOG;
+
+    try {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/facilities?limit=100',
+      });
+
+      expect(response.statusCode).toBe(200);
+      const facilities = response.json() as Array<{
+        partnershipStatus: string;
+        isDemoCatalogueEntry: boolean;
+      }>;
+      expect(facilities.length).toBeGreaterThan(0);
+      expect(
+        facilities.every((facility) =>
+          ['PILOT', 'ACTIVE'].includes(facility.partnershipStatus)
+        )
+      ).toBe(true);
+      expect(facilities.every((facility) => !facility.isDemoCatalogueEntry)).toBe(true);
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+      if (previousDemoCatalogue === undefined) {
+        delete process.env.ENABLE_DEMO_CATALOG;
+      } else {
+        process.env.ENABLE_DEMO_CATALOG = previousDemoCatalogue;
+      }
+    }
   });
 });

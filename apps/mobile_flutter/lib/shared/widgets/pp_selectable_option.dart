@@ -17,9 +17,9 @@ class PPSelectableOption extends StatelessWidget {
   final VoidCallback onTap;
   final String? description;
 
-  static const _selectedBg = Color(0xFF1A2400);
-  static const _onVariant = Color(0xFF8A95A8);
-  static const _selectedDescription = Color(0xFF8AB000);
+  static const _selectedBg = KineticColors.primaryContainer;
+  static const _onVariant = KineticColors.onSurfaceVariant;
+  static const _selectedDescription = KineticColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,9 @@ class PPSelectableOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(KineticRadius.lg),
             border: Border.all(
-              color: selected ? KineticColors.primary : KineticColors.surfaceContainerHigh,
+              color: selected
+                  ? KineticColors.primary
+                  : KineticColors.surfaceContainerHigh,
             ),
           ),
           child: Row(
@@ -47,10 +49,14 @@ class PPSelectableOption extends StatelessWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        color: selected ? KineticColors.primary : KineticColors.onSurface,
+                        color: selected
+                            ? KineticColors.primary
+                            : KineticColors.onSurface,
                         fontFamily: KineticFonts.body,
                         fontSize: 16,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                     if (description != null) ...[

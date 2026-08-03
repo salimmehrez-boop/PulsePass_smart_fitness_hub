@@ -23,13 +23,13 @@ final exploreApiProvider = AutoDisposeProvider<ExploreApi>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef ExploreApiRef = AutoDisposeProviderRef<ExploreApi>;
-String _$facilitiesHash() => r'5cf6968bc1ca80ed276c1e823f7295afc558a406';
+String _$facilitiesHash() => r'88f23748a5ec4602699581ace644bb327c96a5c7';
 
-/// See also [facilities].
-@ProviderFor(facilities)
+/// See also [Facilities].
+@ProviderFor(Facilities)
 final facilitiesProvider =
-    AutoDisposeFutureProvider<List<Map<String, dynamic>>>.internal(
-      facilities,
+    AutoDisposeAsyncNotifierProvider<Facilities, FacilityCatalogue>.internal(
+      Facilities.new,
       name: r'facilitiesProvider',
       debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
           ? null
@@ -38,9 +38,6 @@ final facilitiesProvider =
       allTransitiveDependencies: null,
     );
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef FacilitiesRef =
-    AutoDisposeFutureProviderRef<List<Map<String, dynamic>>>;
+typedef _$Facilities = AutoDisposeAsyncNotifier<FacilityCatalogue>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

@@ -144,6 +144,15 @@ describe('Booking routes', () => {
     });
     expect(bookingDebits).toHaveLength(1);
     expect(bookingDebits[0]?.fundingSource).toBe('PROMOTIONAL');
+
+    const duplicateResponse = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      headers: { authorization: `Bearer ${accessToken}` },
+      payload: { slotId: slot.id },
+    });
+    expect(duplicateResponse.statusCode).toBe(400);
+    expect(duplicateResponse.json().error).toBe('Vous avez déjà réservé ce créneau.');
   });
 
   it('lists user bookings', async () => {

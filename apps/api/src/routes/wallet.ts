@@ -5,7 +5,7 @@ import { WalletError, CREDIT_PACKAGES, creditWallet } from '../services/wallet.j
 
 const purchaseSchema = z.object({
   packageId: z.string().min(1),
-});
+}).strict();
 
 export async function walletRoutes(app: FastifyInstance) {
   app.get('/', { preHandler: [app.authenticate] }, async (request, reply) => {

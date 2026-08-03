@@ -9,8 +9,13 @@ class ExploreApi {
 
   final ApiClient _api;
 
-  Future<List<Map<String, dynamic>>> getFacilities() async {
-    final data = await _api.get('/facilities') as List<dynamic>;
+  Future<List<Map<String, dynamic>>> getFacilities({
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final data =
+        await _api.get('/facilities?limit=$limit&offset=$offset')
+            as List<dynamic>;
     return data.cast<Map<String, dynamic>>();
   }
 }

@@ -8,15 +8,12 @@ import type {
   ActivityType as PrismaActivityType,
 } from '@prisma/client';
 import { hashPassword } from '../src/lib/passwords.js';
-import crypto from 'crypto';
 import { readFile } from 'node:fs/promises';
 
 const prisma = new PrismaClient();
 
 const GYM_MARKET_PATH = new URL('./data/gym-market-verified.json', import.meta.url);
 const DEMO_GYM_LOCATION_ID = 'PP-GYM-0005';
-const DEFAULT_DEMO_SLOT_PRICE_MAD = 35;
-const DEMO_GYM_VISIT_PRICE_MAD = 50;
 const DEMO_EVENT_CENTER = { latitude: 33.5731, longitude: -7.5898 };
 
 interface GymMarketRecord {
@@ -189,24 +186,6 @@ function marketFacilityAddress(record: GymMarketRecord): string {
   return record.address.toLowerCase().includes(record.city.toLowerCase())
     ? record.address
     : `${record.address}, ${record.city}`;
-}
-
-function demoSlotPrice(record: GymMarketRecord): number {
-  if (record.partnerEntryPriceMad != null) return record.partnerEntryPriceMad;
-  if (record.locationId === DEMO_GYM_LOCATION_ID) return 50;
-  return DEFAULT_DEMO_SLOT_PRICE_MAD;
-}
-
-function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
-
-function setTime(date: Date, hour: number, minute: number): Date {
-  const result = new Date(date);
-  result.setHours(hour, minute, 0, 0);
-  return result;
 }
 
 const BADGES = [
@@ -382,19 +361,13 @@ async function main() {
     update: { role: 'ADMIN', status: 'ACTIVE', eligibleUntil: null },
   });
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   const gymMarketSnapshot = await loadGymMarketSnapshot();
-  let gymFacilityId: string | null = null;
   for (const data of gymMarketSnapshot.records) {
     const isDemoGym = data.locationId === DEMO_GYM_LOCATION_ID;
     const activities = activitiesForMarketFacility(data);
     const equipment = equipmentForMarketFacility(activities);
     const amenities = amenitiesForMarketFacility(data);
-    const slotPrice = demoSlotPrice(data);
-
-    const facility = await prisma.facility.create({
+    await prisma.facility.create({
       data: {
         partnerId: isDemoGym ? gymUser.id : catalogPartner.id,
         name: data.name,
@@ -405,6 +378,7 @@ async function main() {
         photos: [],
         equipment,
         amenities,
+        partnershipStatus: isDemoGym ? 'PILOT' : 'MARKET_LEAD',
         openingHours: {
           monday: '06:00-23:00',
           tuesday: '06:00-23:00',
@@ -416,127 +390,12 @@ async function main() {
         },
       },
     });
-
-    if (isDemoGym) gymFacilityId = facility.id;
-
-    const slots = [];
-    for (let day = 0; day < 7; day++) {
-      for (const [slotIndex, hour] of [7, 12, 17, 20].entries()) {
-        const startAt = setTime(addDays(today, day), hour, 0);
-        const endAt = setTime(addDays(today, day), hour + 1, 30);
-
-        slots.push({
-          facilityId: facility.id,
-          activityType: activities[(day + slotIndex) % activities.length],
-          startAt,
-          endAt,
-          capacity: 12,
-          creditCost: slotPrice,
-          gymPayoutMad: slotPrice,
-          cancellationWindowHours: 24,
-        });
-      }
-    }
-
-    await prisma.timeSlot.createMany({ data: slots });
   }
 
   console.log(
-    `Seeded ${gymMarketSnapshot.records.length} Excel-backed facilities with demo slots ` +
+    `Seeded ${gymMarketSnapshot.records.length} Excel-backed facilities without transactional demo data ` +
       `from ${gymMarketSnapshot.source.workbook} / ${gymMarketSnapshot.source.sheet}.`
   );
-
-  if (gymFacilityId) {
-    const visitSpecs = [
-      { daysAgo: 8, status: 'PAID' as const, paid: true },
-      { daysAgo: 2, status: 'ELIGIBLE' as const, paid: false },
-    ];
-
-    for (const visit of visitSpecs) {
-      const startAt = setTime(addDays(today, -visit.daysAgo), 18, 0);
-      const endAt = setTime(addDays(today, -visit.daysAgo), 19, 0);
-      const slot = await prisma.timeSlot.create({
-        data: {
-          facilityId: gymFacilityId,
-          activityType: 'MUSCULATION',
-          startAt,
-          endAt,
-          capacity: 12,
-          currentBookings: 1,
-          creditCost: DEMO_GYM_VISIT_PRICE_MAD,
-          gymPayoutMad: DEMO_GYM_VISIT_PRICE_MAD,
-        },
-      });
-      const booking = await prisma.booking.create({
-        data: {
-          userId: demoUser.id,
-          slotId: slot.id,
-          status: 'CHECKED_IN',
-          qrToken: crypto.randomUUID(),
-          creditsDeducted: DEMO_GYM_VISIT_PRICE_MAD,
-          organizationId: demoOrganization.id,
-          employerCreditsDeducted: 30,
-          employeeCreditsDeducted: 20,
-          gymPayoutMad: DEMO_GYM_VISIT_PRICE_MAD,
-          netGymPayableMad: DEMO_GYM_VISIT_PRICE_MAD,
-          checkedInAt: new Date(startAt.getTime() + 10 * 60 * 1000),
-        },
-      });
-      await prisma.gymPayable.create({
-        data: {
-          bookingId: booking.id,
-          partnerId: gymUser.id,
-          facilityId: gymFacilityId,
-          grossAmountMad: DEMO_GYM_VISIT_PRICE_MAD,
-          commissionMad: 0,
-          netAmountMad: DEMO_GYM_VISIT_PRICE_MAD,
-          status: visit.status,
-          eligibleAt: endAt,
-          paidAt: visit.paid ? new Date(endAt.getTime() + 24 * 60 * 60 * 1000) : null,
-        },
-      });
-    }
-  }
-
-  // Create a demo booking for the demo user
-  const futureSlot = await prisma.timeSlot.findFirst({
-    where: {
-      startAt: { gt: new Date() },
-    },
-    orderBy: { startAt: 'asc' },
-  });
-
-  if (futureSlot) {
-    const existingBooking = await prisma.booking.findFirst({
-      where: {
-        userId: demoUser.id,
-        slotId: futureSlot.id,
-      },
-    });
-
-    if (existingBooking) {
-      await prisma.booking.update({
-        where: { id: existingBooking.id },
-        data: {
-          status: 'CONFIRMED',
-          qrToken: crypto.randomUUID(),
-          creditsDeducted: futureSlot.creditCost,
-        },
-      });
-    } else {
-      await prisma.booking.create({
-        data: {
-          userId: demoUser.id,
-          slotId: futureSlot.id,
-          status: 'CONFIRMED',
-          qrToken: crypto.randomUUID(),
-          creditsDeducted: futureSlot.creditCost,
-        },
-      });
-    }
-
-    console.log('Seeded 1 demo booking.');
-  }
 
   await seedEvents(gymUser.id);
 }
