@@ -18,6 +18,42 @@ const _statusMeta = {
   'PENDING': (label: 'En attente', color: KineticColors.onSurfaceVariant),
 };
 
+const _weekdays = [
+  'Lundi',
+  'Mardi',
+  'Mercredi',
+  'Jeudi',
+  'Vendredi',
+  'Samedi',
+  'Dimanche',
+];
+const _months = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+String _formatDate(DateTime value) {
+  final local = value.toLocal();
+  return '${_weekdays[local.weekday - 1]} ${local.day} '
+      '${_months[local.month - 1]} ${local.year}';
+}
+
+String _formatTime(DateTime value) {
+  final local = value.toLocal();
+  return '${local.hour.toString().padLeft(2, '0')}:'
+      '${local.minute.toString().padLeft(2, '0')}';
+}
+
 /// Port of `apps/mobile/src/app/my-bookings.tsx` (sectioned upcoming/past,
 /// cancel with wallet-refund optimistic update).
 class MyBookingsScreen extends ConsumerStatefulWidget {
@@ -162,6 +198,8 @@ class _BookingCard extends StatelessWidget {
     final slot = booking['slot'] as Map<String, dynamic>;
     final facility = slot['facility'] as Map<String, dynamic>;
     final meta = _statusMeta[booking['status']];
+    final start = DateTime.parse(slot['startAt'] as String);
+    final end = DateTime.parse(slot['endAt'] as String);
 
     return PPCard(
       child: Column(
@@ -185,13 +223,40 @@ class _BookingCard extends StatelessWidget {
               ),
             ],
           ),
-          Text(
-            slot['startAt'] as String,
-            style: AppTheme.textStyle(
-              KineticTypographyVariant.body,
-              color: KineticColors.onSurfaceVariant,
-            ),
+          const SizedBox(height: KineticSpacing.sm),
+          Row(
+            children: [
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 17,
+                color: KineticColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: KineticSpacing.sm),
+              Text(
+                _formatDate(start),
+                style: AppTheme.textStyle(
+                  KineticTypographyVariant.body,
+                  color: KineticColors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: KineticSpacing.xs),
+          Row(
+            children: [
+              const Icon(
+                Icons.schedule_outlined,
+                size: 17,
+                color: KineticColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: KineticSpacing.sm),
+              Text(
+                '${_formatTime(start)}  —  ${_formatTime(end)}',
+                style: AppTheme.textStyle(KineticTypographyVariant.body),
+              ),
+            ],
+          ),
+          const SizedBox(height: KineticSpacing.xs),
           Text(
             '${slot['activityType']} · ${booking['creditsDeducted']} CR',
             style: AppTheme.textStyle(

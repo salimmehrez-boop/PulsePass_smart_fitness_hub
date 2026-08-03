@@ -55,9 +55,10 @@ decision.
   `showAdaptiveConfirmDialog` helper (Cupertino action sheet on iOS) — only the most
   prominent destructive flows (booking cancel, activity cancel) were switched over as
   the representative pattern; sweeping the rest is a mechanical follow-up.
-- Explore/facility list, event detail, and carpool screens show address text with an
-  "open in maps" link rather than an embedded map — `google_maps_flutter` integration
-  was intentionally deferred, not forgotten.
+- Explore now opens directly on an embedded Casablanca catalogue map with clustered
+  PulsePass gym markers, employee location, filters, and a list/map switch. It uses
+  Google Maps when a restricted native key is enabled and automatically falls back to
+  the keyless OpenStreetMap prototype. Event and carpool maps remain external links.
 - One inherited-from-the-RN-app oddity was preserved rather than silently fixed: the
   tournament score-entry screen's home/away score mapping for away-side submitters
   (see code comment in `tournament_score_screen.dart`) — flagged for backend
@@ -69,3 +70,17 @@ decision.
 3. Manual QA pass through the golden paths per the plan's Phase 10 verification section.
 4. Only then consider decommissioning `apps/mobile` (Expo) — that decision is explicitly
    left to you, not automated here.
+
+## Google Maps catalogue on iPhone
+
+Create `apps/mobile_flutter/.env.maps.local` (ignored by Git) with:
+
+```bash
+PULSEPASS_GOOGLE_MAPS_ENABLED=true
+GOOGLE_MAPS_API_KEY=your_restricted_ios_key
+```
+
+Restrict the key to the iOS bundle `app.pulsepass.beta` and to the Maps SDK for iOS.
+Then connect and unlock the iPhone and run `./scripts/renew-ios-free.sh` from the
+repository root. The temporary key configuration is removed after signing and the key
+is never written to the repository.

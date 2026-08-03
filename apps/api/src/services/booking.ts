@@ -139,8 +139,24 @@ export function createBookingService(prisma: PrismaClient): BookingService {
             throw new BookingError('Ce créneau est annulé.');
           }
 
-          if (slot.currentBookings >= slot.capacity) {
+          if (slot.status !== 'OPEN' || slot.currentBookings >= slot.capacity) {
             throw new BookingError('Ce créneau est complet.');
+          }
+
+          if (slot.startAt <= new Date()) {
+            throw new BookingError('Ce créneau a déjà commencé.');
+          }
+
+          const activeBooking = await tx.booking.findFirst({
+            where: {
+              userId,
+              slotId: slot.id,
+              status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] },
+            },
+            select: { id: true },
+          });
+          if (activeBooking) {
+            throw new BookingError('Vous avez déjà réservé ce créneau.');
           }
 
           const wallet = await tx.wallet.findUnique({

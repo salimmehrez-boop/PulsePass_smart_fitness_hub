@@ -125,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(KineticSpacing.lg),
           children: [
             PPPhotoHero(
-              assetPath: 'assets/images/hero-hassan-ii-corniche-v2.jpg',
+              assetPath: 'assets/images/hero-hassan-ii-corniche-couple-v3.png',
               title: '${_greeting()}, $firstName',
               subtitle:
                   '${_todayLabel()} · Choisis ton rythme, au bon endroit.',

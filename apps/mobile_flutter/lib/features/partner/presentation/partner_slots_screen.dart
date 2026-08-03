@@ -50,11 +50,8 @@ class PartnerSlotsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: KineticColors.primary,
-        onPressed: () => _openSlotSheet(
-          context,
-          ref,
-          facilitiesAsync.valueOrNull ?? [],
-        ),
+        onPressed: () =>
+            _openSlotSheet(context, ref, facilitiesAsync.valueOrNull ?? []),
         icon: const Icon(Icons.add, color: KineticColors.onPrimary),
         label: const Text(
           'OUVRIR UN CRÉNEAU',
@@ -171,8 +168,7 @@ class PartnerSlotsScreen extends ConsumerWidget {
                               label: const Text('Modifier'),
                             ),
                             TextButton.icon(
-                              onPressed: () =>
-                                  _cancelSlot(context, ref, slot),
+                              onPressed: () => _cancelSlot(context, ref, slot),
                               icon: const Icon(
                                 Icons.event_busy_outlined,
                                 size: 18,
@@ -215,10 +211,11 @@ class PartnerSlotsScreen extends ConsumerWidget {
     try {
       await ref.read(partnerApiProvider).cancelSlot(slot['id'] as String);
       ref.invalidate(partnerSlotsProvider);
+      ref.invalidate(partnerDashboardProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Créneau annulé.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Créneau annulé.')));
       }
     } catch (_) {
       if (context.mounted) {
@@ -335,9 +332,7 @@ class PartnerSlotsScreen extends ConsumerWidget {
       text: isEditing ? '${slot['creditCost']}' : '30',
     );
     final gymPayoutMad = TextEditingController(
-      text: isEditing
-          ? '${slot['gymPayoutMad'] ?? slot['creditCost']}'
-          : '30',
+      text: isEditing ? '${slot['gymPayoutMad'] ?? slot['creditCost']}' : '30',
     );
     String? error;
     var saving = false;
@@ -475,9 +470,7 @@ class PartnerSlotsScreen extends ConsumerWidget {
                       : () async {
                           final parsedCapacity = int.tryParse(capacity.text);
                           final parsedCredits = int.tryParse(creditCost.text);
-                          final parsedPayout = int.tryParse(
-                            gymPayoutMad.text,
-                          );
+                          final parsedPayout = int.tryParse(gymPayoutMad.text);
                           final bookings =
                               slot?['currentBookings'] as int? ?? 0;
                           if (!endAt.isAfter(startAt)) {
@@ -519,12 +512,12 @@ class PartnerSlotsScreen extends ConsumerWidget {
                                   .updateSlot(slot['id'] as String, input);
                             } else {
                               await ref.read(partnerApiProvider).createSlot({
-                                'facilityId':
-                                    facilities.first['id'] as String,
+                                'facilityId': facilities.first['id'] as String,
                                 ...input,
                               });
                             }
                             ref.invalidate(partnerSlotsProvider);
+                            ref.invalidate(partnerDashboardProvider);
                             if (sheetContext.mounted) {
                               Navigator.pop(sheetContext, true);
                             }
@@ -551,9 +544,7 @@ class PartnerSlotsScreen extends ConsumerWidget {
     if (saved == true && parentContext.mounted) {
       ScaffoldMessenger.of(parentContext).showSnackBar(
         SnackBar(
-          content: Text(
-            isEditing ? 'Créneau mis à jour.' : 'Créneau ouvert.',
-          ),
+          content: Text(isEditing ? 'Créneau mis à jour.' : 'Créneau ouvert.'),
         ),
       );
     }

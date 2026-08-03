@@ -13,9 +13,9 @@ import '../../../shared/widgets/pp_app_header.dart';
 import '../../../shared/widgets/pp_card.dart';
 import '../application/explore_providers.dart';
 
-const _casablanca = gmaps.CameraPosition(
-  target: gmaps.LatLng(33.5731, -7.5898),
-  zoom: 11.5,
+const _morocco = gmaps.CameraPosition(
+  target: gmaps.LatLng(32.35, -6.45),
+  zoom: 5.4,
 );
 const _mapsEnabled = bool.fromEnvironment('GOOGLE_MAPS_ENABLED');
 
@@ -34,7 +34,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   gmaps.GoogleMapController? _googleMapController;
   final _openMapController = fmap.MapController();
   Position? _position;
-  bool _showMap = false;
+  // The employee lands directly on the catalogue map. The list remains
+  // available through the existing list/map switch.
+  bool _showMap = true;
   bool _locating = false;
   String? _activity;
   double _maxPrice = 400;
@@ -491,7 +493,7 @@ class _MapCatalogue extends StatelessWidget {
     return Stack(
       children: [
         gmaps.GoogleMap(
-          initialCameraPosition: _casablanca,
+          initialCameraPosition: _morocco,
           onMapCreated: onMapCreated,
           clusterManagers: {clusterManager},
           markers: validMarkers,
@@ -499,7 +501,7 @@ class _MapCatalogue extends StatelessWidget {
           myLocationButtonEnabled: false,
           mapToolbarEnabled: false,
           compassEnabled: true,
-          minMaxZoomPreference: const gmaps.MinMaxZoomPreference(9, 19),
+          minMaxZoomPreference: const gmaps.MinMaxZoomPreference(4.5, 19),
         ),
         Positioned(
           right: 16,
@@ -618,9 +620,9 @@ class _OpenStreetMapCatalogue extends StatelessWidget {
         fmap.FlutterMap(
           mapController: controller,
           options: const fmap.MapOptions(
-            initialCenter: latlng.LatLng(33.5731, -7.5898),
-            initialZoom: 11.5,
-            minZoom: 9,
+            initialCenter: latlng.LatLng(32.35, -6.45),
+            initialZoom: 5.4,
+            minZoom: 4.5,
             maxZoom: 19,
           ),
           children: [

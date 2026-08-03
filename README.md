@@ -194,10 +194,19 @@ pnpm typecheck
 
 Après le seed (`pnpm --filter @pulsepass/api db:seed`), les données suivantes sont disponibles :
 
-| Rôle        | Email                   | Mot de passe | Notes                                                                                       |
-| ----------- | ----------------------- | ------------ | ------------------------------------------------------------------------------------------- |
-| Partenaire  | `partner@pulsepass.app` | `partner123` | Propriétaire des 20 salles seedées. Permet de tester le scan/check-in partenaire.           |
-| Utilisateur | `user@pulsepass.app`    | `user123`    | Wallet crédité de 100 crédits + 1 réservation confirmée sur le prochain créneau disponible. |
+| Portail    | Email                    | Mot de passe  | État initial                                 |
+| ---------- | ------------------------ | ------------- | -------------------------------------------- |
+| Employé    | `employee@pulsepass.app` | `Employee123` | Wallet de 400 crédits, sans réservation      |
+| Entreprise | `company@pulsepass.app`  | `Company123`  | Organisation pilote et adhésions conservées  |
+| Salle      | `gym@pulsepass.app`      | `Gym123`      | PLAY FITNESS, sans créneau ni visite fictive |
+
+Le seed conserve le catalogue de salles issu de l'étude de marché, mais ne crée plus de
+créneaux ou de réservations fictifs. Pour retrouver ce point de départ sans reconstruire le
+catalogue :
+
+```bash
+pnpm --filter @pulsepass/api db:reset-demo
+```
 
 ---
 

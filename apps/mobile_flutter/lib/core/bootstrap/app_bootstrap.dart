@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/bookings/application/bookings_providers.dart';
+import '../../features/explore/application/explore_providers.dart';
+import '../../features/partner/application/partner_providers.dart';
+import '../../features/wallet/application/wallet_providers.dart';
 import '../providers/core_providers.dart';
 import '../router/app_router.dart';
 
@@ -26,6 +29,20 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
   @override
   Widget build(BuildContext context) {
     ref.listen(authControllerProvider, (previous, next) {
+      if (previous?.user?.id != next.user?.id) {
+        // Role switching is common during pilot demos. Do not let facility or
+        // slot responses from the previous account survive the transition.
+        ref.invalidate(facilitiesProvider);
+        ref.invalidate(facilityDetailProvider);
+        ref.invalidate(facilitySlotsProvider);
+        ref.invalidate(myBookingsProvider);
+        ref.invalidate(walletBalanceProvider);
+        ref.invalidate(transactionsProvider);
+        ref.invalidate(partnerDashboardProvider);
+        ref.invalidate(partnerSlotsProvider);
+        ref.invalidate(partnerCheckInsProvider);
+        ref.invalidate(partnerPayoutsProvider);
+      }
       if (next.isAuthenticated && !_started) {
         _started = true;
         _start();
@@ -59,13 +76,19 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
       final now = DateTime.now();
       final eligible = bookings.where((b) {
         if (b['status'] != 'CONFIRMED') return false;
-        final startAt = DateTime.tryParse(b['slot']?['startAt'] as String? ?? '');
+        final startAt = DateTime.tryParse(
+          b['slot']?['startAt'] as String? ?? '',
+        );
         if (startAt == null) return false;
-        return startAt.isAfter(now) && startAt.difference(now) <= const Duration(hours: 2);
+        return startAt.isAfter(now) &&
+            startAt.difference(now) <= const Duration(hours: 2);
       }).toList();
 
       if (eligible.isNotEmpty) {
-        await geofencing.startWatching(bookings: eligible, notifications: notifications);
+        await geofencing.startWatching(
+          bookings: eligible,
+          notifications: notifications,
+        );
       }
     } catch (_) {
       // Best-effort — geofencing setup shouldn't block app usage.

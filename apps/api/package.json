@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:reset-demo": "tsx prisma/reset-demo-data.ts",
     "db:studio": "prisma studio",
     "clean": "rm -rf dist node_modules"
   },

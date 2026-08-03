@@ -34,16 +34,30 @@ class FacilityCatalogue {
 
 @riverpod
 class Facilities extends _$Facilities {
-  // The pilot catalogue currently fits in one API page. Keeping the complete
-  // dataset client-side lets list and map filters always show the same gyms.
+  // Fetch every API page up front so list, map, counts, and filters always use
+  // the same exhaustive catalogue, including when it grows beyond 100 gyms.
   static const _pageSize = 100;
 
   @override
   Future<FacilityCatalogue> build() async {
-    final items = await ref
-        .watch(exploreApiProvider)
-        .getFacilities(limit: _pageSize);
-    return FacilityCatalogue(items: items, hasMore: items.length == _pageSize);
+    final api = ref.watch(exploreApiProvider);
+    final items = <Map<String, dynamic>>[];
+    final seenIds = <String>{};
+
+    while (true) {
+      final page = await api.getFacilities(
+        limit: _pageSize,
+        offset: items.length,
+      );
+      final newItems = page.where(
+        (facility) => seenIds.add(facility['id'] as String),
+      );
+      items.addAll(newItems);
+
+      if (page.length < _pageSize || newItems.isEmpty) break;
+    }
+
+    return FacilityCatalogue(items: items, hasMore: false);
   }
 
   Future<void> loadMore() async {
